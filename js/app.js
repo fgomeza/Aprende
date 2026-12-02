@@ -30,7 +30,6 @@
       g.topics.forEach(function (t) { nav.append(UI.tile('#/' + t.id, t.emoji, t.title)); });
       root.append(nav);
     });
-    root.append(parents());
   }
   function topicHome(root, t) {
     var nav = el('nav', { class: 'menu' });
@@ -39,6 +38,8 @@
     });
     root.append(UI.emoji(t.emoji), UI.line('h1', t.title), nav);
   }
+  // "Para adultos" with "Borrar progreso". Not shown for now (home() doesn't append it);
+  // kept so it can come back by adding `root.append(parents())` to home().
   function parents() {
     var box = el('details', { class: 'parents' }, el('summary', { text: 'Para adultos' }));
     var area = el('div');

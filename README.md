@@ -88,8 +88,8 @@ Routes: `#/` (topics), `#/<topic>` (its activities), `#/<topic>/<activity>`. The
 - **Recordar:** 6 questions per round, 2 or 3 text-only choices each, shuffled. A missed question returns in the same round, after at least two other questions, until answered correctly. If fewer than two are left, extra questions from the topic are added first; they are recorded but earn no stars. Only the first answer in a round is recorded. Up to 3 places in each round go to the items with the highest miss rate. Clasificar uses the same round rules.
 - **Cambios:** tapping an arrow shows its name, direction, heat and example. Gaining heat is 🔥 with a solid line, and losing it is ❄️ with a dashed line.
 - **Explorar:** -20 to 120 °C. Solid below 0, liquid from 0, gas from 100. It represents water, so it has no sublimation.
+- **Borrar progreso:** hidden for now. `parents()` in `app.js` builds the "Para adultos" section with an in-page confirmation, and `Progress.clear()` still works; `home()` just doesn't show it. To bring it back, add `root.append(parents())` at the end of `home()`.
 - **Progress:** key `aprende.v1`, shaped `{ v: 1, items: { id: { seen, missed, last } } }`. Invalid data is ignored, and blocked storage falls back to memory. Renaming an item id loses its history; changing displayed text does not.
-- **Borrar progreso:** under "Para adultos" on the home screen, confirmed in the page.
 
 ## Facts that must stay correct
 
@@ -142,7 +142,7 @@ Then run the checks below in a browser from a double-clicked `index.html`. Use a
 4. Reload. `localStorage.getItem('aprende.v1')` still has the history.
 5. Set that key to `{bad` and reload. The app starts fresh.
 6. Block site storage and reload. The app works, without saving.
-7. In "Borrar progreso", Cancelar keeps the history and "Sí, borrar" removes it.
+7. (When "Para adultos" is shown again) In "Borrar progreso", Cancelar keeps the history and "Sí, borrar" removes it.
 
 **Read-aloud:** on a device with a Spanish voice, each 🔊 reads its own text and leaving the screen stops it. Without one, the buttons are hidden and no text is lost.
 

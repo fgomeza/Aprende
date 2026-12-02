@@ -26,7 +26,7 @@ Ideas for improving Aprende. Every item must still meet the **Requirements** in 
 |---|---|---|---|
 | A1 | **Expose the selected item in Cambios.** The selected arrow or state is shown only by a yellow ring. Add `aria-pressed` so screen readers announce it. | P1 | S |
 | A2 | **Announce temperature changes in Explorar.** The ❄️/🔥 buttons change the temperature silently unless the state changes. Make the °C reading a polite live region, or update the info card on every step. | P2 | S |
-| A3 | **Add a settings panel under "Para adultos".** Settings: auto read-aloud on or off, speech speed, larger text, and an uppercase-only mode for early readers. Save them in `localStorage` under a separate key from progress. | P2 | M |
+| A3 | **Add a settings panel under "Para adultos"** (hidden for now; see README). Settings: auto read-aloud on or off, speech speed, larger text, and an uppercase-only mode for early readers. Save them in `localStorage` under a separate key from progress. | P2 | M |
 | A4 | **Add a "next activity" button.** When a round or activity ends, suggest what to do next (Conocer → Cambios → Explorar → Recordar) so the child doesn't have to go back home and choose. | P3 | S |
 | A5 | **Add a high-contrast or dark theme.** Use the system setting (`prefers-color-scheme`, `prefers-contrast`), plus a manual switch in settings (A3). Check that the warm and cold colors still pass contrast. | P3 | M |
 | A6 | **Use a school-style font.** A font with a single-story "a", served as a local file with no remote request. Check its license first. | P3 | S |
