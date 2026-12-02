@@ -1,4 +1,4 @@
-// Ported from the HTML app's tests.js (ac4033b): history (given, exam ids, delete, doubts),
+// Store rules: history (given, exam ids, delete, doubts),
 // spaced review and the exam goal. Storage rules: invalid data ignored, blocked → memory.
 import { getTopic } from '@/content';
 import { createHistory, createMission, createReview, KEYS } from '@/state/stores';

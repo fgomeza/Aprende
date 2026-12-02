@@ -34,7 +34,7 @@ import { Tile } from '../ui/Tile';
 import { ExamReport } from './ExamReport';
 
 type Range = 'todo' | '2s';
-// Kept while the page is open, like the HTML app.
+// Kept while the page is open.
 const remembered: { range: Range } = { range: 'todo' };
 function rememberRange(r: Range) {
   remembered.range = r;

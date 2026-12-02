@@ -48,7 +48,7 @@ export function stopSpeech() {
   synth()?.cancel();
 }
 
-/** Old `UI.calm()`: true when the user asked for reduced motion. */
+/** True when the user asked for reduced motion. */
 export function calm(): boolean {
   return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 }

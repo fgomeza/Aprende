@@ -8,7 +8,7 @@ import { AskQuiz } from './AskQuiz';
 import { AskSort, type Placed } from './AskSort';
 import type { AskProps } from './types';
 
-// Any pool entry (quiz, sort or order) with the matching question (old Practice.showEntry).
+// Any pool entry (quiz, sort or order) with the matching question.
 // A sort example asked on its own gets freshly shuffled groups and no placed examples.
 export function EntryQuestion({ entry, ...opts }: AskProps & { entry: PoolEntry }) {
   const [sort] = useState(() =>

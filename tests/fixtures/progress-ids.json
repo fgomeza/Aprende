@@ -1,6 +1,5 @@
 {
-  "source": "aprende@9419a60 (HTML app)",
-  "note": "Every progress id saved by the HTML app. Ids may be added, never removed or renamed.",
+  "note": "Every progress id ever saved. Ids may be added, never removed or renamed.",
   "ids": [
     "piel.organo",
     "piel.tacto",

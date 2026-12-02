@@ -1,4 +1,4 @@
-// What every question reports when it is answered (old Ask opts.onAnswer).
+// What every question reports when it is answered.
 export type AskResult = {
   ok: boolean;
   pts: number;

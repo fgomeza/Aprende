@@ -6,7 +6,7 @@ import { pool } from '@/domain/quiz';
 describe('progress ids', () => {
   const now = new Set(allTopics().flatMap((t) => pool(t).map((e) => e.pid)));
 
-  it('keeps every id the HTML app saved', () => {
+  it('keeps every id ever saved', () => {
     const missing = fixture.ids.filter((id) => !now.has(id));
     expect(missing).toEqual([]);
   });

@@ -1,6 +1,6 @@
 // Shapes shared by the domain modules, the stores and the screens.
 
-/** Per-item totals (old `aprende.v1` items). `last` is YYYY-MM-DD or ''. */
+/** Per-item totals (localStorage `aprende.v1` items). `last` is YYYY-MM-DD or ''. */
 export type ItemProgress = { seen: number; missed: number; last: string };
 
 /** What round picking needs to know about past answers. */
@@ -10,7 +10,7 @@ export type ProgressReader = { get(pid: string): ItemProgress };
 export type Source = 'p' | 'e';
 
 /**
- * Dated answer (old `aprende.log.v1` entries): [date, pid, ok 0/1, src, given?, exam?].
+ * Dated answer (localStorage `aprende.log.v1` entries): [date, pid, ok 0/1, src, given?, exam?].
  * `given` is the id of the wrong option picked ('' when absent but `exam` is set); `exam` is the id
  * of the exam the answer belongs to. Older 4-field entries stay valid.
  */

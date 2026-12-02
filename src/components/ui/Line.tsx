@@ -3,8 +3,8 @@
 import { useEffect, useRef, type ElementType } from 'react';
 import { SpeakButton } from './SpeakButton';
 
-// Text with its 🔊 button (old UI.line). `focus` moves focus here when the screen appears,
-// as the old app did with each screen's heading, so screen readers start at the top.
+// Text with its 🔊 button. `focus` moves focus here when the screen appears (each screen's
+// heading uses it), so screen readers start at the top.
 export function Line({
   as: Tag = 'p',
   text,

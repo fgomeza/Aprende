@@ -1,22 +1,22 @@
-# Behavior spec (from the HTML app)
+# Behavior spec
 
-> Copied from `aprende/README.md` at commit ac4033b, the commit this app is at parity with. Every rule here still holds unless README.md says otherwise. File names refer to the old app; see README.md for where each part lives now. `contenido/ciencias.html` is now `public/contenido/ciencias.html`.
+The learning rules, the behavior to preserve and the manual checklist. [README.md](../README.md) has the requirements and the code map.
 
 ## Content
 
-**`contenido/ciencias.html` is the source of truth.** It is the school material rewritten for a child, and it is not loaded by the app. Everything the app teaches or asks must appear there. If the app needs a new fact or example, add it to that page first, then to the topic file. Its "Notas para adultos" section lists the corrections made to the school notes.
+**`public/contenido/ciencias.html` is the source of truth.** It is the school material rewritten for a child. The app serves it at `/contenido/ciencias.html` only so lessons can link to their section. Everything the app teaches or asks must appear there. If the app needs a new fact or example, add it to that page first, then to the topic file. Its "Notas para adultos" section lists the corrections made to the school notes.
 
-Content is organized as grade → subject → topic in `js/curriculum.js`. With one grade and one subject, the home screen lists the topics directly. Grade and subject headings appear on their own once there are more.
+Content is organized as grade → subject → topic in `src/content/curriculum.ts`. With one grade and one subject, the home screen lists the topics directly. Grade and subject headings appear on their own once there are more.
 
 **Topic ids are global.** Saved progress ids start with the topic id (`materia.nombre.fusion`), so a topic id must be unique across all grades and subjects and must never be renamed.
 
 ### Topic file shape
 
-Each topic is one file, `js/topics/<id>.js`, that sets `TOPICS[id]`. `Q.mc`, `Q.cat` and `Q.vf` (in `js/content.js`) build quiz items. Choices and groups are `[id, text]`, with no emoji: answers are text only. Sort examples are `[id, text, groupId, why?]`, also with no emoji: a picture can contradict the answer (an olive for *el aceite*, a crane for *la polea*).
+Each topic is one file, `src/content/topics/<id>.ts`, that exports a `Topic` (`src/content/types.ts`). `Q.mc`, `Q.cat` and `Q.vf` (in `src/content/q.ts`) build quiz items. Choices and groups are `[id, text]`, with no emoji: answers are text only. Sort examples are `[id, text, groupId, why?]`, also with no emoji: a picture can contradict the answer (an olive for *el aceite*, a crane for *la polea*).
 
-```js
-TOPICS.piel = {
-  id: 'piel', title: 'La piel', emoji: '🖐️', source: 'u1',      // anchor in contenido/ciencias.html
+```ts
+export const piel: Topic = {
+  id: 'piel', title: 'La piel', emoji: '🖐️', source: 'u1',      // anchor in public/contenido/ciencias.html
   lessons: [{ sub, emoji, title, lines: ['Frase corta.', …] }],   // Conocer: 1 to 3 lines per card; `sub` = its subtopic
   quiz: [Q.mc(id, q, answer, choices, why),         // 4+ choices; shows the answer + 2 random others
          Q.cat(id, q, answer, categories, why),     // closed set (sólido/líquido/gaseoso…): all shown
@@ -26,17 +26,16 @@ TOPICS.piel = {
   order: [{ id, title, emoji, steps: ['First step', …] }],        // Ordenar, steps in the right order
   extras: ['cambios', 'explorar']                                  // topic-specific activities
 };
-Q.subs(TOPICS.piel, [['color', 'El color y la melanina', [quiz ids…], 'piel-color'], …],   // subtopics + anchor in the material
+Q.subs(piel, [['color', 'El color y la melanina', [quiz ids…], 'piel-color'], …],   // subtopics + anchor in the material
   { cuidar: 'cuidados' });                                         // sort/order set id → subtopic
+Q.terms(piel, [['melanina', 'Melanina', 'Sustancia que da color a la piel…', [quiz ids…], alias?], …]);  // "Mis palabras"
 ```
 
-```js
-Q.terms(TOPICS.piel, [['melanina', 'Melanina', 'Sustancia que da color a la piel…', [quiz ids…], alias?], …]);  // "Mis palabras"
-```
+Then add the topic to `ALL` in `src/content/index.ts` and its id to `src/content/curriculum.ts`.
 
-Glossary words come from `contenido/ciencias.html` › Palabras clave: one name per idea (other names go in the alias, e.g. *deposición*), short definitions, and the quiz ids that unlock each word.
+Glossary words come from `public/contenido/ciencias.html` › Palabras clave: one name per idea (other names go in the alias, e.g. *deposición*), short definitions, and the quiz ids that unlock each word (`tests/unit/content.test.ts` checks that each topic has 5+ words, tied to real questions).
 
-Subtopics are named after the headings in `contenido/ciencias.html`; the 4th element is the `id` of that heading, which each micro-lesson links to. A subtopic's lesson cards (at most 5) form one micro-lesson. Every quiz id belongs to exactly one subtopic, and every sort and order set names one (`tests.html` checks this).
+Subtopics are named after the headings in `public/contenido/ciencias.html`; the 4th element is the `id` of that heading, which each micro-lesson links to. A subtopic's lesson cards (at most 5) form one micro-lesson. Every quiz id belongs to exactly one subtopic, and every sort and order set names one. `tests/unit/content.test.ts` checks that every lesson card names an existing subtopic and that micro-lessons have 1 to 5 cards and a material link.
 
 Progress ids: quiz `<topic>.<id>`, sort `<topic>.sort.<set>.<item>`, order `<topic>.orden.<set>`. *La materia* keeps its older ids: its states sort uses `prefix: 'estado'` (`materia.estado.hielo`), and its `nombre.*`, `calor.*` and `camino.*` questions are generated from `changes`.
 
@@ -47,15 +46,15 @@ The child should remember facts, not where an answer was or what picture it had:
 - **Questions and answers are text only** in Recordar, Clasificar (the example and its groups) and Ordenar, also in Examen. Pictures stay only on lesson cards, menus, end screens, and Cambios/Explorar.
 - **Every option list is shuffled** each time, including Verdadero/Falso and the heat choices. Clasificar shuffles its groups once per round.
 - **`Q.mc` needs at least 4 choices**, so the three shown change. Use `Q.cat` only for a closed set of categories.
-- **Options of similar length:** within a question, the longest option is at most 1.5× the shortest (in characters) or at most 2 words longer, so the right answer isn't the long, careful one. `tests.html` enforces it.
+- **Options of similar length:** within a question, the longest option is at most 1.5× the shortest (in characters) or at most 2 words longer, so the right answer isn't the long, careful one. `tests/unit/content.test.ts` enforces it.
 - **Ask key facts both ways**, e.g. "¿Qué transmite el Aedes aegypti?" and "¿Qué animal transmite el dengue?".
 - **Every V/F fact has a true and a false wording**, so a sentence is never always "Verdadero".
-- **A missed question returns after at least two others** (`Quiz.requeue`).
+- **A missed question returns after at least two others** (`requeue` in `src/domain/quiz.ts`).
 
 ## Behavior to preserve
 
-- **Conocer:** a path of micro-lessons, one per subtopic, each with its status (○ Nuevo, ◐ Aprendiendo, ● Dominado). A lesson is that subtopic's cards (Anterior / Siguiente), a "Ver esto en el material" link on the last card (opens its section of `contenido/ciencias.html`), then a short practice round (up to 4 questions of that subtopic, the usual round rules). The end screen offers the next lesson. "Leer todo el tema" still reads every card in order, as before, and links to the practice activities.
-- **Mastery** (`Stats.mastery` / `Stats.status`, from the dated log, all time): a subtopic is *Dominado* when at least min(3, its questions) were answered, 80 % of them right the last time, with right answers on 2 or more different days; *Aprendiendo* once anything was answered; otherwise *Nuevo*. One good afternoon isn't enough: it has to hold the next day.
+- **Conocer:** a path of micro-lessons, one per subtopic, each with its status (○ Nuevo, ◐ Aprendiendo, ● Dominado). A lesson is that subtopic's cards (Anterior / Siguiente), a "Ver esto en el material" link on the last card (opens its section of `public/contenido/ciencias.html`), then a short practice round (up to 4 questions of that subtopic, the usual round rules). The end screen offers the next lesson. "Leer todo el tema" still reads every card in order, as before, and links to the practice activities.
+- **Mastery** (`mastery` / `status` in `src/domain/stats.ts`, from the dated log, all time): a subtopic is *Dominado* when at least min(3, its questions) were answered, 80 % of them right the last time, with right answers on 2 or more different days; *Aprendiendo* once anything was answered; otherwise *Nuevo*. One good afternoon isn't enough: it has to hold the next day.
 - **"No entendí":** a small button on every lesson card and on answer feedback (practice, Ordenar, Examen). It saves the subtopic (and question) to the history and says "Anotado ✓". In practice it also offers "Leer la lección", which opens that subtopic's micro-lesson; the exam only records it.
 - **Clasificar:** 6 examples per round, one at a time; the child taps the group it belongs in. Group order is shuffled each round. Examples already sorted stay in their group as words ("La polea"). A miss returns later in the round. Only the first try is recorded. With several sets, the child picks one first.
 - **Ordenar:** the steps appear shuffled; the child taps them in order. A wrong tap shows a hint and costs nothing. The set is recorded once, as right only if there were no wrong taps.
@@ -71,11 +70,11 @@ The child should remember facts, not where an answer was or what picture it had:
 - **Examen:** the child picks at least 2 topics and 20 to 50 questions (steps of 5, up to what the topics have). Questions come from the same pools as Recordar, Clasificar and Ordenar, split evenly across the topics, favoring items missed before, shuffled. Each is asked once, with instant feedback; a row of circles under the question, wrapping to fit the width, turns green ✓, red ✗ or amber ½ (the question comes first; on small screens scroll down to see all the circles). Ordenar is worth 2 points (2 with no wrong taps, 1 with one, 0 with more); everything else 1. Untimed. Leaving keeps the unfinished exam in memory while the page is open ("Continuar mi examen").
 - **Exam report:** nota = round(100 × points / max), **pass at 65**; points, a kind message, points per topic, and a review accordion (green / red / amber with ✅ ❌ 🟡, only one open at a time) showing the question, the child's answer, the right answer and why. "Practicar mis errores" runs the missed questions as a practice round. Exam answers also count as practice for round picking.
 - **Mis resultados:** filter "Todo" / "Últimas 2 semanas". For the child: stars per topic (★★★ ≥ 90 %, ★★ ≥ 65 %, ★ ≥ 40 %), "Practica esto" (up to 3 subtopics under 65 % with at least 3 answers) and "¡Ya sabes!". In "Detalle para adultos": each subtopic's status (○ ◐ ●) and the recent "No entendí" grouped by subtopic. Then exams: a bar chart of each nota with the 65 line, and a list that reopens each report. Then "Detalle para adultos": by activity, and per topic by subtopic (practice vs exam) with the most-missed questions.
-- **Cambios:** tapping an arrow shows its name, direction, heat and example. Gaining heat is 🔥 with a solid line, and losing it is ❄️ with a dashed line.
+- **Cambios:** tapping an arrow shows its name, direction, heat and example. Gaining heat is 🔥 with a solid line, and losing it is ❄️ with a dashed line. The selected arrow or state has `aria-pressed`.
 - **Explorar:** -20 to 120 °C. Solid below 0, liquid from 0, gas from 100. It represents water, so it has no sublimation.
-- **Borrar progreso:** hidden for now. `parents()` in `app.js` builds the "Para adultos" section with an in-page confirmation, and `Progress.clear()` still works; `home()` just doesn't show it. To bring it back, add `root.append(parents())` at the end of `home()`.
+- **Borrar progreso:** hidden for now; there is no "Para adultos" section. `progress.clear()` exists in the store (`src/state/stores.ts`), ready for one with an in-page confirmation.
 - **Progress:** key `aprende.v1`, shaped `{ v: 1, items: { id: { seen, missed, last } } }`. It decides what comes up in practice. Invalid data is ignored, and blocked storage falls back to memory. Renaming an item id loses its history; changing displayed text does not.
-- **History** (`js/history.js`), same rules: `aprende.log.v1` = `{ v: 1, e: [[date, id, ok 0/1, 'p'|'e', given?], …] }` (`given`, the id of the wrong option picked, is optional; older 4-field entries stay valid), the last 20 000 answers, dated so Mis resultados can filter by time; `aprende.examenes.v1` = `{ v: 1, exams: [{ date, topics, points, max, nota, answers: [{ pid, kind, topic, pts, max, q, given, answer, why }] }] }`, the last 50 exams. Every `Progress.record` also logs to the history. Answers from before the log existed are only in `aprende.v1`, so Mis resultados doesn't show them. `aprende.dudas.v1` = `{ v: 1, d: [[date, topic, sub, pid or ''], …] }`, the last 500 "No entendí". `aprende.repaso.v1` = `{ v: 1, items: { id: { box 1-4, due } } }` (js/review.js). `aprende.mision.v1` = `{ v: 1, date or '', topics }` (js/mission.js). All of these are independent: missing, invalid or blocked → the app behaves as with no history.
+- **History** (`src/state/stores.ts`), same rules: `aprende.log.v1` = `{ v: 1, e: [[date, id, ok 0/1, 'p'|'e', given?], …] }` (`given`, the id of the wrong option picked, is optional; older 4-field entries stay valid), the last 20 000 answers, dated so Mis resultados can filter by time; `aprende.examenes.v1` = `{ v: 1, exams: [{ date, topics, points, max, nota, answers: [{ pid, kind, topic, pts, max, q, given, answer, why }] }] }`, the last 50 exams. Every `ProgressStore.record` also logs to the history. Answers from before the log existed are only in `aprende.v1`, so Mis resultados doesn't show them. `aprende.dudas.v1` = `{ v: 1, d: [[date, topic, sub, pid or ''], …] }`, the last 500 "No entendí". `aprende.repaso.v1` = `{ v: 1, items: { id: { box 1-4, due } } }` (`ReviewStore`). `aprende.mision.v1` = `{ v: 1, date or '', topics }` (`MissionStore`). All of these are independent: missing, invalid or blocked → the app behaves as with no history.
 
 ## Facts that must stay correct
 
@@ -88,21 +87,21 @@ The child should remember facts, not where an answer was or what picture it had:
 | Sublimación | sólido → gas | gana |
 | Sublimación inversa | gas → sólido | pierde |
 
-The school notes say *Sublimación inversa*, so it is the name shown; *Deposición* is its alias (id `deposicion`). Use *Evaporación*, not *Vaporización*. Visible steam is tiny droplets; water vapor is invisible. `tests.html` checks this table.
+The school notes say *Sublimación inversa*, so it is the name shown; *Deposición* is its alias (id `deposicion`). Use *Evaporación*, not *Vaporización*. Visible steam is tiny droplets; water vapor is invisible.
 
 ## Testing
 
-Open `tests.html` by double-click. It checks every topic's shape (ids unique, answers among the choices, 4+ choices, true and false V/F wordings, groups with at least two examples, short lesson lines), shuffling, retry spacing, the facts table, kept progress ids and round picking. While playing, it checks that no answer has a picture. It then plays every activity of every topic in a hidden box. It also checks subtopics, exam building and scoring, the Mis resultados totals and the 2-week filter, and the history storage rules, then takes a whole exam by clicking, opens the report and Mis resultados. It replaces `Progress` and `Historial` with in-memory copies, so saved history is never touched. The page title is `OK 0/<n>` when everything passes.
+`npm run check` runs lint, typecheck and Vitest: content rules (`tests/unit/content.test.ts`), kept progress ids (`progress-ids.test.ts`), mastery, confusions and Hoy's plan (`learning.test.ts`), the storage rules for history, spaced review and Mi examen (`stores.test.ts`), and components (`tests/component/`). Tests use in-memory stores, so saved progress is never touched. `npm run test:e2e` runs Playwright at 360, 768 and 1280px.
 
-Then run the checks below in a browser from a double-clicked `index.html`. Use a private window so saved progress is not affected. Report which checks you ran and which you could not.
+Then run the checks below in a browser, with `npm run dev` or a deployed build. Use a private window so saved progress is not affected. Report which checks you ran and which you could not.
 
 **Every change**
-1. Open every screen, use the browser's Back button, and reload on each. There are no console errors, and the Network tab shows only local files.
+1. Open every screen, use the browser's Back button, and reload on each. There are no console errors, and the Network tab shows no third-party requests.
 2. At 360, 768 and 1200px wide, nothing is cut off, overlapping or scrolling sideways. Repeat with 🔊 visible; without a Spanish voice, run `document.documentElement.classList.add('has-voice')` in the console to check layout.
 3. Complete each activity three ways: touch (a real device, or touch emulation, which does not replace one), mouse, and keyboard only (Tab, Enter, Space, arrow keys on the slider).
 4. With reduced motion on, every activity is still usable.
 
-**Navigation:** `#/cambios` opens *La materia* › Cambios; `#/foo` and `#/piel/cambios` go to the home screen. The back link goes up one level.
+**Navigation:** `/cambios` opens *La materia* › Cambios; `/foo` and `/piel/cambios` go to the home screen. The back link goes up one level.
 
 **Conocer:** the path lists one lesson per subtopic, all ○ Nuevo on a fresh start. Open a lesson, go through its cards and back (Anterior disabled on the first), "Ver esto en el material" opens the right section of the material, "Practicar" runs a short round and ends with "¡Aprendiste…!" and the next lesson. Answer a subtopic right today and again tomorrow: it turns ● Dominado. "Leer todo el tema" reads every card and ends with the practice links. "No entendí" on a card and on an answer says "Anotado"; in practice "Leer la lección" opens that lesson; the doubt shows in Mis resultados › Detalle para adultos.
 
@@ -139,7 +138,7 @@ Then run the checks below in a browser from a double-clicked `index.html`. Use a
 4. Reload. `localStorage.getItem('aprende.v1')` still has the history.
 5. Set that key to `{bad` and reload. The app starts fresh.
 6. Block site storage and reload. The app works, without saving.
-7. (When "Para adultos" is shown again) In "Borrar progreso", Cancelar keeps the history and "Sí, borrar" removes it.
+7. (Not possible yet: there is no "Para adultos" section.) In "Borrar progreso", Cancelar keeps the history and "Sí, borrar" removes it.
 
 **Read-aloud:** on a device with a Spanish voice, each 🔊 reads its own text and leaving the screen stops it. Without one, the buttons are hidden and no text is lost.
 

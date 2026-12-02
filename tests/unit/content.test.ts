@@ -1,4 +1,4 @@
-// Content rules from the HTML app's tests.js (ac4033b) that the new features rely on.
+// Content rules the activities rely on (see docs/spec.md › Content).
 import { readFileSync } from 'node:fs';
 import { allTopics } from '@/content';
 import { SCREENS } from '@/content/activities';

@@ -1,4 +1,4 @@
-// Ported from the HTML app's tests.js (ac4033b): mastery, confusions, Hoy's plan.
+// Learning rules: mastery, confusions, Hoy's plan.
 import { next, type PlanFacts } from '@/domain/plan';
 import { index, type PoolEntry } from '@/domain/quiz';
 import { confusions, mastery, sizes, status } from '@/domain/stats';

@@ -4,7 +4,7 @@ import type { NextConfig } from 'next';
 // each cookie read must sit behind a Suspense boundary. Revisit once the app is migrated.
 const nextConfig: NextConfig = {
   async redirects() {
-    // Routes from before topics existed (old #/cambios, #/explorar, #/recordar).
+    // Short links to La materia's activities.
     return ['cambios', 'explorar', 'recordar'].map((a) => ({
       source: `/${a}`,
       destination: `/materia/${a}`,

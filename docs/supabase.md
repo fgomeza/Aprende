@@ -1,10 +1,10 @@
 # Adding Supabase
 
-**Status: parked.** The app saves progress in the browser's `localStorage`, like the HTML app. The Supabase code is in the repo but switched off (`PROFILES_ENABLED = false` in `src/lib/features.ts`). This document explains why we want Supabase, what is already built, and the work left to turn it on.
+**Status: parked.** The app saves progress in the browser's `localStorage`. The Supabase code is in the repo but switched off (`PROFILES_ENABLED = false` in `src/lib/features.ts`). This document explains why we want Supabase, what is already built, and the work left to turn it on.
 
 ## Why we want it
 
-`localStorage` was the right choice for an app opened from `file://`, but it limits where Aprende can go:
+`localStorage` keeps the app simple and private, but it limits where Aprende can go:
 
 | Today (`localStorage`) | With Supabase |
 |---|---|
@@ -21,7 +21,7 @@ What we give up: the app needs a network connection to save, and the browser no 
 
 | Piece | Where | Notes |
 |---|---|---|
-| Schema | `supabase/migrations/20261202000000_init.sql` | `profiles`, `item_progress` (old `aprende.v1`), `answer_events` (old `aprende.log.v1`), `exams` (old `aprende.examenes.v1`), the RPC `record_answers` (one transaction per batch). RLS is on with no policies, so only the server's secret key can read or write |
+| Schema | `supabase/migrations/20261202000000_init.sql` | `profiles`, `item_progress` (localStorage `aprende.v1`), `answer_events` (localStorage `aprende.log.v1`), `exams` (localStorage `aprende.examenes.v1`), the RPC `record_answers` (one transaction per batch). RLS is on with no policies, so only the server's secret key can read or write |
 | Local stack config | `supabase/config.jsonc` | Only Postgres + REST enabled, to save memory |
 | Server client | `src/server/supabase.ts` | `server-only`, secret key, never shipped to the browser |
 | Local vs cloud switch | `src/lib/supabase-target.ts`, `.env.example` | `SUPABASE_TARGET=local\|cloud` in `.env.local`. Unit-tested |
@@ -87,7 +87,7 @@ Then `npm run docker:start && npm run db:start`. The first start downloads the i
 - Mis resultados: fetch summaries on the server instead of reading the whole log in the browser.
 
 ### 3b. Data added since the schema was written (M)
-The HTML app at `ac4033b` (ported here) stores more than the first migration covers. A new migration must add:
+The app now stores more than the first migration covers. A new migration must add:
 - `answer_events.given` (text, nullable): the wrong option picked, for "Lo que confundes".
 - `answer_events.exam_id` and `exams.client_id` (or a uuid the client generates): so deleting an exam removes its answers (`HistoryStore.deleteExam`).
 - `doubts` (profile_id, day, topic, sub, pid): "No entendí", last 500 per profile is enough.
@@ -98,7 +98,7 @@ The HTML app at `ac4033b` (ported here) stores more than the first migration cov
 `localStorage` keys to import (step 4) then also include `aprende.dudas.v1`, `aprende.repaso.v1` and `aprende.mision.v1`.
 
 ### 4. Moving existing progress (S–M, optional)
-Data saved in `localStorage` by this app (same keys as the HTML app: `aprende.v1`, `aprende.log.v1`, `aprende.examenes.v1`) can be offered for import on a profile's first visit: "¿Usar el progreso guardado en este dispositivo?". Validate with the same rules, send through `record_answers` and `saveExam`, then remove the keys. Progress from the HTML app itself lives on a `file://` origin and needs an export button there (backlog U4).
+Data saved in `localStorage` (`aprende.v1`, `aprende.log.v1`, `aprende.examenes.v1`) can be offered for import on a profile's first visit: "¿Usar el progreso guardado en este dispositivo?". Validate with the same rules, send through `record_answers` and `saveExam`, then remove the keys.
 
 ### 5. Tests (M)
 - **Integration** (Vitest, node, local Supabase only): `record_answers` increments atomically under concurrent batches and keeps `missed ≤ seen`; Server Actions reject bad input; date filters; deleting a profile cascades. Each test creates its own profile and deletes it.

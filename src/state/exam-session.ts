@@ -1,4 +1,4 @@
-// Examen state that outlives the screen while the page is open, as in the HTML app: the chosen
+// Examen state that outlives the screen while the page is open: the chosen
 // topics and count, and an unfinished exam ("Continuar mi examen"). Lost on reload, on purpose.
 import { MIN_QUESTIONS } from '@/domain/exam';
 import type { PoolEntry } from '@/domain/quiz';

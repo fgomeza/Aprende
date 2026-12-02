@@ -79,7 +79,7 @@ function isOrder(item: unknown): boolean {
   return !!item && typeof item === 'object' && 'kind' in item && item.kind === 'order';
 }
 
-// Practice rounds shared by Recordar, Clasificar and "Practicar mis errores" (old Practice.rounds).
+// Practice rounds shared by Recordar, Clasificar and "Practicar mis errores".
 // Up to `size` items picked by pickRound; only the first answer to each is recorded; a miss
 // comes back after at least two others (requeue) until answered right; stars count the round.
 export function PracticeRounds<T extends { pid: string }, R = undefined>(p: Props<T, R>) {

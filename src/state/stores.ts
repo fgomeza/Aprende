@@ -1,5 +1,5 @@
-// Progress, history, spaced review and the exam goal. Today: the browser's localStorage, with the
-// same keys and shapes as the HTML app. Later: a Supabase-backed implementation of the same
+// Progress, history, spaced review and the exam goal. Today: the browser's localStorage (keys in
+// KEYS; never rename them, they hold saved progress). Later: a Supabase-backed implementation of the same
 // interfaces (docs/supabase.md). Each store is independent: missing, invalid or blocked storage
 // means it behaves as if there were no history, in memory for the visit.
 import { addDays, DAY_RE, daysBetween, isoDay } from '@/domain/dates';

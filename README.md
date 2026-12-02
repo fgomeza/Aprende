@@ -2,11 +2,11 @@
 
 A study web app that helps a child aged 6-8 understand and remember school material. It covers one subject, *Ciencias*, in eight topics. It also has **Hoy** (a suggested next step), a daily spaced **Repaso de hoy**, an optional exam goal (**Mi examen**), **Mis palabras**, an **Examen** over several topics and **Mis resultados**.
 
-It is the Next.js rewrite of the HTML app in `../aprende`, at parity with its commit `ac4033b` (first ported at `9419a60`; `git diff ac4033b HEAD` there shows what to carry over next). It behaves the same way and keeps progress in the browser's `localStorage`, under the same keys. Supabase (child profiles, progress on any device) is built but switched off: see [docs/supabase.md](docs/supabase.md).
+It is a Next.js app and keeps progress in the browser's `localStorage`. Supabase (child profiles, progress on any device) is built but switched off: see [docs/supabase.md](docs/supabase.md).
 
 **Status:**
 1. **Scaffolding** ✅
-2. **Full migration** ✅, then caught up with `ac4033b` (micro-lessons, Hoy, Repaso, Mi examen, Mis palabras, Mezclado, Hoja de repaso, Lo que confundes, No entendí, borrar examen). Content is identical to the HTML app (every topic field, the 76 key words and all 358 progress ids), checked by a script and by `tests/unit/`.
+2. **Features** ✅: micro-lessons, Hoy, Repaso, Mi examen, Mis palabras, Mezclado, Hoja de repaso, Lo que confundes, No entendí, borrar examen. Content: 8 topics, 76 key words and 358 progress ids, kept by `tests/unit/`.
 3. **Tests:** next.
 
 ## Requirements
@@ -20,9 +20,7 @@ Every change must keep these true:
 - **Accessible.** Color is never the only signal, focus is visible, and animation respects `prefers-reduced-motion`.
 - **Private.** No accounts, analytics or third-party requests. Progress stays in the browser.
 
-Changed from the HTML app: it no longer opens from `file://`. It needs `npm run dev` or a deployed build, and it may use dependencies.
-
-The learning rules (content, anti-memorizing, round rules, exam scoring, facts table) and the manual checklist are in [docs/old-app-spec.md](docs/old-app-spec.md) and still apply. **`public/contenido/ciencias.html` remains the source of truth for content.** It is served at `/contenido/ciencias.html`, so lessons can link to their section ("Ver esto en el material").
+The learning rules (content, anti-memorizing, round rules, exam scoring, facts table) and the manual checklist are in [docs/spec.md](docs/spec.md). **`public/contenido/ciencias.html` remains the source of truth for content.** It is served at `/contenido/ciencias.html`, so lessons can link to their section ("Ver esto en el material").
 
 ## Setup
 
@@ -63,7 +61,7 @@ Netlify builds and deploys from GitHub (`fgomeza/Aprende`), configured by [netli
 |---|---|
 | `src/content/types.ts` | Content shapes: `Topic`, `Question`, `SortSet`, `OrderSet`, `MatterTopic` |
 | `src/content/q.ts` | `Q.mc` / `Q.cat` / `Q.vf` / `Q.subs` (with the material anchor) / `Q.terms` (key words) for topic files |
-| `src/content/topics/*.ts` | One file per topic, ported verbatim (not Prettier-formatted, to keep them compact) |
+| `src/content/topics/*.ts` | One file per topic (not Prettier-formatted, to keep them compact) |
 | `src/content/curriculum.ts`, `index.ts` | Grade → subject → topic order; `getTopic`, `allTopics`, `topicGroups` |
 | `src/content/activities.ts` | Activity metadata and `has(topic)`, in menu order; `SCREENS` |
 | `src/domain/` | No DOM, no storage: `quiz.ts` (round picking, `ask`, pool, `requeue`), `exam.ts`, `stats.ts` (totals, mastery, confusions), `plan.ts` (what Hoy suggests), `hoy.ts` (its facts), `random.ts` (seedable), `dates.ts` |
@@ -76,38 +74,15 @@ Netlify builds and deploys from GitHub (`fgomeza/Aprende`), configured by [netli
 | `src/components/ui/` | `Line` (text + 🔊, can take focus), `Tile`, `Emoji`, `Back`, `Screen`, `ClientOnly` |
 | `src/lib/speech.ts` | Read-aloud; `SpeechRoot` finds a voice and stops speech on every route change |
 | `src/app/(app)/` | Routes: `/`, `/[topic]`, `/[topic]/[activity]`, `/examen`, `/resultados`, `/repaso`, `/mision`, `/palabras` |
-| `src/app/globals.css` | The old `styles.css` at `ac4033b`, verbatim (including the print layout for Hoja de repaso), plus new rules at the end |
+| `src/app/globals.css` | Base styles (including the print layout for Hoja de repaso); newer rules go at the end |
 | `src/lib/features.ts` | `PROFILES_ENABLED` (off). Supabase code is parked under `src/server/`, `src/app/perfiles/`, `supabase/` |
 | `public/contenido/ciencias.html` | Source of truth for content; served for the lessons' material links |
-| `tests/unit/` | Domain and store rules ported from the HTML app's `tests.js`, content rules, and `progress-ids.test.ts` |
-| `tests/fixtures/progress-ids.json` | Every progress id the HTML app saved. Ids may be added, never removed |
+| `tests/unit/` | Domain and store rules, content rules, and `progress-ids.test.ts` |
+| `tests/fixtures/progress-ids.json` | Every progress id ever saved. Ids may be added, never removed |
 
-Routes: `/<topic>` and `/<topic>/<activity>` replace the old `#/…` hash routes. `/cambios`, `/explorar` and `/recordar` redirect to `/materia/<x>` (`next.config.ts`). An unknown topic or activity redirects to `/`.
-
-### How the port maps
-
-| HTML app | Here |
-|---|---|
-| `window.TOPICS`, `Q` | `src/content/` (typed, same ids) |
-| `Quiz`, `Exam`, `Stats` | `src/domain/` (randomness and progress passed in) |
-| `Progress`, `Historial` | `src/state/stores.ts` (same keys, shapes and validation) |
-| `Ask.*`, `Practice.*` | `src/components/ask/` |
-| `ACTIVITIES[id].render` | Components in `src/components/activities/`; their effects replace the cleanup functions |
-| `SCREENS`, `Examen`, `Resultados` | `src/components/screens/` |
-| `UI.line` / `UI.tile` / `UI.emoji` | `Line` / `Tile` / `Emoji` |
-| `Speech` | `src/lib/speech.ts` |
-| `Repaso`, `Mision` | `ReviewStore`, `MissionStore` in `src/state/stores.ts` |
-| `Plan`, `Hoy.facts` | `src/domain/plan.ts`, `src/domain/hoy.ts` |
-| `ACTIVITIES.conocer.open` | `/<topic>/conocer?leccion=<sub>` |
-| hash router in `app.js` | Next routes; focus moves to each screen's `<h1>` via `<Line focus>` |
+Routes: `/<topic>` and `/<topic>/<activity>`. Short links `/cambios`, `/explorar` and `/recordar` redirect to `/materia/<x>` (`next.config.ts`). An unknown topic or activity redirects to `/`.
 
 Activities and the Examen and Resultados screens render only in the browser (`ClientOnly`), since they shuffle and read `localStorage` as they start.
-
-## Differences from the HTML app
-
-- **Cambios:** the selected arrow or state has `aria-pressed` (old backlog A1).
-- **"Borrar progreso":** still hidden, as in the HTML app. `progress.clear()` exists in the store.
-- Progress saved by the HTML app can't be read here: `file://` and `http://localhost` are different origins (backlog U4).
 
 ## Extending it
 

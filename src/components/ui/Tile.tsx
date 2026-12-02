@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { Emoji } from './Emoji';
 import { SpeakButton } from './SpeakButton';
 
-// Big menu tile (old UI.tile): a link when `href` is given, otherwise a button. 🔊 beside it.
+// Big menu tile: a link when `href` is given, otherwise a button. 🔊 beside it.
 export function Tile({
   href,
   onClick,

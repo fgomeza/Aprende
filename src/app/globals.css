@@ -1,4 +1,4 @@
-/* Ported verbatim from aprende/css/styles.css at ac4033b. New rules go at the end, under "Aprende 2". */
+/* Base styles. New rules go at the end. */
 :root {
   --ink: #1f2a44;
   --bg: #fff8e8;
@@ -1189,7 +1189,7 @@ input.date {
     margin-bottom: 1pt;
   }
 }
-/* Aprende 2: profiles */
+/* Profiles */
 .profile-bar {
   display: flex;
   align-items: center;
