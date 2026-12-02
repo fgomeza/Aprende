@@ -42,7 +42,7 @@ window.Examen = (function () {
     var reason = el('p', { class: 'hint', 'aria-live': 'polite' });
     var go = el('button', { type: 'button', class: 'big', text: 'Empezar examen ➜', onclick: function () {
       var ids = selected();
-      current = { topics: ids, items: Exam.build(ids, count), answers: [], i: 0 };
+      current = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), topics: ids, items: Exam.build(ids, count), answers: [], i: 0 };
       take(root);
     } });
 
@@ -88,7 +88,7 @@ window.Examen = (function () {
         onAnswer: function (r) {
           x.answers[x.i] = { pid: e.pid, kind: e.kind, topic: e.topic, pts: r.pts, max: e.max,
             q: r.q, given: r.given, answer: r.answer, why: r.why || '' };
-          Progress.record(e.pid, r.ok, 'e', r.givenId);
+          Progress.record(e.pid, r.ok, 'e', r.givenId, x.id);
           paint(track, x.i);
         },
         onNext: function () { x.i++; if (x.i < n) show(); else finish(root); },
@@ -110,14 +110,15 @@ window.Examen = (function () {
 
   function finish(root) {
     var x = current, s = Exam.score(x.answers);
-    var exam = { date: Historial.today(), topics: x.topics, points: s.points, max: s.max, nota: s.nota, answers: x.answers };
+    var exam = { id: x.id, date: Historial.today(), topics: x.topics, points: s.points, max: s.max, nota: s.nota, answers: x.answers };
     Historial.saveExam(exam);
     current = null;
     report(root, exam, {});
   }
 
   // ---- Report: nota, summary per topic and an accordion to review each answer.
-  // o.back / o.backLabel add a way back (used from Mis resultados).
+  // o.back / o.backLabel add a way back (used from Mis resultados); o.onDelete adds
+  // "Borrar este examen", called after the exam is deleted.
   function report(root, exam, o) {
     Speech.stop();
     var pass = exam.nota >= Exam.PASS;
@@ -169,6 +170,22 @@ window.Examen = (function () {
     row.append(el('button', { type: 'button', class: 'big plain', text: 'Otro examen', onclick: function () { if (location.hash === '#/examen') setup(root); else location.hash = '#/examen'; } }));
     if (o.back) row.append(el('button', { type: 'button', class: 'big plain', text: o.backLabel, onclick: o.back }));
     parts.push(row);
+    if (o.onDelete) {
+      var del = el('div', { class: 'delete-exam' });
+      var idle = function () {
+        del.replaceChildren(el('button', { type: 'button', class: 'big plain', text: 'Borrar este examen', onclick: ask }));
+      };
+      var ask = function () {
+        var no = el('button', { type: 'button', class: 'big plain', text: 'Cancelar', onclick: function () { idle(); del.firstChild.focus(); } });
+        del.replaceChildren(el('p', { text: '¿Borrar este examen? Sus respuestas ya no contarán en tus resultados.' }),
+          el('div', { class: 'row' }, no, el('button', { type: 'button', class: 'big', text: 'Sí, borrar', onclick: function () {
+            Historial.deleteExam(exam); o.onDelete();
+          } })));
+        no.focus();
+      };
+      idle();
+      parts.push(del);
+    }
     root.replaceChildren.apply(root, parts);
     h.firstChild.focus();
     scrollTo(0, 0);

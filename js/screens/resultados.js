@@ -21,7 +21,8 @@ window.Resultados = (function () {
     return el('span', { class: 'bar', 'aria-hidden': 'true' }, el('span', { style: 'width:' + (p || 0) + '%' }));
   }
 
-  function render(root) {
+  // `notice` (optional) is a status line shown under the title, e.g. after deleting an exam.
+  function render(root, notice) {
     Speech.stop();
     var idx = Quiz.index(), since = range === '2s' ? Stats.since(14, Historial.today()) : null;
     var events = Stats.filterEvents(Historial.events(), since);
@@ -37,6 +38,7 @@ window.Resultados = (function () {
         text: (range === f[0] ? '✓ ' : '') + f[1], onclick: function () { range = f[0]; render(root); } }));
     });
     var parts = [UI.emoji('📊'), h, filter];
+    if (notice) parts.push(el('p', { role: 'status', class: 'notice', text: notice }));
 
     if (!sum.all.total && !exams.length) {
       parts.push(UI.line('p', range === '2s' ? 'No hay resultados en las últimas 2 semanas.' : 'Todavía no hay resultados. ¡Juega o haz un examen!'));
@@ -100,7 +102,8 @@ window.Resultados = (function () {
         var pass = x.nota >= Exam.PASS;
         var names = x.topics.map(function (id) { return TOPICS[id] ? TOPICS[id].title : id; }).join(', ');
         ex.append(el('button', { type: 'button', class: 'exam-row ' + (pass ? 'pass' : 'fail'), onclick: function () {
-          Examen.report(root, x, { back: function () { render(root); }, backLabel: '⬅ Mis resultados' });
+          Examen.report(root, x, { back: function () { render(root); }, backLabel: '⬅ Mis resultados',
+            onDelete: function () { render(root, 'Examen borrado.'); } });
         } }, el('span', { class: 'ex-date', text: Examen.fmtDate(x.date) }), el('span', { class: 'ex-topics', text: names }),
           el('span', { class: 'ex-nota', text: (pass ? '✓ ' : '✗ ') + x.nota })));
       });

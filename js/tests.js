@@ -8,7 +8,8 @@
   }
   var mem = {};
   Progress.get = function (id) { return mem[id] || { seen: 0, missed: 0, last: '' }; };
-  Progress.record = function (id, right) {
+  Progress.record = function (id, right, src, given, exam) {
+    if (window.Historial) Historial.log(id, right, src, given, exam); // like the real Progress.record
     var r = Progress.get(id);
     mem[id] = { seen: r.seen + 1, missed: r.missed + (right ? 0 : 1), last: '2026-01-01' };
     if (window.Repaso) Repaso.record(id, right); // like the real Progress.record
@@ -338,6 +339,31 @@
   check('Historial: examen inválido no se guarda', h3s.saveExam({ topics: [], points: 5, max: 2, nota: 1, answers: [] }) === false);
   check('Historial: examen válido se guarda', h3s.saveExam({ topics: ['piel'], points: 1, max: 2, nota: 50,
     answers: [{ pid: 'piel.organo', pts: 1, max: 1 }, { pid: 'piel.tacto', pts: 0, max: 1 }] }) === true && h3s.exams().length === 1);
+  // Deleting one exam removes it and its answers, nothing else
+  var fx = fakeStore({}), hx = realHistorial.create(fx);
+  hx.log('piel.organo', true, 'p');
+  hx.log('piel.organo', false, 'e', 'b', 'ex1'); hx.log('piel.tacto', true, 'e', '', 'ex1');
+  hx.log('piel.organo', true, 'e', '', 'ex2');
+  var exA = { id: 'ex1', topics: ['piel'], points: 1, max: 2, nota: 50, answers: [{ pid: 'piel.organo', pts: 0, max: 1 }, { pid: 'piel.tacto', pts: 1, max: 1 }] };
+  var exB = { id: 'ex2', topics: ['piel'], points: 1, max: 1, nota: 100, answers: [{ pid: 'piel.organo', pts: 1, max: 1 }] };
+  hx.saveExam(exA); hx.saveExam(exB);
+  check('Historial: evento con examen se guarda', hx.events()[1].length === 6 && hx.events()[2][4] === '' && hx.events()[2][5] === 'ex1');
+  check('Borrar examen: devuelve true', hx.deleteExam(hx.exams()[0]) === true);
+  var leftE = JSON.parse(fx.data['aprende.log.v1']).e, leftX = JSON.parse(fx.data['aprende.examenes.v1']).exams;
+  check('Borrar examen: quita el examen y sus respuestas', leftX.length === 1 && leftX[0].id === 'ex2' &&
+    leftE.length === 2 && leftE[0][3] === 'p' && leftE[1][5] === 'ex2', JSON.stringify(leftE));
+  check('Borrar examen: uno que no existe da false', hx.deleteExam(exA) === false);
+  var hxr = realHistorial.create(fx);
+  check('Borrar examen: se guarda al recargar', hxr.exams().length === 1 && hxr.events().length === 2);
+  // Older exams have no id: their answers are matched by day, question and result
+  var d0 = '2026-01-02', fl = fakeStore({ 'aprende.log.v1': JSON.stringify({ v: 1, e: [
+    [d0, 'piel.organo', 1, 'p'], [d0, 'piel.organo', 0, 'e', 'b'], [d0, 'piel.tacto', 1, 'e'], [d0, 'piel.tacto', 1, 'e'], ['2026-01-03', 'piel.organo', 0, 'e']] }),
+    'aprende.examenes.v1': JSON.stringify({ v: 1, exams: [{ date: d0, topics: ['piel'], points: 1, max: 2, nota: 50,
+      answers: [{ pid: 'piel.organo', pts: 0, max: 1 }, { pid: 'piel.tacto', pts: 1, max: 1 }] }] }) });
+  var hl = realHistorial.create(fl);
+  check('Borrar examen viejo: se borra', hl.deleteExam(hl.exams()[0]) === true && hl.exams().length === 0);
+  check('Borrar examen viejo: solo sus respuestas', JSON.stringify(hl.events()) ===
+    JSON.stringify([[d0, 'piel.organo', 1, 'p'], [d0, 'piel.tacto', 1, 'e'], ['2026-01-03', 'piel.organo', 0, 'e']]), JSON.stringify(hl.events()));
   var fsd = fakeStore({ 'aprende.dudas.v1': JSON.stringify({ v: 1, d: [['2026-01-01', 'piel', 'color', ''], ['bad'], ['2026-01-01', '', 'x', '']] }) });
   var h5s = realHistorial.create(fsd);
   check('Dudas: solo las válidas', h5s.doubts().length === 1);
@@ -646,6 +672,17 @@
     check('Resultados: filtro de 2 semanas', twoW.isConnected === false && box.querySelector('.toggle-f[aria-pressed=true]').textContent.indexOf('2 semanas') >= 0);
     box.querySelector('.exam-row').click();
     check('Resultados: abre un examen', /Tu nota/.test(h1()));
+    // Delete that exam from Mis resultados: it and its answers no longer count
+    var examId = Historial.exams()[0].id;
+    check('Examen: sus respuestas llevan su id', !!examId && Historial.events().filter(function (e) { return e[5] === examId; }).length === total);
+    var btnT = function (re) { return Array.prototype.filter.call(box.querySelectorAll('button'), function (b) { return re.test(b.textContent); })[0]; };
+    btnT(/Borrar este examen/).click();
+    btnT(/^Cancelar$/).click();
+    check('Borrar examen: cancelar no borra', Historial.exams().length === 1 && btnT(/Borrar este examen/));
+    btnT(/Borrar este examen/).click(); btnT(/Sí, borrar/).click();
+    check('Borrar examen: vuelve a Mis resultados', /Mis resultados/.test(h1()) && /Examen borrado/.test(box.textContent));
+    check('Borrar examen: ya no está ni cuenta', Historial.exams().length === 0 && !box.querySelector('.exam-row') &&
+      !Historial.events().some(function (e) { return e[5] === examId; }));
     window.Historial = realHistorial.create(null);
     box.replaceChildren(); Resultados.setRange('todo');
     SCREENS.resultados.render(box);
