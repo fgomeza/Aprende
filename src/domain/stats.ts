@@ -1,0 +1,223 @@
+// Aggregation for Mis resultados. No DOM. Events come from the history store; `index` is
+// quiz.index() (pid → { topic, sub, kind, label }). Unknown pids are skipped.
+import { isoDay } from './dates';
+import type { PoolEntry } from './quiz';
+import type { AnswerEvent, SavedExam } from './types';
+
+export type Tally = { right: number; total: number };
+export type TopicSummary = Tally & { id: string; activities: Record<string, Tally> };
+export type SubSummary = Tally & { topic: string; sub: string | undefined; p: Tally; e: Tally };
+export type ItemSummary = Tally & {
+  pid: string;
+  topic: string;
+  sub: string | undefined;
+  label: string;
+  last: string;
+};
+export type Summary = {
+  all: Tally;
+  topics: Record<string, TopicSummary>;
+  subs: Record<string, SubSummary>;
+  items: Record<string, ItemSummary>;
+  activities: Record<string, Tally>;
+};
+
+const ACTIVITY = { quiz: 'recordar', sort: 'clasificar', order: 'ordenar' } as const;
+const tally = (): Tally => ({ right: 0, total: 0 });
+function add(t: Tally, ok: boolean) {
+  t.total++;
+  if (ok) t.right++;
+}
+
+/** Date string `days` days before `today` (YYYY-MM-DD), for the "Últimas 2 semanas" filter. */
+export function since(days: number, today?: string): string {
+  const d = today ? new Date(`${today}T12:00:00`) : new Date();
+  d.setDate(d.getDate() - days);
+  return isoDay(d);
+}
+
+export function filterEvents(events: AnswerEvent[], from: string | null): AnswerEvent[] {
+  return from ? events.filter((e) => e[0] >= from) : events;
+}
+
+export function filterExams(exams: SavedExam[], from: string | null): SavedExam[] {
+  return from ? exams.filter((x) => x.date >= from) : exams;
+}
+
+/** Where an answer came from: 'examen' or the practice activity. */
+export function activity(e: AnswerEvent, entry: Pick<PoolEntry, 'kind'>): string {
+  return e[3] === 'e' ? 'examen' : ACTIVITY[entry.kind];
+}
+
+export function summarize(events: AnswerEvent[], index: ReadonlyMap<string, PoolEntry>): Summary {
+  const out: Summary = { all: tally(), topics: {}, subs: {}, items: {}, activities: {} };
+  for (const e of events) {
+    const x = index.get(e[1]);
+    if (!x) continue;
+    const ok = e[2] === 1;
+    const act = activity(e, x);
+    const t = (out.topics[x.topic] ??= { id: x.topic, right: 0, total: 0, activities: {} });
+    const s = (out.subs[`${x.topic}/${x.sub}`] ??= {
+      topic: x.topic,
+      sub: x.sub,
+      right: 0,
+      total: 0,
+      p: tally(),
+      e: tally(),
+    });
+    const it = (out.items[e[1]] ??= {
+      pid: e[1],
+      topic: x.topic,
+      sub: x.sub,
+      label: x.label,
+      right: 0,
+      total: 0,
+      last: '',
+    });
+    add(out.all, ok);
+    add(t, ok);
+    add(s, ok);
+    add(s[e[3]], ok);
+    add(it, ok);
+    add((t.activities[act] ??= tally()), ok);
+    add((out.activities[act] ??= tally()), ok);
+    if (e[0] > it.last) it.last = e[0];
+  }
+  return out;
+}
+
+export function pct(t: Tally | undefined | null): number | null {
+  return t && t.total ? Math.round((100 * t.right) / t.total) : null;
+}
+
+export function stars(p: number | null): 0 | 1 | 2 | 3 {
+  return p === null ? 0 : p >= 90 ? 3 : p >= 65 ? 2 : p >= 40 ? 1 : 0;
+}
+
+/** Subtopics with at least `min` answers, weakest first. */
+export function weakest(summary: Summary, min = 3): SubSummary[] {
+  return Object.values(summary.subs)
+    .filter((s) => s.total >= min)
+    .sort((a, b) => pct(a)! - pct(b)! || b.total - a.total);
+}
+
+export function strongest(summary: Summary, min = 3): SubSummary[] {
+  return weakest(summary, min).reverse();
+}
+
+/** Questions of a topic missed at least once, most missed first. */
+export function mostMissed(summary: Summary, topicId: string): ItemSummary[] {
+  return Object.values(summary.items)
+    .filter((i) => i.topic === topicId && i.right < i.total)
+    .sort((a, b) => b.total - b.right - (a.total - a.right) || pct(a)! - pct(b)!);
+}
+
+// ---- Mastery: has the child really learned a subtopic?
+
+export type MasteryEntry = { seen: number; lastRight: number; days: Set<string> };
+export type Status = 'nuevo' | 'aprendiendo' | 'dominado';
+export const STATUS: Record<Status, readonly [mark: string, name: string]> = {
+  nuevo: ['○', 'Nuevo'],
+  aprendiendo: ['◐', 'Aprendiendo'],
+  dominado: ['●', 'Dominado'],
+};
+
+/**
+ * Per subtopic ("topic/sub"), from all events in order: questions seen, how many were right the
+ * last time, and the dates with a right answer. Each question counts once, by its latest answer.
+ */
+export function mastery(
+  events: AnswerEvent[],
+  index: ReadonlyMap<string, PoolEntry>,
+): Map<string, MasteryEntry> {
+  const per = new Map<string, { key: string; last: number; days: Set<string> }>();
+  for (const e of events) {
+    const x = index.get(e[1]);
+    if (!x) continue;
+    let p = per.get(e[1]);
+    if (!p) per.set(e[1], (p = { key: `${x.topic}/${x.sub}`, last: 0, days: new Set() }));
+    p.last = e[2];
+    if (e[2] === 1) p.days.add(e[0]);
+  }
+  const out = new Map<string, MasteryEntry>();
+  for (const p of per.values()) {
+    let s = out.get(p.key);
+    if (!s) out.set(p.key, (s = { seen: 0, lastRight: 0, days: new Set() }));
+    s.seen++;
+    if (p.last === 1) s.lastRight++;
+    for (const d of p.days) s.days.add(d);
+  }
+  return out;
+}
+
+/**
+ * 'dominado' needs proof that lasts: at least min(3, questions in the subtopic) questions seen,
+ * 80 % of them right the last time, and right answers on 2 or more different days.
+ * 'aprendiendo' once anything was answered; otherwise 'nuevo'.
+ */
+export function status(m: Map<string, MasteryEntry>, topicId: string, subId: string, size?: number): Status {
+  const s = m.get(`${topicId}/${subId}`);
+  if (!s || !s.seen) return 'nuevo';
+  return s.seen >= Math.min(3, size || 3) && s.lastRight / s.seen >= 0.8 && s.days.size >= 2
+    ? 'dominado'
+    : 'aprendiendo';
+}
+
+/** Questions per subtopic ("topic/sub" → count), for `status`. */
+export function sizes(index: ReadonlyMap<string, PoolEntry>): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const x of index.values()) {
+    const k = `${x.topic}/${x.sub}`;
+    out.set(k, (out.get(k) ?? 0) + 1);
+  }
+  return out;
+}
+
+// ---- "Lo que confundes"
+
+export type Confusion = {
+  topic: string;
+  right: string;
+  picked: string;
+  n: number;
+  pids: string[];
+  last: string;
+};
+
+/**
+ * Wrong answers that picked option B when the answer was A, grouped by topic and pair of names
+ * across questions (e.g. Evaporación / Condensación). Needs the optional 5th log field; only
+ * multiple choice and sorting (not V/F or Ordenar). At least `min` times, most frequent first.
+ */
+export function confusions(
+  events: AnswerEvent[],
+  index: ReadonlyMap<string, PoolEntry>,
+  min = 2,
+): Confusion[] {
+  const name = (list: readonly (readonly [string, string])[], id: string) =>
+    list.find((c) => c[0] === id)?.[1] ?? null;
+  const out = new Map<string, Confusion>();
+  for (const e of events) {
+    const given = e[4];
+    if (e[2] !== 0 || !given) continue;
+    const x = index.get(e[1]);
+    if (!x) continue;
+    let right: string | null = null;
+    let picked: string | null = null;
+    if (x.kind === 'quiz' && 'choices' in x.q) {
+      right = name(x.q.choices, x.q.answer);
+      picked = name(x.q.choices, given);
+    } else if (x.kind === 'sort') {
+      right = name(x.set.groups, x.item.group);
+      picked = name(x.set.groups, given);
+    }
+    if (!right || !picked || right === picked) continue;
+    const k = `${x.topic}|${right}|${picked}`;
+    let c = out.get(k);
+    if (!c) out.set(k, (c = { topic: x.topic, right, picked, n: 0, pids: [], last: '' }));
+    c.n++;
+    if (!c.pids.includes(e[1])) c.pids.push(e[1]);
+    if (e[0] > c.last) c.last = e[0];
+  }
+  return [...out.values()].filter((c) => c.n >= min).sort((a, b) => b.n - a.n || (a.last < b.last ? 1 : -1));
+}

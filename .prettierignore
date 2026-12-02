@@ -1,0 +1,9 @@
+.next
+node_modules
+contenido
+playwright-report
+test-results
+src/server/database.types.ts
+*.md
+supabase/config.jsonc
+src/content/topics

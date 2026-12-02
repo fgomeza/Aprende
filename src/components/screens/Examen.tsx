@@ -1,0 +1,267 @@
+'use client';
+
+import { useReducer, useState } from 'react';
+import { allTopics } from '@/content';
+import { build, MAX_QUESTIONS, maxFor, MIN_QUESTIONS, MIN_TOPICS, score, STEP } from '@/domain/exam';
+import type { SavedExam } from '@/domain/types';
+import { stopSpeech } from '@/lib/speech';
+import {
+  advance,
+  answerCurrent,
+  endSession,
+  examSession,
+  rememberChoice,
+  startSession,
+} from '@/state/exam-session';
+import { useStores } from '@/state/StoresContext';
+import { EntryQuestion } from '../ask/EntryQuestion';
+import { Emoji } from '../ui/Emoji';
+import { Line } from '../ui/Line';
+import { ExamReport } from './ExamReport';
+
+type View = { kind: 'setup' } | { kind: 'take' } | { kind: 'report'; exam: SavedExam };
+
+// Examen: choose topics (2+) and how many questions (20+), answer each once with instant
+// feedback, then see the nota and review every answer. Untimed, like the rest of the app.
+// An unfinished exam stays in memory while the page is open, so it can be continued.
+export function Examen() {
+  const { progress, history } = useStores();
+  const [view, setView] = useState<View>({ kind: 'setup' });
+
+  function take() {
+    const x = examSession.current;
+    if (!x) return;
+    // Left after answering, before "Siguiente": go on to the next question.
+    if (x.answers[x.i] && !advance()) finish();
+    else if (x.i >= x.items.length) finish();
+    else setView({ kind: 'take' });
+  }
+
+  function finish() {
+    const x = examSession.current;
+    if (!x) return;
+    const answers = x.answers.filter((a) => !!a);
+    const s = score(answers);
+    const exam: SavedExam = {
+      id: x.id,
+      date: history.today(),
+      topics: x.topics,
+      points: s.points,
+      max: s.max,
+      nota: s.nota,
+      answers,
+    };
+    history.saveExam(exam);
+    endSession();
+    setView({ kind: 'report', exam });
+  }
+
+  if (view.kind === 'report') {
+    return <ExamReport exam={view.exam} onAnother={() => setView({ kind: 'setup' })} />;
+  }
+  if (view.kind === 'take' && examSession.current) {
+    return <Take onFinish={finish} />;
+  }
+  return (
+    <Setup
+      onStart={(ids, count) => {
+        startSession({
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          topics: ids,
+          items: build(ids, count, progress),
+          answers: [],
+          i: 0,
+        });
+        setView({ kind: 'take' });
+      }}
+      onContinue={take}
+    />
+  );
+}
+
+function Setup({
+  onStart,
+  onContinue,
+}: {
+  onStart: (ids: string[], count: number) => void;
+  onContinue: () => void;
+}) {
+  const topics = allTopics();
+  const { mission } = useStores();
+  // Start from the exam goal's topics ("Mi examen"), if nothing was chosen yet.
+  const [chosen, setChosen] = useState(
+    () => new Set(examSession.chosen.size ? examSession.chosen : mission.get().topics),
+  );
+  const [count, setCount] = useState(examSession.count);
+  const ids = topics.filter((t) => chosen.has(t.id)).map((t) => t.id);
+  const max = Math.max(MIN_QUESTIONS, maxFor(ids));
+  const x = examSession.current;
+
+  // Keeps the count within 20…max (steps of 5), and remembers the choices for next time.
+  function update(nextChosen: Set<string>, nextCount: number) {
+    const nextIds = topics.filter((t) => nextChosen.has(t.id)).map((t) => t.id);
+    const nextMax = Math.max(MIN_QUESTIONS, maxFor(nextIds));
+    const c = Math.max(MIN_QUESTIONS, Math.min(nextMax, MAX_QUESTIONS, nextCount));
+    setChosen(nextChosen);
+    setCount(c);
+    rememberChoice(nextChosen, c);
+  }
+  function toggle(id: string) {
+    const next = new Set(chosen);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    update(next, count);
+  }
+
+  const enough = ids.length >= MIN_TOPICS;
+  return (
+    <>
+      <Emoji>📝</Emoji>
+      <Line as="h1" text="Examen" focus />
+      {x && (
+        <button type="button" className="big" onClick={onContinue}>
+          Continuar mi examen (pregunta {x.i + 1} de {x.items.length})
+        </button>
+      )}
+      <Line as="h2" text="1. Elige los temas (al menos 2)" />
+      <div className="pick">
+        {topics.map((t) => {
+          const on = chosen.has(t.id);
+          return (
+            <button
+              key={t.id}
+              type="button"
+              className="toggle"
+              aria-pressed={on}
+              onClick={() => toggle(t.id)}
+            >
+              <Emoji>{t.emoji}</Emoji>
+              <span>{t.title}</span>
+              <span className="check" aria-hidden="true">
+                {on ? '✓' : ''}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      <div className="row">
+        <button
+          type="button"
+          className="big plain"
+          onClick={() => update(new Set(topics.map((t) => t.id)), count)}
+        >
+          Elegir todos
+        </button>
+        <button type="button" className="big plain" onClick={() => update(new Set(), count)}>
+          Quitar todos
+        </button>
+      </div>
+      <Line as="h2" text="2. ¿Cuántas preguntas?" />
+      <div className="stepper">
+        <button
+          type="button"
+          className="big plain step"
+          aria-label="Menos preguntas"
+          disabled={count <= MIN_QUESTIONS}
+          onClick={() => update(chosen, count - STEP)}
+        >
+          −
+        </button>
+        <output className="count-out" aria-live="polite">
+          {count} preguntas
+        </output>
+        <button
+          type="button"
+          className="big plain step"
+          aria-label="Más preguntas"
+          disabled={count >= max}
+          onClick={() => update(chosen, count + STEP)}
+        >
+          +
+        </button>
+      </div>
+      <p className="hint" aria-live="polite">
+        {enough
+          ? `${ids.length} temas y ${count} preguntas. Ordenar vale 2 puntos; lo demás, 1.`
+          : 'Elige al menos 2 temas para empezar.'}
+      </p>
+      <button type="button" className="big" disabled={!enough} onClick={() => onStart(ids, count)}>
+        Empezar examen ➜
+      </button>
+    </>
+  );
+}
+
+type Mark = 'pending' | 'right' | 'wrong' | 'partial';
+const LABEL: Record<Mark, string> = {
+  pending: 'sin responder',
+  right: 'bien',
+  wrong: 'mal',
+  partial: 'la mitad',
+};
+
+// One question at a time, each asked once, with a row of circles under it.
+function Take({ onFinish }: { onFinish: () => void }) {
+  const { progress } = useStores();
+  const [, rerender] = useReducer((n: number) => n + 1, 0);
+  // Module state (see exam-session.ts): read here, changed only through its writers.
+  const x = examSession.current!;
+  const n = x.items.length;
+  const e = x.items[x.i]!;
+  const last = x.i === n - 1;
+
+  return (
+    <div className="exam">
+      <div className="qa">
+        <p className="count">
+          Pregunta {x.i + 1} de {n}
+          {e.max === 2 ? ' · vale 2 puntos' : ''}
+        </p>
+        <div className="ask" key={x.i}>
+          <EntryQuestion
+            entry={e}
+            nextLabel={last ? 'Ver mi nota ➜' : 'Siguiente ➜'}
+            doubt={{ topic: e.topic, sub: e.sub, pid: e.pid, lesson: false }}
+            onAnswer={(r) => {
+              answerCurrent({
+                pid: e.pid,
+                kind: e.kind,
+                topic: e.topic,
+                pts: r.pts,
+                max: e.max,
+                q: r.q,
+                given: r.given,
+                answer: r.answer,
+                why: r.why || '',
+              });
+              progress.record(e.pid, r.ok, 'e', r.givenId, x.id);
+              rerender();
+            }}
+            onNext={() => {
+              stopSpeech();
+              if (advance()) rerender();
+              else onFinish();
+            }}
+          />
+        </div>
+      </div>
+      <ol className="track" aria-label="Preguntas del examen">
+        {x.items.map((_, k) => {
+          const a = x.answers[k];
+          const mark: Mark = !a ? 'pending' : a.pts === a.max ? 'right' : a.pts ? 'partial' : 'wrong';
+          const now = k === x.i && !a;
+          return (
+            <li
+              key={k}
+              className={mark + (now ? ' now' : '')}
+              aria-label={`Pregunta ${k + 1}: ${now ? 'ahora' : LABEL[mark]}`}
+              aria-current={now ? 'step' : undefined}
+            >
+              {mark === 'right' ? '✓' : mark === 'wrong' ? '✗' : mark === 'partial' ? '½' : k + 1}
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
+}

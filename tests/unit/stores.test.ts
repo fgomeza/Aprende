@@ -1,0 +1,215 @@
+// Ported from the HTML app's tests.js (ac4033b): history (given, exam ids, delete, doubts),
+// spaced review and the exam goal. Storage rules: invalid data ignored, blocked → memory.
+import { getTopic } from '@/content';
+import { createHistory, createMission, createReview, KEYS } from '@/state/stores';
+import { blockedStore, fakeStore } from './helpers';
+
+describe('history: confusions data', () => {
+  it('keeps the picked option only on wrong answers', () => {
+    const h = createHistory(null);
+    h.log('x', false, 'p', 'b');
+    h.log('x', true, 'p', 'b');
+    expect(h.events()[0]).toHaveLength(5);
+    expect(h.events()[0]![4]).toBe('b');
+    expect(h.events()[1]).toHaveLength(4);
+  });
+  it('old 4-field logs stay valid; a non-string extra is dropped', () => {
+    const s = fakeStore({
+      [KEYS.log]: JSON.stringify({
+        v: 1,
+        e: [
+          ['2026-01-01', 'x', 0, 'p'],
+          ['2026-01-01', 'x', 0, 'p', 'b'],
+          ['2026-01-01', 'x', 0, 'p', 3],
+        ],
+      }),
+    });
+    expect(createHistory(s).events()).toHaveLength(2);
+  });
+});
+
+describe('history: deleting an exam', () => {
+  it('removes that exam and its answers, nothing else, and saves it', () => {
+    const s = fakeStore();
+    const h = createHistory(s);
+    h.log('piel.organo', true, 'p');
+    h.log('piel.organo', false, 'e', 'b', 'ex1');
+    h.log('piel.tacto', true, 'e', '', 'ex1');
+    h.log('piel.organo', true, 'e', '', 'ex2');
+    const exA = {
+      id: 'ex1',
+      topics: ['piel'],
+      points: 1,
+      max: 2,
+      nota: 50,
+      answers: [
+        { pid: 'piel.organo', pts: 0, max: 1 },
+        { pid: 'piel.tacto', pts: 1, max: 1 },
+      ],
+    };
+    const exB = {
+      id: 'ex2',
+      topics: ['piel'],
+      points: 1,
+      max: 1,
+      nota: 100,
+      answers: [{ pid: 'piel.organo', pts: 1, max: 1 }],
+    };
+    h.saveExam(exA as never);
+    h.saveExam(exB as never);
+    expect(h.events()[1]).toHaveLength(6);
+    expect(h.events()[2]![4]).toBe('');
+    expect(h.events()[2]![5]).toBe('ex1');
+
+    expect(h.deleteExam(h.exams()[0]!)).toBe(true);
+    const leftE = JSON.parse(s.data[KEYS.log]!).e;
+    const leftX = JSON.parse(s.data[KEYS.exams]!).exams;
+    expect(leftX.map((x: { id: string }) => x.id)).toEqual(['ex2']);
+    expect(leftE).toHaveLength(2);
+    expect(leftE[0][3]).toBe('p');
+    expect(leftE[1][5]).toBe('ex2');
+
+    expect(h.deleteExam({ ...exA, date: '2026-01-01' } as never)).toBe(false);
+    const reloaded = createHistory(s);
+    expect(reloaded.exams()).toHaveLength(1);
+    expect(reloaded.events()).toHaveLength(2);
+  });
+
+  it('old exams without an id: removes only their answers, matched by day, question and result', () => {
+    const d0 = '2026-01-02';
+    const s = fakeStore({
+      [KEYS.log]: JSON.stringify({
+        v: 1,
+        e: [
+          [d0, 'piel.organo', 1, 'p'],
+          [d0, 'piel.organo', 0, 'e', 'b'],
+          [d0, 'piel.tacto', 1, 'e'],
+          [d0, 'piel.tacto', 1, 'e'],
+          ['2026-01-03', 'piel.organo', 0, 'e'],
+        ],
+      }),
+      [KEYS.exams]: JSON.stringify({
+        v: 1,
+        exams: [
+          {
+            date: d0,
+            topics: ['piel'],
+            points: 1,
+            max: 2,
+            nota: 50,
+            answers: [
+              { pid: 'piel.organo', pts: 0, max: 1 },
+              { pid: 'piel.tacto', pts: 1, max: 1 },
+            ],
+          },
+        ],
+      }),
+    });
+    const h = createHistory(s);
+    expect(h.deleteExam(h.exams()[0]!)).toBe(true);
+    expect(h.exams()).toHaveLength(0);
+    expect(h.events()).toEqual([
+      [d0, 'piel.organo', 1, 'p'],
+      [d0, 'piel.tacto', 1, 'e'],
+      ['2026-01-03', 'piel.organo', 0, 'e'],
+    ]);
+  });
+});
+
+describe('history: "No entendí"', () => {
+  it('reads only valid doubts, saves new ones, needs a topic', () => {
+    const s = fakeStore({
+      [KEYS.doubts]: JSON.stringify({
+        v: 1,
+        d: [['2026-01-01', 'piel', 'color', ''], ['bad'], ['2026-01-01', '', 'x', '']],
+      }),
+    });
+    const h = createHistory(s);
+    expect(h.doubts()).toHaveLength(1);
+    expect(h.saveDoubt({ topic: 'piel', sub: 'tacto', pid: 'piel.poros' })).toBe(true);
+    expect(JSON.parse(s.data[KEYS.doubts]!).d).toHaveLength(2);
+    expect(h.saveDoubt({ topic: '', sub: 'x' })).toBe(false);
+  });
+  it('an older log without doubts still loads', () => {
+    const h = createHistory(
+      fakeStore({ [KEYS.log]: JSON.stringify({ v: 1, e: [['2026-01-01', 'piel.organo', 1, 'p']] }) }),
+    );
+    expect(h.events()).toHaveLength(1);
+    expect(h.doubts()).toHaveLength(0);
+  });
+});
+
+describe('spaced review (Leitner)', () => {
+  it('right → up a box, back after 1/3/7/14 days; wrong → box 1, tomorrow', () => {
+    const r = createReview(null);
+    r.record('x', true, '2026-03-10');
+    expect([r.box('x'), r.all().x!.due]).toEqual([1, '2026-03-11']);
+    r.record('x', true, '2026-03-11');
+    expect([r.box('x'), r.all().x!.due]).toEqual([2, '2026-03-14']);
+    r.record('x', true, '2026-03-14');
+    r.record('x', true, '2026-03-21');
+    r.record('x', true, '2026-04-04');
+    expect([r.box('x'), r.all().x!.due]).toEqual([4, '2026-04-18']);
+    r.record('x', false, '2026-04-18');
+    expect([r.box('x'), r.all().x!.due]).toEqual([1, '2026-04-19']);
+  });
+  it('due: only what is due today and still exists, most overdue first; can filter topics', () => {
+    const idx = new Map([
+      ['a', { topic: 'piel' }],
+      ['b', { topic: 'salud' }],
+      ['c', { topic: 'piel' }],
+    ]);
+    const r = createReview(null);
+    r.record('a', true, '2026-03-01');
+    r.record('b', false, '2026-03-05');
+    r.record('c', true, '2026-03-20');
+    r.record('gone', false, '2026-03-01');
+    expect(r.due('2026-03-10', idx)).toEqual(['a', 'b']);
+    expect(r.due('2026-03-10', idx, ['salud'])).toEqual(['b']);
+  });
+  it('ignores invalid data', () => {
+    const r = createReview(
+      fakeStore({
+        [KEYS.review]: '{"v":1,"items":{"a":{"box":9,"due":"x"},"b":{"box":2,"due":"2026-01-01"}}}',
+      }),
+    );
+    expect(
+      r.due(
+        '2026-12-31',
+        new Map([
+          ['a', { topic: 't' }],
+          ['b', { topic: 't' }],
+        ]),
+      ),
+    ).toEqual(['b']);
+  });
+  it('blocked storage uses memory', () => {
+    const r = createReview(blockedStore);
+    r.record('q', true, '2026-03-10');
+    expect(r.box('q')).toBe(1);
+  });
+});
+
+describe('Mi examen (optional)', () => {
+  const m = createMission(null, (id) => !!getTopic(id));
+  it('is empty by default; without topics all count', () => {
+    expect(m.get()).toEqual({ date: '', topics: [] });
+    expect(m.daysLeft('2026-03-10')).toBeNull();
+    expect(m.topics(['a', 'b'])).toEqual(['a', 'b']);
+  });
+  it('keeps a valid date and known, unique topics', () => {
+    m.set({ date: '2026-03-15', topics: ['piel', 'nope', 'piel', 'salud'] });
+    expect(m.get()).toEqual({ date: '2026-03-15', topics: ['piel', 'salud'] });
+    expect([m.daysLeft('2026-03-10'), m.daysLeft('2026-03-15'), m.daysLeft('2026-03-16')]).toEqual([
+      5, 0, -1,
+    ]);
+  });
+  it('ignores an invalid date and can be cleared', () => {
+    m.set({ date: 'mañana', topics: [] });
+    expect(m.get().date).toBe('');
+    expect(m.daysLeft('2026-03-10')).toBeNull();
+    m.set({ date: '2026-03-15', topics: ['piel'] });
+    m.clear();
+    expect(m.get()).toEqual({ date: '', topics: [] });
+  });
+});

@@ -1,0 +1,49 @@
+// Activities a topic can have, in the order the topic screen lists them, and the screens
+// that aren't tied to a topic. No components here (see src/components/activities).
+import { pool } from '@/domain/quiz';
+import type { Topic } from './types';
+
+export type ActivityId =
+  'conocer' | 'clasificar' | 'ordenar' | 'recordar' | 'mezclado' | 'cambios' | 'explorar' | 'hoja';
+
+export type ActivityMeta = { title: string; emoji: string; has: (t: Topic) => boolean };
+
+export const ACTIVITY_ORDER: ActivityId[] = [
+  'conocer',
+  'clasificar',
+  'ordenar',
+  'recordar',
+  'mezclado',
+  'cambios',
+  'explorar',
+  'hoja',
+];
+
+export const ACTIVITIES: Record<ActivityId, ActivityMeta> = {
+  conocer: { title: 'Conocer', emoji: '📖', has: (t) => t.lessons.length > 0 },
+  clasificar: { title: 'Clasificar', emoji: '🗂️', has: (t) => !!t.sort?.length },
+  ordenar: { title: 'Ordenar', emoji: '🔢', has: (t) => !!t.order?.length },
+  recordar: { title: 'Recordar', emoji: '🧠', has: (t) => t.quiz.length > 0 },
+  // Only in topics with at least two kinds of question.
+  mezclado: { title: 'Mezclado', emoji: '🔀', has: (t) => new Set(pool(t).map((e) => e.kind)).size >= 2 },
+  cambios: { title: 'Cambios', emoji: '🔄', has: (t) => !!t.extras?.includes('cambios') },
+  explorar: { title: 'Explorar', emoji: '🔬', has: (t) => !!t.extras?.includes('explorar') },
+  hoja: { title: 'Hoja de repaso', emoji: '🖨️', has: (t) => t.lessons.length > 0 },
+};
+
+/** Screens not tied to a topic. Their ids can't be used as topic ids. */
+export const SCREENS = {
+  examen: { title: 'Examen', emoji: '📝' },
+  resultados: { title: 'Mis resultados', emoji: '📊' },
+  repaso: { title: 'Repaso de hoy', emoji: '🔁' },
+  mision: { title: 'Mi examen', emoji: '📅' },
+  palabras: { title: 'Mis palabras', emoji: '📒' },
+} as const;
+
+export function isActivityId(id: string): id is ActivityId {
+  return (ACTIVITY_ORDER as string[]).includes(id);
+}
+
+export function activitiesFor(t: Topic): ActivityId[] {
+  return ACTIVITY_ORDER.filter((id) => ACTIVITIES[id].has(t));
+}

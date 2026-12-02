@@ -1,0 +1,65 @@
+'use client';
+
+import { useState } from 'react';
+import type { QuizItem } from '@/domain/quiz';
+import { say } from '@/lib/speech';
+import { Line } from '../ui/Line';
+import { SpeakButton } from '../ui/SpeakButton';
+import { Feedback } from './Feedback';
+import type { AskProps } from './types';
+
+// A Recordar question. Wording, distractors and order are picked when it mounts, so the
+// parent must give each showing its own `key`.
+export function AskQuiz({ item, onAnswer, onNext, nextLabel, doubt }: AskProps & { item: QuizItem }) {
+  const [shown] = useState(() => item.ask());
+  const [picked, setPicked] = useState<string | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+
+  function answer(id: string, text: string) {
+    if (picked !== null) return;
+    const right = id === shown.answer;
+    const rightText = shown.choices.find((c) => c.id === shown.answer)?.text ?? '';
+    const m = ((right ? '¡Muy bien! ' : 'Casi. ') + shown.why).trim();
+    setPicked(id);
+    setMsg(m);
+    say(m);
+    onAnswer?.({
+      ok: right,
+      pts: right ? 1 : 0,
+      max: 1,
+      q: shown.q,
+      given: text,
+      givenId: id,
+      answer: rightText,
+      why: shown.why,
+    });
+  }
+
+  return (
+    <>
+      <Line as="h1" text={shown.q} focus />
+      <div className="choices">
+        {shown.choices.map((c) => {
+          const done = picked !== null;
+          const isRight = done && c.id === shown.answer;
+          const cls = ['choice', isRight && 'right', done && picked === c.id && !isRight && 'picked'];
+          return (
+            <div className="line" key={c.id}>
+              <button
+                type="button"
+                className={cls.filter(Boolean).join(' ')}
+                disabled={done}
+                onClick={() => answer(c.id, c.text)}
+              >
+                <span>{c.text}</span>
+                {isRight && '✅'}
+              </button>
+              <SpeakButton text={c.text} />
+            </div>
+          );
+        })}
+      </div>
+      <Feedback msg={msg} onNext={onNext} nextLabel={nextLabel} doubt={doubt} />
+    </>
+  );
+}
