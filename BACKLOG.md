@@ -39,7 +39,7 @@ Every item must still meet the **Requirements** in [README.md](README.md).
 
 | ID | Item | Pri | Size |
 |---|---|---|---|
-| T1 | Deploy (e.g. Vercel) with production Supabase project and env vars. | P2 | S |
+| T1 | Netlify deploy is configured (`netlify.toml`, README › Deploy). With Supabase on: production project and env vars in Netlify. | P2 | S |
 | T3 | PWA / offline mode with a service worker, queueing answers while offline. This was a requirement of the HTML app and was dropped in the rewrite. | P3 | L |
 | T4 | Adopt `cacheComponents` (Suspense around profile reads once profiles are on). | P3 | M |
 | T5 | **Turn on Supabase**: profiles and progress in Postgres. Plan and steps in [docs/supabase.md](docs/supabase.md). | P2 | L |

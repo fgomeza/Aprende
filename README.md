@@ -26,7 +26,7 @@ The learning rules (content, anti-memorizing, round rules, exam scoring, facts t
 
 ## Setup
 
-Requires Node 24+ (`.nvmrc`). The project uses npm, since corepack and pnpm aren't bundled with Node 25+.
+Requires Node 24+ (`.nvmrc` pins 24, the LTS Netlify builds with; newer versions work too). The project uses npm, since corepack and pnpm aren't bundled with Node 25+.
 
 ```sh
 npm install
@@ -46,6 +46,16 @@ For browser tests, also run `npx playwright install chromium` and, once, `sudo n
 | `npm run test:e2e` | Builds and starts the app on :3100, then runs Playwright at 360, 768 and 1280px |
 
 The `docker:*` and `db:*` scripts are for Supabase ([docs/supabase.md](docs/supabase.md)).
+
+## Deploy
+
+Netlify builds and deploys from GitHub (`fgomeza/Aprende`), configured by [netlify.toml](netlify.toml):
+
+- **Push to `main`** → production. **Pull requests** → a deploy preview with its own URL. Other branches don't deploy.
+- The build runs `npm run check && npm run build` on Node 24 (`.nvmrc`), so a failing lint, typecheck or test stops the deploy and the live site stays as it was.
+- Next.js support comes from Netlify's OpenNext adapter, applied automatically. `src/proxy.ts` runs as an Edge Function.
+- **Roll back:** Netlify › Deploys › pick an older deploy › "Publish deploy".
+- When profiles are turned on ([docs/supabase.md](docs/supabase.md)), set `SUPABASE_TARGET=cloud`, `SUPABASE_CLOUD_URL` and `SUPABASE_CLOUD_SECRET_KEY` in Netlify › Project configuration › Environment variables (mark the key as secret).
 
 ## Code map
 
