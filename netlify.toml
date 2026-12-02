@@ -1,5 +1,4 @@
-# Netlify: Git-connected deploys from `main`. Next.js is handled by Netlify's OpenNext adapter,
-# applied automatically (don't pin @netlify/plugin-nextjs). Node version comes from .nvmrc.
+# Netlify: Git-connected deploys from `main`. Node version comes from .nvmrc.
 
 [build]
   # Lint, typecheck and unit tests must pass before a deploy goes out.
@@ -11,3 +10,9 @@
 [build.environment]
   # Requirement "Private": no analytics, including Next.js build telemetry.
   NEXT_TELEMETRY_DISABLED = "1"
+
+# Netlify's Next.js adapter (OpenNext). Declared explicitly so it always runs: without it Netlify
+# published `.next` as plain files and every URL was a 404. Update it by bumping the
+# @netlify/plugin-nextjs devDependency.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
