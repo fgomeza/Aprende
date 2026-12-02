@@ -193,20 +193,6 @@
   check('Nota: 64 no aprueba, 65 sí', !Exam.score([{ pts: 64, max: 100 }]).pass && Exam.score([{ pts: 65, max: 100 }]).pass);
   check('Nota: sin preguntas es 0', Exam.score([]).nota === 0);
 
-  // ---- Exam circles layout
-  [[50, 1000, 1000, 25, 2], [50, 600, 1000, 13, 4], [50, 380, 1000, 9, 6], [20, 1000, 1000, 20, 1], [45, 700, 1000, 15, 3],
-    [50, 100, 1000, 5, 10], [50, 100, 600, 9, 6], [5, 10, 1000, 1, 5]].forEach(function (c) {
-    var l = Exam.trackLayout(c[0], c[1], c[2]);
-    check('Círculos: ' + c[0] + ' en ' + c[1] + 'px de alto y ' + c[2] + ' de ancho → ' + c[3] + ' filas × ' + c[4],
-      l.rows === c[3] && l.cols === c[4], l.rows + ' × ' + l.cols);
-    check('Círculos: caben todos', l.rows * l.cols >= c[0]);
-  });
-  for (var hh = 50; hh <= 1400; hh += 37) {
-    var l2 = Exam.trackLayout(50, hh, 1200), fitRows = Math.max(1, Math.floor((hh + 6) / 40));
-    check('Círculos: no pasan de la altura con ' + hh + 'px', l2.rows <= fitRows || l2.cols * 40 - 6 > 0.4 * 1200 - 40, l2.rows + ' > ' + fitRows);
-    check('Círculos: columnas balanceadas con ' + hh + 'px', l2.rows * l2.cols - 50 < l2.cols);
-  }
-
   // ---- Stats
   var fakeIdx = {
     'a.1': { topic: 'a', sub: 's1', kind: 'quiz', label: 'Uno' }, 'a.2': { topic: 'a', sub: 's1', kind: 'sort', label: 'Dos' },
@@ -338,10 +324,7 @@
     var total = box.querySelectorAll('.track li').length, sawAll = false, kinds = {};
     check('Examen: un círculo por pregunta', total === 20, total);
     var trk = box.querySelector('.track');
-    if (matchMedia('(min-width:560px)').matches) {
-      check('Examen 20: los círculos caben en la altura', trk.getBoundingClientRect().bottom <= innerHeight && trk.scrollHeight <= trk.clientHeight,
-        Math.round(trk.getBoundingClientRect().bottom) + ' / ' + innerHeight);
-    }
+    check('Examen 20: los círculos van debajo de la pregunta', box.querySelector('.exam > .qa + .track') === trk && !trk.style.getPropertyValue('--rows'));
     for (var k2 = 0; k2 < 3000; k2++) {
       if (/Tu nota/.test(h1())) break;
       var goB = box.querySelector('.feedback .big');
@@ -389,16 +372,11 @@
     var t45 = box.querySelector('.track'), lis = t45.children, lefts = {};
     Array.prototype.forEach.call(lis, function (li) { lefts[li.offsetLeft] = true; });
     check('Examen 45: 45 círculos', lis.length === 45, lis.length);
-    if (matchMedia('(min-width:560px)').matches) {
-      var rowsSet = +t45.style.getPropertyValue('--rows');
-      check('Examen 45: caben en la altura, sin desplazamiento', t45.getBoundingClientRect().bottom <= innerHeight && t45.scrollHeight <= t45.clientHeight,
-        Math.round(t45.getBoundingClientRect().bottom) + ' / ' + innerHeight);
-      check('Examen 45: columnas según las filas', Object.keys(lefts).length === Math.ceil(45 / rowsSet), Object.keys(lefts).length + ' cols, ' + rowsSet + ' filas');
-      check('Examen 45: el círculo siguiente a la primera columna abre la segunda',
-        lis[rowsSet - 1].offsetLeft === lis[0].offsetLeft && lis[rowsSet].offsetLeft > lis[0].offsetLeft && lis[rowsSet].offsetTop === lis[0].offsetTop);
-    } else {
-      check('Examen 45: pantalla angosta, los círculos van en filas', Object.keys(lefts).length > 2 && !t45.style.getPropertyValue('--rows'));
-    }
+    var tops = {}, inside = true;
+    Array.prototype.forEach.call(lis, function (li) { tops[li.offsetTop] = true; if (li.offsetLeft + 34 > t45.clientWidth + t45.offsetLeft) inside = false; });
+    check('Examen 45: los círculos van debajo de la pregunta', box.querySelector('.exam > .qa + .track') === t45);
+    check('Examen 45: filas que se ajustan al ancho', Object.keys(tops).length > 1 && Object.keys(lefts).length > 2, Object.keys(tops).length + ' filas');
+    check('Examen 45: ningún círculo se sale por el lado', inside);
     Examen.reset();
     // Mis resultados with that exam and some practice events
     Object.keys(idx).slice(0, 40).forEach(function (pid, k) { Historial.log(pid, k % 3 !== 0, k % 2 ? 'p' : 'e'); });

@@ -92,7 +92,7 @@ button.tile { width:100%; color:inherit; }
 .count-out { flex:1; text-align:center; font-weight:bold; font-size:1.3rem; }
 .hint { font-size:.9em; }
 .exam { display:flex; flex-direction:column; gap:14px; }
-.track { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:6px; justify-content:center; }
+.track { list-style:none; margin:8px 0 0; padding:12px 4px 4px; border-top:2px solid var(--line); display:flex; flex-wrap:wrap; gap:6px; justify-content:center; }
 .track li { width:34px; height:34px; border-radius:50%; display:grid; place-items:center; font-size:.75rem; font-weight:bold; background:#eeeae0; border:2px solid var(--idle); color:var(--ink); }
 .track li.now { border-color:var(--main); box-shadow:0 0 0 3px #f2a900; }
 .track li.right { background:var(--ok); border-color:var(--ok); color:#fff; font-size:1rem; }
@@ -100,10 +100,6 @@ button.tile { width:100%; color:inherit; }
 .track li.partial { background:#d99a00; border-color:#d99a00; color:#fff; font-size:1rem; }
 .qa, .ask { display:flex; flex-direction:column; gap:14px; min-width:0; }
 .qa > .count { text-align:center; font-size:.9em; }
-@media (min-width:560px) {
-  .exam { display:grid; grid-template-columns:auto 1fr; align-items:start; gap:20px; }
-  .track { display:grid; grid-auto-flow:column; grid-template-rows:repeat(var(--rows,25), 34px); grid-auto-columns:34px; gap:6px; align-content:start; padding:4px; position:sticky; top:8px; }
-}
 .grade { text-align:center; font-weight:bold; font-size:1.2rem; padding:8px; border-radius:14px; }
 .grade.pass { background:var(--ok-bg); color:var(--ok); } .grade.fail { background:var(--bad-bg); color:var(--bad); }
 .topic-sum { list-style:none; margin:0; padding:0; display:grid; gap:6px; }

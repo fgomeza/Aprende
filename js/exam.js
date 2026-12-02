@@ -27,19 +27,6 @@ window.Exam = (function () {
       return UI.shuffle(picked);
     },
 
-    // Rows and columns for the exam's circles (from 560px wide), fitted to the space:
-    // as many rows as fit `height` (34px circle + 6px gap), as many columns as needed,
-    // balanced (50 in 13 rows → 13/13/12/12). Columns may take at most 40 % of `width`;
-    // past that, rows grow and the page has to scroll (only on very small windows).
-    trackLayout: function (n, height, width) {
-      var CELL = 40, GAP = 6;
-      var rowsFit = Math.max(1, Math.floor((height + GAP) / CELL));
-      var cols = Math.ceil(n / rowsFit);
-      var maxCols = width ? Math.max(1, Math.floor((0.4 * width + GAP) / CELL)) : cols;
-      cols = Math.max(1, Math.min(cols, maxCols));
-      return { rows: Math.ceil(n / cols), cols: cols };
-    },
-
     // Ordenar gives 2 points with no wrong taps, 1 with one, 0 with more (see Ask.order).
     score: function (answers) {
       var points = 0, max = 0;
