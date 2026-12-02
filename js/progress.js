@@ -16,8 +16,10 @@ window.Progress = (function () {
   return {
     get: function (id) { return data[id] || { seen: 0, missed: 0, last: '' }; },
     // `src` is 'p' (practice, default) or 'e' (exam); both count here and in the dated log.
-    record: function (id, correct, src) {
-      if (window.Historial) Historial.log(id, correct, src);
+    // `given` is the id of the option picked, kept in the log to spot confusions.
+    record: function (id, correct, src, given) {
+      if (window.Historial) Historial.log(id, correct, src, given);
+      if (window.Repaso) Repaso.record(id, correct);
       var r = this.get(id), d = new Date();
       data[id] = { seen: r.seen + 1, missed: r.missed + (correct ? 0 : 1),
         last: d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) };

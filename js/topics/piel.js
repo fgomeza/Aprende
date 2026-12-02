@@ -2,20 +2,20 @@
 window.TOPICS.piel = {
   id: 'piel', title: 'La piel', emoji: '🖐️', source: 'u1',
   lessons: [
-    { emoji: '🖐️', title: 'La piel', lines: ['La piel es un órgano.', 'Cubre todo nuestro cuerpo.', 'Va de los pies a la cabeza.'] },
-    { emoji: '🛡️', title: 'La piel nos protege', lines: ['Protege los músculos y algunos huesos.', 'Nos protege de los rayos del sol.', 'No deja entrar virus ni bacterias.'] },
-    { emoji: '💧', title: 'Guarda el agua', lines: ['La piel evita que perdamos agua.'] },
-    { emoji: '✋', title: 'El tacto', lines: ['La piel es el órgano del tacto.', 'Sentimos las texturas y las formas.', 'Sentimos el calor, el frío y el dolor.'] },
-    { emoji: '🧹', title: 'Los vellos', lines: ['En la piel crecen vellos.', 'Evitan que se pegue el polvo y la suciedad.'] },
-    { emoji: '💦', title: 'Los poros', lines: ['Los poros son huequitos muy pequeños.', 'Por los poros sale el sudor.'] },
-    { emoji: '🎨', title: 'Colores de piel', lines: ['Hay piel clara, trigueña, morena y oscura.', 'La melanina le da color a la piel.'] },
-    { emoji: '🟤', title: 'La melanina', lines: ['Más melanina: la piel es más oscura.', 'Poca melanina: la piel es más clara.', 'La melanina protege la piel del sol.'] },
-    { emoji: '👨‍👩‍👧', title: 'Las etnias', lines: ['En Costa Rica hay distintas etnias.', 'Una etnia es un grupo de personas parecidas.', 'Se parecen en la piel, el cabello y la cara.'] },
-    { emoji: '🛁', title: 'Cuida tu piel', lines: ['Báñate cada día con agua y jabón.', 'Lávate las manos antes de comer.', 'Y también después de ir al baño.'] },
-    { emoji: '🧴', title: 'Cuidado con el sol', lines: ['Usa protector solar en la cara y los brazos.', 'Usa gorra en los días de mucho sol.', 'Evita el sol del mediodía.'] },
-    { emoji: '🥕', title: 'Come y bebe bien', lines: ['Come frutas, verduras y leche.', 'Toma agua para tener la piel hidratada.'] },
-    { emoji: '🩹', title: 'Evita daños', lines: ['No uses tijeras ni cuchillos sin un adulto.', 'Nunca juegues con fuego ni fósforos.', 'No toques cloro ni detergentes.'] },
-    { emoji: '🦟', title: 'Evita picaduras', lines: ['Mantén limpios tu cuerpo y tu cuarto.', 'Así evitas zancudos, pulgas y piojos.'] }
+    { sub: 'que-es', emoji: '🖐️', title: 'La piel', lines: ['La piel es un órgano.', 'Cubre todo nuestro cuerpo.', 'Va de los pies a la cabeza.'] },
+    { sub: 'que-es', emoji: '🛡️', title: 'La piel nos protege', lines: ['Protege los músculos y algunos huesos.', 'Nos protege de los rayos del sol.', 'No deja entrar virus ni bacterias.'] },
+    { sub: 'que-es', emoji: '💧', title: 'Guarda el agua', lines: ['La piel evita que perdamos agua.'] },
+    { sub: 'tacto', emoji: '✋', title: 'El tacto', lines: ['La piel es el órgano del tacto.', 'Sentimos las texturas y las formas.', 'Sentimos el calor, el frío y el dolor.'] },
+    { sub: 'tacto', emoji: '🧹', title: 'Los vellos', lines: ['En la piel crecen vellos.', 'Evitan que se pegue el polvo y la suciedad.'] },
+    { sub: 'tacto', emoji: '💦', title: 'Los poros', lines: ['Los poros son huequitos muy pequeños.', 'Por los poros sale el sudor.'] },
+    { sub: 'color', emoji: '🎨', title: 'Colores de piel', lines: ['Hay piel clara, trigueña, morena y oscura.', 'La melanina le da color a la piel.'] },
+    { sub: 'color', emoji: '🟤', title: 'La melanina', lines: ['Más melanina: la piel es más oscura.', 'Poca melanina: la piel es más clara.', 'La melanina protege la piel del sol.'] },
+    { sub: 'color', emoji: '👨‍👩‍👧', title: 'Las etnias', lines: ['En Costa Rica hay distintas etnias.', 'Una etnia es un grupo de personas parecidas.', 'Se parecen en la piel, el cabello y la cara.'] },
+    { sub: 'cuidados', emoji: '🛁', title: 'Cuida tu piel', lines: ['Báñate cada día con agua y jabón.', 'Lávate las manos antes de comer.', 'Y también después de ir al baño.'] },
+    { sub: 'cuidados', emoji: '🧴', title: 'Cuidado con el sol', lines: ['Usa protector solar en la cara y los brazos.', 'Usa gorra en los días de mucho sol.', 'Evita el sol del mediodía.'] },
+    { sub: 'cuidados', emoji: '🥕', title: 'Come y bebe bien', lines: ['Come frutas, verduras y leche.', 'Toma agua para tener la piel hidratada.'] },
+    { sub: 'danos', emoji: '🩹', title: 'Evita daños', lines: ['No uses tijeras ni cuchillos sin un adulto.', 'Nunca juegues con fuego ni fósforos.', 'No toques cloro ni detergentes.'] },
+    { sub: 'danos', emoji: '🦟', title: 'Evita picaduras', lines: ['Mantén limpios tu cuerpo y tu cuarto.', 'Así evitas zancudos, pulgas y piojos.'] }
   ],
   quiz: [
     Q.mc('organo', '¿Qué es la piel?', 'organo',
@@ -25,7 +25,7 @@ window.TOPICS.piel = {
       [['tacto', 'El tacto'], ['vista', 'La vista'], ['oido', 'El oído'], ['olfato', 'El olfato'], ['gusto', 'El gusto']],
       'La piel es el órgano del tacto.'),
     Q.mc('sentimos', '¿Qué sentimos con la piel?', 'calor',
-      [['calor', 'El calor, el frío y el dolor'], ['colores', 'Los colores'], ['sonidos', 'Los sonidos'], ['olores', 'Los olores']],
+      [['calor', 'El calor, el frío y el dolor'], ['colores', 'Los colores de las cosas'], ['sonidos', 'Los sonidos que oímos'], ['olores', 'Los olores de la comida']],
       'Con la piel sentimos el calor, el frío y el dolor.'),
     Q.mc('poros', '¿Por dónde sale el sudor?', 'poros',
       [['poros', 'Por los poros'], ['vellos', 'Por los vellos'], ['unas', 'Por las uñas'], ['huesos', 'Por los huesos']],
@@ -34,13 +34,13 @@ window.TOPICS.piel = {
       [['sudor', 'El sudor'], ['melanina', 'La melanina'], ['vellos', 'Los vellos'], ['polvo', 'El polvo']],
       'Por los poros sale un líquido llamado sudor.'),
     Q.mc('vellos', '¿Para qué sirven los vellos de la piel?', 'polvo',
-      [['polvo', 'Para que no se pegue el polvo'], ['color', 'Para dar color a la piel'], ['sudor', 'Para sacar el sudor'], ['calor', 'Para dar calor']],
+      [['polvo', 'Para que no se pegue el polvo'], ['color', 'Para dar color a la piel'], ['sudor', 'Para sacar el sudor afuera'], ['calor', 'Para dar calor al cuerpo']],
       'Los vellos evitan que el polvo y la suciedad se peguen.'),
     Q.mc('melanina', '¿Qué le da color a la piel?', 'melanina',
       [['melanina', 'La melanina'], ['sudor', 'El sudor'], ['agua', 'El agua'], ['vellos', 'Los vellos']],
       'La melanina le da color a la piel.'),
     Q.mc('hace-melanina', '¿Qué hace la melanina?', 'color',
-      [['color', 'Le da color a la piel y la protege del sol'], ['sudor', 'Saca el sudor de la piel'],
+      [['color', 'Da color y protege del sol'], ['sudor', 'Saca el sudor de la piel'],
         ['polvo', 'Evita que se pegue el polvo'], ['frio', 'Nos deja sentir el frío']],
       'La melanina da color y protege de los rayos del sol.'),
     Q.cat('mas-melanina', 'Una piel con mucha melanina, ¿cómo es?', 'oscura',
@@ -58,8 +58,8 @@ window.TOPICS.piel = {
         ['color', 'La piel cambia de color'], ['fuerte', 'La piel se vuelve más fuerte']],
       'El sudor y la suciedad causan irritaciones y malos olores.'),
     Q.mc('manos', '¿Cuándo te lavas las manos?', 'comer',
-      [['comer', 'Antes de comer y después del baño'], ['dormir', 'Solo antes de dormir'],
-        ['domingos', 'Solo los domingos'], ['jugar', 'Solo después de jugar']],
+      [['comer', 'Antes de comer y después del baño'], ['dormir', 'Solo antes de irme a dormir'],
+        ['domingos', 'Solo los domingos en la tarde'], ['jugar', 'Solo después de jugar afuera']],
       'Antes de cada comida y después de ir al baño.'),
     Q.vf('virus', [['La piel no deja entrar virus ni bacterias.', true], ['La piel deja entrar virus y bacterias.', false]],
       'La piel nos protege de los seres microscópicos.'),
@@ -86,9 +86,19 @@ window.TOPICS.piel = {
   ]
 };
 Q.subs(window.TOPICS.piel, [
-  ['que-es', 'Qué es la piel', ['organo', 'virus', 'agua']],
-  ['tacto', 'El tacto, los vellos y los poros', ['tacto', 'sentimos', 'sentir', 'poros', 'sale-poros', 'vellos']],
-  ['color', 'El color y la melanina', ['melanina', 'hace-melanina', 'mas-melanina', 'melanina-sol', 'etnia']],
-  ['cuidados', 'Cuidar la piel', ['protector', 'sucia', 'manos', 'mediodia']],
-  ['danos', 'Evitar daños en la piel', ['fuego']]
+  ['que-es', 'Qué es la piel', ['organo', 'virus', 'agua'], 'piel-que-es'],
+  ['tacto', 'El tacto, los vellos y los poros', ['tacto', 'sentimos', 'sentir', 'poros', 'sale-poros', 'vellos'], 'piel-que-es'],
+  ['color', 'El color y la melanina', ['melanina', 'hace-melanina', 'mas-melanina', 'melanina-sol', 'etnia'], 'piel-color'],
+  ['cuidados', 'Cuidar la piel', ['protector', 'sucia', 'manos', 'mediodia'], 'piel-cuidar'],
+  ['danos', 'Evitar daños en la piel', ['fuego'], 'piel-danos']
 ], { cuidar: 'cuidados' });
+Q.terms(window.TOPICS.piel, [
+  ['organo', 'Órgano', 'Parte del cuerpo que hace un trabajo. La piel es un órgano.', ['organo']],
+  ['tacto', 'Tacto', 'El sentido que nos deja sentir texturas, formas, calor, frío y dolor.', ['tacto', 'sentimos', 'sentir']],
+  ['poros', 'Poros', 'Huequitos muy pequeños de la piel. Por ellos sale el sudor.', ['poros', 'sale-poros']],
+  ['sudor', 'Sudor', 'Líquido que sale por los poros.', ['sale-poros']],
+  ['vellos', 'Vellos', 'Pelitos de la piel. Evitan que se pegue el polvo.', ['vellos']],
+  ['melanina', 'Melanina', 'Sustancia que da color a la piel y la protege del sol.', ['melanina', 'hace-melanina', 'mas-melanina', 'melanina-sol']],
+  ['etnia', 'Etnia', 'Grupo de personas que se parecen en la piel, el cabello y la cara.', ['etnia']],
+  ['protector', 'Protector solar', 'Crema que cuida la piel de los rayos del sol.', ['protector']]
+]);

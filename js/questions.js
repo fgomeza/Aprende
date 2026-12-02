@@ -2,6 +2,8 @@
 // looks the same everywhere. Each renders into `host`, gives feedback right away, then calls
 // opts.onAnswer(result) with { ok, pts, max, q, given, answer, why }. With opts.onNext a
 // "Seguir" button (or opts.nextLabel) is added. Answers are text only and shuffled.
+// With opts.doubt = { topic, sub, pid, lesson } a small "No entendí" button is added too
+// (Ask.doubtButton); `lesson: true` then offers to re-read that subtopic's lesson.
 window.Ask = (function () {
   var el = UI.el;
 
@@ -14,6 +16,27 @@ window.Ask = (function () {
       feedback.append(go);
       go.focus();
     }
+    if (opts.doubt) feedback.append(doubtButton(opts.doubt));
+  }
+
+  // Records a doubt in Historial; then, if asked, offers the subtopic's micro-lesson.
+  function doubtButton(d) {
+    var box = el('div', { class: 'doubt-box' });
+    var b = el('button', { type: 'button', class: 'doubt', text: '🤔 No entendí', onclick: function () {
+      Historial.saveDoubt(d);
+      var parts = [el('p', { class: 'small', role: 'status', text: 'Anotado ✓. Lo vamos a repasar.' })];
+      if (d.lesson) {
+        parts.push(el('button', { type: 'button', class: 'big plain', text: '📖 Leer la lección', onclick: function () {
+          ACTIVITIES.conocer.open = { topic: d.topic, sub: d.sub };
+          var target = '#/' + d.topic + '/conocer';
+          if (location.hash === target) dispatchEvent(new HashChangeEvent('hashchange'));
+          else location.hash = target;
+        } }));
+      }
+      box.replaceChildren.apply(box, parts);
+    } });
+    box.append(b);
+    return box;
   }
   function mark(buttons, rightId, picked) {
     buttons.forEach(function (x) {
@@ -24,6 +47,7 @@ window.Ask = (function () {
   }
 
   return {
+    doubtButton: doubtButton,
     // A Recordar question: an item from Quiz.quizItems.
     quiz: function (host, item, opts) {
       var shown = item.ask(), answered = false;
@@ -44,7 +68,7 @@ window.Ask = (function () {
         var rightText = shown.choices.filter(function (x) { return x.id === shown.answer; })[0].text;
         mark(list.querySelectorAll('.choice'), shown.answer, right ? null : b);
         respond(feedback, (right ? '¡Muy bien! ' : 'Casi. ') + shown.why, opts,
-          { ok: right, pts: right ? 1 : 0, max: 1, q: shown.q, given: c.text, answer: rightText, why: shown.why });
+          { ok: right, pts: right ? 1 : 0, max: 1, q: shown.q, given: c.text, givenId: c.id, answer: rightText, why: shown.why });
       }
     },
 
@@ -83,8 +107,38 @@ window.Ask = (function () {
         }
         mark(boxes.querySelectorAll('.group'), it.group, right ? null : b);
         respond(feedback, (right ? '¡Muy bien! ' : 'Casi. ') + it.text + ': ' + names[it.group] + '. ' + it.why, opts,
-          { ok: right, pts: right ? 1 : 0, max: 1, q: set.title + ' ' + it.text, given: names[g[0]],
+          { ok: right, pts: right ? 1 : 0, max: 1, q: set.title + ' ' + it.text, given: names[g[0]], givenId: g[0],
             answer: names[it.group], why: it.why });
+      }
+    },
+
+    // "Piensa y revela": recall without options, for a question the child has answered right
+    // before. Question → think or say it → "Ver respuesta" → right answer and why → the child
+    // says whether they knew it. That answer is recorded like any other.
+    recall: function (host, item, opts) {
+      var shown = item.ask();
+      var right = shown.choices.filter(function (c) { return c.id === shown.answer; })[0].text;
+      var h = UI.line('h1', shown.q), list = el('div', { class: 'choices' });
+      var feedback = el('div', { class: 'feedback', 'aria-live': 'polite' });
+      var reveal = el('button', { type: 'button', class: 'choice reveal', 'data-id': 'ver', onclick: show }, el('span', { text: '👀 Ver respuesta' }));
+      list.append(reveal);
+      host.append(el('p', { class: 'recall-tag', text: 'Piensa y revela' }), h,
+        UI.line('p', 'Piénsalo o dilo en voz alta. Luego mira si acertaste.'), list, feedback);
+      h.firstChild.focus();
+
+      function show() {
+        var card = el('div', { class: 'card answer' }, UI.line('p', right, 'big-answer'));
+        if (shown.why) card.append(UI.line('p', shown.why, 'small'));
+        var yes = el('button', { type: 'button', class: 'choice', 'data-id': 'si', onclick: function () { judge(true); } }, el('span', { text: '✓ Lo sabía' }));
+        var no = el('button', { type: 'button', class: 'choice', 'data-id': 'no', onclick: function () { judge(false); } }, el('span', { text: 'No lo sabía' }));
+        list.replaceChildren(card, el('div', { class: 'line' }, yes, UI.speak('Lo sabía')), el('div', { class: 'line' }, no, UI.speak('No lo sabía')));
+        Speech.say(right);
+        yes.focus();
+      }
+      function judge(knew) {
+        list.querySelectorAll('.choice').forEach(function (x) { x.disabled = true; });
+        respond(feedback, knew ? '¡Muy bien!' : 'Ahora ya lo sabes. Volverá pronto para repasar.', opts,
+          { ok: knew, pts: knew ? 1 : 0, max: 1, q: shown.q, given: knew ? 'Lo sabía' : 'No lo sabía', answer: right, why: shown.why });
       }
     },
 

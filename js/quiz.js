@@ -55,7 +55,7 @@ window.Quiz = (function () {
       (topic.subs || []).forEach(function (s) { s.quiz.forEach(function (id) { subOf[id] = s.id; }); });
       var out = Quiz.quizItems(topic).map(function (it, k) {
         var q = topic.quiz[k];
-        return { pid: it.pid, kind: 'quiz', topic: topic.id, sub: subOf[q.id], max: 1, item: it,
+        return { pid: it.pid, kind: 'quiz', topic: topic.id, sub: subOf[q.id], max: 1, item: it, q: q,
           label: q.vf ? q.vf.filter(function (v) { return v[1]; })[0][0] : q.q };
       });
       (topic.sort || []).forEach(function (set) {

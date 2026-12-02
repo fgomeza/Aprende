@@ -3,24 +3,24 @@
   var ORIGEN = [['vegetal', 'Vegetal'], ['animal', 'Animal'], ['mineral', 'Mineral']];
   var FUNCION = [['constructor', 'Constructor'], ['energetico', 'Energético'], ['regulador', 'Regulador']];
   var DAN = [['vitaminas', 'Vitaminas'], ['energia', 'Energía'], ['crecer', 'Ayudan a crecer'], ['huesos', 'Fortalecen los huesos'], ['fuerza', 'Fuerza']];
-  var GRUPOS = [['frutas', 'Frutas y verduras'], ['cereales', 'Cereales'], ['animal', 'Alimentos de origen animal'],
+  var GRUPOS = [['frutas', 'Frutas y verduras'], ['cereales', 'Cereales'], ['animal', 'De origen animal'],
     ['lacteos', 'Lácteos'], ['leguminosas', 'Leguminosas']];
   window.TOPICS.alimentos = {
     id: 'alimentos', title: 'Los alimentos', emoji: '🍎', source: 'u7',
     lessons: [
-      { emoji: '🍎', title: 'Los alimentos', lines: ['Nos dan energía para jugar y aprender.', 'Nos ayudan a crecer.', 'Nos mantienen sanos.'] },
-      { emoji: '🥕', title: 'Origen vegetal', lines: ['Vienen de las plantas.', 'Verduras, frutas y granos.'] },
-      { emoji: '🥚', title: 'Origen animal', lines: ['Vienen de los animales.', 'Huevos, leche, pescado y carne.'] },
-      { emoji: '🧂', title: 'Origen mineral', lines: ['Vienen directo de la naturaleza.', 'El agua y la sal.'] },
-      { emoji: '💪', title: 'Alimentos constructores', lines: ['Construyen y reparan músculos y huesos.', 'Pollo, pescado, queso y leche.', 'También lentejas y frijoles.'] },
-      { emoji: '⚡', title: 'Alimentos energéticos', lines: ['Nos dan energía para el día.', 'Arroz, papa, yuca, plátano y avena.', 'También aguacate y nueces.'] },
-      { emoji: '🛡️', title: 'Alimentos reguladores', lines: ['También se llaman protectores.', 'Nos dan vitaminas y minerales.', 'Son las frutas y las verduras.'] },
-      { emoji: '🍽️', title: 'Los grupos alimenticios', lines: ['Frutas y verduras: nos dan vitaminas.', 'Cereales: nos dan energía.', 'Lácteos: fortalecen los huesos.'] },
-      { emoji: '🫘', title: 'Más grupos', lines: ['Origen animal: ayudan a crecer.', 'Leguminosas: nos dan fuerza.'] },
-      { emoji: '✅', title: 'Alimentación saludable', lines: ['Es comer las cantidades necesarias.', 'Los alimentos nos dan defensas.'] },
-      { emoji: '📋', title: 'La dieta', lines: ['Es lo que come una persona.', 'La cantidad y el tipo de alimentos.', 'Según lo que necesita.'] },
-      { emoji: '🦠', title: 'Alimentos en mal estado', lines: ['Nos pueden enfermar.', 'Se dañan en lugares sucios o muy húmedos.', 'También con agua sucia en las huertas.'] },
-      { emoji: '🧊', title: 'Cuida tus alimentos', lines: ['Lava las frutas y verduras.', 'Refrigera la carne, el pollo y la leche.', 'Ten la mesa y las manos limpias.'] }
+      { sub: 'origen', emoji: '🍎', title: 'Los alimentos', lines: ['Nos dan energía para jugar y aprender.', 'Nos ayudan a crecer.', 'Nos mantienen sanos.'] },
+      { sub: 'origen', emoji: '🥕', title: 'Origen vegetal', lines: ['Vienen de las plantas.', 'Verduras, frutas y granos.'] },
+      { sub: 'origen', emoji: '🥚', title: 'Origen animal', lines: ['Vienen de los animales.', 'Huevos, leche, pescado y carne.'] },
+      { sub: 'origen', emoji: '🧂', title: 'Origen mineral', lines: ['Vienen directo de la naturaleza.', 'El agua y la sal.'] },
+      { sub: 'funcion', emoji: '💪', title: 'Alimentos constructores', lines: ['Construyen y reparan músculos y huesos.', 'Pollo, pescado, queso y leche.', 'También lentejas y frijoles.'] },
+      { sub: 'funcion', emoji: '⚡', title: 'Alimentos energéticos', lines: ['Nos dan energía para el día.', 'Arroz, papa, yuca, plátano y avena.', 'También aguacate y nueces.'] },
+      { sub: 'funcion', emoji: '🛡️', title: 'Alimentos reguladores', lines: ['También se llaman protectores.', 'Nos dan vitaminas y minerales.', 'Son las frutas y las verduras.'] },
+      { sub: 'grupos', emoji: '🍽️', title: 'Los grupos alimenticios', lines: ['Frutas y verduras: nos dan vitaminas.', 'Cereales: nos dan energía.', 'Lácteos: fortalecen los huesos.'] },
+      { sub: 'grupos', emoji: '🫘', title: 'Más grupos', lines: ['Origen animal: ayudan a crecer.', 'Leguminosas: nos dan fuerza.'] },
+      { sub: 'calidad', emoji: '✅', title: 'Alimentación saludable', lines: ['Es comer las cantidades necesarias.', 'Los alimentos nos dan defensas.'] },
+      { sub: 'calidad', emoji: '📋', title: 'La dieta', lines: ['Es lo que come una persona.', 'La cantidad y el tipo de alimentos.', 'Según lo que necesita.'] },
+      { sub: 'calidad', emoji: '🦠', title: 'Alimentos en mal estado', lines: ['Nos pueden enfermar.', 'Se dañan en lugares sucios o muy húmedos.', 'También con agua sucia en las huertas.'] },
+      { sub: 'calidad', emoji: '🧊', title: 'Cuida tus alimentos', lines: ['Lava las frutas y verduras.', 'Refrigera la carne, el pollo y la leche.', 'Ten la mesa y las manos limpias.'] }
     ],
     quiz: [
       Q.cat('frutas-origen', '¿De qué origen son las frutas?', 'vegetal', ORIGEN, 'Vienen de las plantas.'),
@@ -50,8 +50,8 @@
       Q.mc('fortalecen', '¿Qué grupo fortalece los huesos?', 'lacteos', GRUPOS, 'Los lácteos fortalecen los huesos.'),
       Q.mc('vitaminas', '¿Qué grupo nos da vitaminas?', 'frutas', GRUPOS, 'Las frutas y verduras nos dan vitaminas.'),
       Q.mc('dieta', '¿Qué es la dieta?', 'tipo',
-        [['tipo', 'La cantidad y el tipo de alimentos que come alguien'], ['nada', 'Dejar de comer'],
-          ['dulces', 'Comer solo dulces'], ['rapido', 'Comer muy rápido']],
+        [['tipo', 'El tipo y la cantidad de comida'], ['nada', 'Dejar de comer todo el día'],
+          ['dulces', 'Comer solo dulces y helados'], ['rapido', 'Comer muy rápido sin masticar']],
         'Es la cantidad y el tipo de alimentos según lo que necesita.'),
       Q.vf('saludable', [['Alimentación saludable es comer las cantidades necesarias.', true],
         ['Alimentación saludable es comer todo lo que quiera.', false]], 'Hay que comer las cantidades necesarias.'),
@@ -76,9 +76,20 @@
     ]
   };
   Q.subs(window.TOPICS.alimentos, [
-    ['origen', 'Origen de los alimentos', ['frutas-origen', 'sal', 'huevo', 'mineral-ej', 'animal-ej']],
-    ['funcion', 'Constructores, energéticos y reguladores', ['constructores', 'energeticos', 'reguladores', 'reguladores-ej', 'protectores', 'arroz', 'frijoles']],
-    ['grupos', 'Grupos alimenticios', ['frutas', 'cereales', 'lacteos', 'leguminosas', 'fortalecen', 'vitaminas']],
-    ['calidad', 'Dieta y calidad de los alimentos', ['dieta', 'saludable', 'refrigerar', 'regar', 'humedo']]
+    ['origen', 'Origen de los alimentos', ['frutas-origen', 'sal', 'huevo', 'mineral-ej', 'animal-ej'], 'alimentos-origen'],
+    ['funcion', 'Constructores, energéticos y reguladores', ['constructores', 'energeticos', 'reguladores', 'reguladores-ej', 'protectores', 'arroz', 'frijoles'], 'alimentos-funcion'],
+    ['grupos', 'Grupos alimenticios', ['frutas', 'cereales', 'lacteos', 'leguminosas', 'fortalecen', 'vitaminas'], 'alimentos-grupos'],
+    ['calidad', 'Dieta y calidad de los alimentos', ['dieta', 'saludable', 'refrigerar', 'regar', 'humedo'], 'alimentos-calidad']
   ], { origen: 'origen', funcion: 'funcion' });
+  Q.terms(window.TOPICS.alimentos, [
+    ['vegetal', 'Origen vegetal', 'Alimentos que vienen de las plantas.', ['frutas-origen']],
+    ['animal', 'Origen animal', 'Alimentos que vienen de los animales.', ['huevo', 'animal-ej']],
+    ['mineral', 'Origen mineral', 'Lo que viene directo de la naturaleza, como el agua y la sal.', ['sal', 'mineral-ej']],
+    ['constructores', 'Alimentos constructores', 'Construyen y reparan músculos y huesos.', ['constructores', 'frijoles']],
+    ['energeticos', 'Alimentos energéticos', 'Nos dan energía para jugar y aprender.', ['energeticos', 'arroz']],
+    ['reguladores', 'Alimentos reguladores', 'Nos dan vitaminas y minerales.', ['reguladores', 'reguladores-ej', 'protectores'], 'También se llaman protectores.'],
+    ['leguminosas', 'Leguminosas', 'Frijoles y lentejas. Nos dan fuerza.', ['leguminosas']],
+    ['lacteos', 'Lácteos', 'La leche y el queso. Fortalecen los huesos.', ['lacteos', 'fortalecen']],
+    ['dieta', 'Dieta', 'El tipo y la cantidad de comida que come una persona.', ['dieta']]
+  ]);
 })();

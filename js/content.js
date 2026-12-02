@@ -16,9 +16,16 @@ window.Q = {
     return { id: id, vf: variants, why: why };
   },
   // Subtopics for Mis resultados, named after the headings in contenido/ciencias.html.
-  // `list` is [[id, name, [quiz ids…]], …]; `sets` maps each sort/order set id to a subtopic id.
+  // `list` is [[id, name, [quiz ids…], anchor], …]; `anchor` is the id of the section in
+  // contenido/ciencias.html that teaches it. `sets` maps each sort/order set id to a subtopic id.
+  // Lesson cards name their subtopic with `sub`; a subtopic's cards form one micro-lesson.
+  // "Mis palabras": [[id, word, definition, [quiz ids], alias?], …]. A word unlocks when one of its
+  // questions is answered right. Same words as contenido/ciencias.html › Palabras clave.
+  terms: function (topic, list) {
+    topic.terms = list.map(function (t) { return { id: t[0], word: t[1], def: t[2], quiz: t[3], alias: t[4] || '' }; });
+  },
   subs: function (topic, list, sets) {
-    topic.subs = list.map(function (s) { return { id: s[0], name: s[1], quiz: s[2] }; });
+    topic.subs = list.map(function (s) { return { id: s[0], name: s[1], quiz: s[2], source: s[3] }; });
     (topic.sort || []).concat(topic.order || []).forEach(function (set) { set.sub = sets[set.id]; });
   }
 };

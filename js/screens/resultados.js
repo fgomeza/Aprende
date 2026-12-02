@@ -27,6 +27,8 @@ window.Resultados = (function () {
     var events = Stats.filterEvents(Historial.events(), since);
     var exams = Stats.filterExams(Historial.exams(), since);
     var sum = Stats.summarize(events, idx);
+    // Mastery is a state, so it always uses every answer, whatever the period filter says.
+    var mastery = Stats.mastery(Historial.events(), idx), sizes = Stats.sizes(idx);
     var h = UI.line('h1', 'Mis resultados');
 
     var filter = el('div', { class: 'row filter', role: 'group', 'aria-label': 'Periodo' });
@@ -73,6 +75,20 @@ window.Resultados = (function () {
       parts.push(UI.line('h2', '¡Ya sabes!'), ul);
     }
 
+    // Confusions: pairs the child mixes up, each with a short practice round
+    var conf = Stats.confusions(events, idx, 2).slice(0, 4);
+    if (conf.length) {
+      parts.push(UI.line('h2', 'Lo que confundes'));
+      var cl = el('div', { class: 'confusions' });
+      conf.forEach(function (c) {
+        var text = 'Confundes "' + c.right.toLowerCase() + '" con "' + c.picked.toLowerCase() + '"';
+        cl.append(el('div', { class: 'confusion' },
+          UI.line('p', text + ' (' + c.n + ' veces)'),
+          el('button', { type: 'button', class: 'big plain', text: 'Practicar esto', onclick: function () { practice(root, c); } })));
+      });
+      parts.push(cl);
+    }
+
     // 2. Exams
     parts.push(UI.line('h2', 'Exámenes'));
     if (!exams.length) {
@@ -99,17 +115,42 @@ window.Resultados = (function () {
       acts.append(el('tr', {}, el('td', { text: a[1] }), el('td', { text: ratio(sum.activities[a[0]]) })));
     });
     adult.append(acts);
+
+    // "No entendí": recent doubts, grouped by subtopic, newest first
+    var groupsD = {}, doubts = Historial.doubts().filter(function (d) { return !since || d[0] >= since; });
+    doubts.forEach(function (d) {
+      if (!TOPICS[d[1]]) return;
+      var k = d[1] + '/' + d[2], g = groupsD[k] = groupsD[k] || { topic: d[1], sub: d[2], n: 0, last: '', qs: {} };
+      g.n++; if (d[0] > g.last) g.last = d[0];
+      if (d[3] && idx[d[3]]) g.qs[idx[d[3]].label] = true;
+    });
+    var dl = Object.keys(groupsD).map(function (k) { return groupsD[k]; })
+      .sort(function (a, b) { return a.last < b.last ? 1 : a.last > b.last ? -1 : b.n - a.n; }).slice(0, 8);
+    adult.append(el('p', { class: 'caption', text: 'Dijo "No entendí"' }));
+    if (!dl.length) adult.append(el('p', { class: 'small', text: 'Nada por ahora.' }));
+    else {
+      var dul = el('ul', { class: 'missed' });
+      dl.forEach(function (g) {
+        var qs = Object.keys(g.qs);
+        dul.append(el('li', {}, el('strong', { text: TOPICS[g.topic].title + ': ' + subName(g.topic, g.sub) }),
+          el('span', { class: 'small', text: ' — ' + g.n + (g.n === 1 ? ' vez' : ' veces') + ' · última ' + Examen.fmtDate(g.last) +
+            (qs.length ? ' · ' + qs.slice(0, 2).join(' / ') : '') })));
+      });
+      adult.append(dul);
+    }
     allTopics().forEach(function (t) {
       var ts = sum.topics[t.id];
       if (!ts) return;
       var d = el('details', { class: 'adult-topic' },
         el('summary', { text: t.emoji + ' ' + t.title + ' · ' + pctText(ts) + ' · ' + ts.total + ' respuestas' }));
-      var tbl = el('table', { class: 'tbl' }, el('tr', {}, el('th', { text: 'Subtema' }), el('th', { text: 'Práctica' }),
-        el('th', { text: 'Examen' }), el('th', { text: 'Total' })));
+      var tbl = el('table', { class: 'tbl' }, el('tr', {}, el('th', { text: 'Subtema' }), el('th', { text: 'Estado' }),
+        el('th', { text: 'Práctica' }), el('th', { text: 'Examen' }), el('th', { text: 'Total' })));
       (t.subs || []).forEach(function (s) {
         var ss = sum.subs[t.id + '/' + s.id];
         if (!ss) return;
-        tbl.append(el('tr', {}, el('td', { text: s.name }), el('td', { text: ratio(ss.p) }), el('td', { text: ratio(ss.e) }),
+        var stt = Stats.status(mastery, t.id, s.id, sizes[t.id + '/' + s.id]), st = Stats.STATUS[stt];
+        tbl.append(el('tr', {}, el('td', { text: s.name }), el('td', {}, el('span', { class: 'status ' + stt, text: st[0] + ' ' + st[1] })),
+          el('td', { text: ratio(ss.p) }), el('td', { text: ratio(ss.e) }),
           el('td', {}, bar(Stats.pct(ss)), el('span', { text: ' ' + pctText(ss) }))));
       });
       d.append(tbl);
@@ -128,6 +169,16 @@ window.Resultados = (function () {
 
     root.replaceChildren.apply(root, parts);
     h.firstChild.focus();
+  }
+
+  // A short round on the questions behind one confusion, then back to Mis resultados.
+  function practice(root, c) {
+    var idx = Quiz.index(), entries = c.pids.map(function (p) { return idx[p]; }).filter(Boolean);
+    Practice.rounds(root, entries, Practice.showEntry, {
+      size: Math.min(6, entries.length), doneTitle: '¡Bien practicado!',
+      end: function (first, size) { return 'Acertaste ' + first + ' de ' + size + ' a la primera.'; },
+      extra: function (row) { row.append(el('button', { type: 'button', class: 'big plain', text: 'Volver a mis resultados', onclick: function () { render(root); } })); }
+    });
   }
 
   // One series (the nota of each exam): one hue, rounded bar tops on a common baseline,

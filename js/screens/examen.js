@@ -15,6 +15,8 @@ window.Examen = (function () {
   // ---- Setup
   function setup(root) {
     Speech.stop();
+    // Start from the exam goal's topics, if any were chosen in "Mi examen".
+    if (!Object.keys(chosen).length) Mision.get().topics.forEach(function (id) { chosen[id] = true; });
     var topics = allTopics(), h = UI.line('h1', 'Examen');
     var parts = [UI.emoji('📝'), h];
     if (current) {
@@ -86,10 +88,11 @@ window.Examen = (function () {
         onAnswer: function (r) {
           x.answers[x.i] = { pid: e.pid, kind: e.kind, topic: e.topic, pts: r.pts, max: e.max,
             q: r.q, given: r.given, answer: r.answer, why: r.why || '' };
-          Progress.record(e.pid, r.ok, 'e');
+          Progress.record(e.pid, r.ok, 'e', r.givenId);
           paint(track, x.i);
         },
         onNext: function () { x.i++; if (x.i < n) show(); else finish(root); },
+        doubt: { topic: e.topic, sub: e.sub, pid: e.pid, lesson: false },
         nextLabel: last ? 'Ver mi nota ➜' : 'Siguiente ➜'
       });
     }

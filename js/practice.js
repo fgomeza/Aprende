@@ -1,10 +1,11 @@
 // Practice rounds shared by Recordar, Clasificar and "Practicar mis errores".
 // `items` have a `pid`; `show(host, item, opts)` renders one question with an Ask.* renderer.
 // Rules: up to `size` items (6 by default) picked by Quiz.pickRound; only the first answer is
-// recorded; a miss comes back after at least two others (Quiz.requeue); stars count the round.
+// recorded; a miss comes back after at least two others (Quiz.requeue), an Ordenar only once;
+// stars count the round.
 window.Practice = {
   rounds: function (root, items, show, o) {
-    var el = UI.el, SIZE = Math.min(o.size || 6, items.length), queue, spare, done, first;
+    var el = UI.el, SIZE = Math.min(o.size || 6, items.length), queue, spare, done, first, idx = Quiz.index();
 
     function start() {
       if (o.onStart) o.onStart();
@@ -24,21 +25,28 @@ window.Practice = {
       show(host, cur.item, {
         onAnswer: function (r) {
           if (!cur.retry) {
-            Progress.record(cur.item.pid, r.ok);
+            Progress.record(cur.item.pid, r.ok, 'p', r.givenId);
             if (r.ok && !cur.spacer) first++;
           }
           if (r.ok && !cur.spacer) done++;
-          if (!r.ok) Quiz.requeue(queue, { item: cur.item, retry: true, spacer: cur.spacer }, spare);
+          // A missed question comes back until right; an Ordenar sequence only once (the child
+          // already finished it and saw the right order, repeating it more would just tire them).
+          if (!r.ok && !(cur.item.kind === 'order' && cur.retry)) {
+            Quiz.requeue(queue, { item: cur.item, retry: true, spacer: cur.spacer }, spare);
+          }
         },
-        onNext: next
+        onNext: next,
+        doubt: idx[cur.item.pid] && { topic: idx[cur.item.pid].topic, sub: idx[cur.item.pid].sub, pid: cur.item.pid, lesson: true }
       });
     }
     function finish() {
-      var again = el('button', { type: 'button', class: 'big', text: o.againLabel || 'Jugar otra vez', onclick: start });
-      var row = el('div', { class: 'row' }, again);
+      // o.again === false: no "play again" (e.g. Repaso de hoy, whose questions are no longer due).
+      var row = el('div', { class: 'row' });
+      if (o.again !== false) row.append(el('button', { type: 'button', class: 'big', text: o.againLabel || 'Jugar otra vez', onclick: start }));
       if (o.extra) o.extra(row);
       root.replaceChildren(UI.emoji('🎉'), UI.line('h1', o.doneTitle || '¡Terminaste!'), UI.line('p', o.end(first, SIZE)), row);
-      again.focus();
+      var b = row.querySelector('button, a');
+      if (b) b.focus();
     }
     start();
   },

@@ -16,7 +16,6 @@ Ideas for improving Aprende. Every item must still meet the **Requirements** in 
 | ID | Item | Pri | Size |
 |---|---|---|---|
 | L4 | **Make wrong-answer feedback explain the answer.** "Casi. Se llama condensación." only names it. Add the path and the heat, for example "💨➜💧, pierde calor", so the child sees why. | P2 | S |
-| L5 | **Use spaced review across days.** Picking by miss rate alone keeps showing old mistakes and never revisits mastered items. Move to simple Leitner boxes (1 → 2 → 3 days). This changes the progress format: add `v: 2` with a migration from `v: 1`, and keep the README's rules on invalid data. | P2 | M |
 | L7 | **Add a mission to Explorar.** Add optional goals such as "Haz que el agua hierva" and "Congela el agua", with a ⭐ when done. There are still no timers and nothing to lose. | P3 | S |
 | L8 | **Mark 0 °C and 100 °C on the slider.** Use a `<datalist>` or labels under the slider so the child links the change to the temperature. | P3 | S |
 
@@ -35,7 +34,6 @@ Ideas for improving Aprende. Every item must still meet the **Requirements** in 
 
 | ID | Item | Pri | Size |
 |---|---|---|---|
-| P2 | **Add a printable sheet.** A print stylesheet that turns the states triangle and the facts table into one A4/Letter page to stick in the notebook. | P3 | S |
 | P3 | **Add export and import of progress.** Save to and load from a JSON file, to move between devices with no account or server. Validate imported data with the same rules as `progress.js`. | P3 | S |
 | P4 | **Let adults set the notebook's terms.** Some schools say *Vaporización* or *Sublimación inversa*. The `aliases` already exist; let an adult choose which name is shown. This needs care, because ids must not change (see the README on progress). | P3 | M |
 
@@ -57,3 +55,7 @@ Ideas for improving Aprende. Every item must still meet the **Requirements** in 
 1. **Quick wins:** A1, B3.
 2. **Learning:** L4.
 3. **Growth:** T2, and new subjects or grades as the school material arrives (add them to `contenido/` first).
+
+## Declined
+
+From the `/teach` review (Dec 2026), proposed and not wanted: a starting-level check per topic, home missions (real-world tasks), and "ask an adult" prompts in lessons.

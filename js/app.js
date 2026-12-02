@@ -1,9 +1,9 @@
 // Screens and hash navigation, so the Back button works:
 // #/ (topics), #/<topic> (its activities), #/<topic>/<activity>,
-// and the screens in SCREENS: #/examen and #/resultados (no topic may use those ids).
+// and the screens in SCREENS: #/examen, #/resultados, #/repaso, #/mision, #/palabras (no topic may use those ids).
 (function () {
   var app = document.getElementById('app'), cleanup = null, el = UI.el;
-  var ORDER = ['conocer', 'clasificar', 'ordenar', 'recordar', 'cambios', 'explorar'];
+  var ORDER = ['conocer', 'clasificar', 'ordenar', 'recordar', 'mezclado', 'cambios', 'explorar', 'hoja'];
   var LEGACY = ['cambios', 'explorar', 'recordar']; // routes from before topics existed
 
   // Grade and subject headings only appear once there is more than one of them.
@@ -24,7 +24,7 @@
   }
   function home(root) {
     var gs = groups();
-    root.append(UI.line('h1', '¿Qué quieres aprender?'));
+    root.append(UI.line('h1', '¿Qué quieres aprender?'), Hoy.section());
     gs.forEach(function (g) {
       if (gs.length > 1) root.append(UI.line('h2', g.label));
       var nav = el('nav', { class: 'menu' });
@@ -32,7 +32,7 @@
       root.append(nav);
     });
     var more = el('nav', { class: 'menu more', 'aria-label': 'Examen y resultados' });
-    ['examen', 'resultados'].forEach(function (id) { more.append(UI.tile('#/' + id, SCREENS[id].emoji, SCREENS[id].title)); });
+    ['examen', 'resultados', 'palabras'].forEach(function (id) { more.append(UI.tile('#/' + id, SCREENS[id].emoji, SCREENS[id].title)); });
     root.append(more);
   }
   function topicHome(root, t) {

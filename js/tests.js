@@ -11,10 +11,13 @@
   Progress.record = function (id, right) {
     var r = Progress.get(id);
     mem[id] = { seen: r.seen + 1, missed: r.missed + (right ? 0 : 1), last: '2026-01-01' };
+    if (window.Repaso) Repaso.record(id, right); // like the real Progress.record
   };
   Progress.clear = function () { mem = {}; };
-  var realHistorial = Historial;
+  var realHistorial = Historial, realRepaso = Repaso, realMision = Mision;
   window.Historial = realHistorial.create(null);
+  window.Repaso = realRepaso.create(null);
+  window.Mision = realMision.create(null);
 
   // ---- Curriculum and topic shape
   var topics = [], seen = {};
@@ -37,6 +40,7 @@
     check(n + ': tiene algo para clasificar', t.sort && t.sort.length >= 1);
     (t.lessons || []).forEach(function (l, i) {
       check(n + ' lección ' + (i + 1) + ': título y 1 a 3 frases', l.emoji && l.title && l.lines.length >= 1 && l.lines.length <= 3, l.title);
+      check(n + ' lección "' + l.title + '": tiene un subtema que existe', (t.subs || []).some(function (s) { return s.id === l.sub; }), l.sub);
       l.lines.forEach(function (s) { check(n + ' lección "' + l.title + '": frase corta', words(s) <= 11, s); });
     });
     t.quiz.forEach(function (q) {
@@ -161,6 +165,14 @@
     Quiz.pool(t).forEach(function (e) { check(e.pid + ': tiene subtema y etiqueta', e.sub && e.label); });
   });
   var idx = Quiz.index();
+  // Micro-lessons: each subtopic with cards has at most 5, and a source anchor in the material
+  topics.forEach(function (t) {
+    (t.subs || []).forEach(function (s) {
+      var n = t.lessons.filter(function (l) { return l.sub === s.id; }).length;
+      if (n) check(t.id + '/' + s.id + ': lección corta (1 a 5 tarjetas)', n <= 5, n);
+      check(t.id + '/' + s.id + ': enlace al material', /^[a-z]+-[a-z-]+$/.test(s.source || ''), s.source);
+    });
+  });
   // Every question, as Examen and "Practicar mis errores" show it, draws its answers.
   Object.keys(idx).forEach(function (pid) {
     var host = document.createElement('div');
@@ -212,6 +224,104 @@
   check('Stats: estrellas', Stats.stars(95) === 3 && Stats.stars(65) === 2 && Stats.stars(64) === 1 && Stats.stars(10) === 0 && Stats.stars(null) === 0);
   check('Stats: más falladas', Stats.mostMissed(st, 'a')[0].pid === 'a.3');
 
+  // ---- Mastery: right on 2 different days, 80 % last answers right, enough questions seen
+  var mIdx = { 'a.1': { topic: 'a', sub: 's' }, 'a.2': { topic: 'a', sub: 's' }, 'a.3': { topic: 'a', sub: 's' }, 'a.4': { topic: 'a', sub: 's' } };
+  function stOf(ev) { return Stats.status(Stats.mastery(ev, mIdx), 'a', 's', 4); }
+  check('Dominio: sin respuestas es Nuevo', stOf([]) === 'nuevo');
+  check('Dominio: un mismo día no alcanza', stOf([['2026-01-01', 'a.1', 1, 'p'], ['2026-01-01', 'a.2', 1, 'p'], ['2026-01-01', 'a.3', 1, 'p']]) === 'aprendiendo');
+  check('Dominio: dos días y todo bien es Dominado', stOf([['2026-01-01', 'a.1', 1, 'p'], ['2026-01-01', 'a.2', 1, 'p'], ['2026-01-03', 'a.3', 1, 'p']]) === 'dominado');
+  check('Dominio: con pocas preguntas vistas no alcanza', stOf([['2026-01-01', 'a.1', 1, 'p'], ['2026-01-03', 'a.1', 1, 'p']]) === 'aprendiendo');
+  check('Dominio: cuenta la última respuesta', stOf([['2026-01-01', 'a.1', 1, 'p'], ['2026-01-01', 'a.2', 1, 'p'], ['2026-01-03', 'a.3', 1, 'p'], ['2026-01-04', 'a.1', 0, 'p']]) === 'aprendiendo');
+  check('Dominio: un tema de 1 pregunta se domina con esa', Stats.status(Stats.mastery([['2026-01-01', 'a.1', 1, 'p'], ['2026-01-02', 'a.1', 1, 'e']], mIdx), 'a', 's', 1) === 'dominado');
+  check('Dominio: tamaños por subtema', Stats.sizes(mIdx)['a/s'] === 4);
+
+  // ---- Fair options: within a question, no option is much longer than another
+  topics.forEach(function (t) {
+    t.quiz.forEach(function (q) {
+      if (q.vf || typeof q.choices === 'function') return;
+      var L = q.choices.map(function (c) { return c[1]; });
+      var ch = L.map(function (x) { return x.length; }), w = L.map(function (x) { return x.split(/\s+/).length; });
+      var ok = Math.max.apply(null, ch) <= 1.5 * Math.min.apply(null, ch) || Math.max.apply(null, w) - Math.min.apply(null, w) <= 2;
+      check(t.id + '.' + q.id + ': opciones de largo parecido', ok, L.join(' | '));
+    });
+  });
+
+  // ---- Glossary words: real questions, used in the topic's own text
+  function norm(x) { return x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  topics.forEach(function (t) {
+    check(t.id + ': tiene palabras clave', t.terms && t.terms.length >= 5, t.terms && t.terms.length);
+    var text = norm(JSON.stringify(t.lessons) + JSON.stringify(t.quiz.map(function (q) { return [q.q, q.vf, Array.isArray(q.choices) && q.choices, q.why]; })) +
+      JSON.stringify(t.sort || []) + JSON.stringify(t.order || []));
+    var ids = {};
+    (t.terms || []).forEach(function (w) {
+      check(t.id + '/' + w.id + ': palabra sin repetir', !ids[w.id]); ids[w.id] = true;
+      check(t.id + '/' + w.id + ': palabra y definición', w.word && w.def && w.def.split(/\s+/).length <= 16, w.def);
+      w.quiz.forEach(function (q) { check(t.id + '/' + w.id + ': su pregunta existe (' + q + ')', t.quiz.some(function (x) { return x.id === q; })); });
+      check(t.id + '/' + w.id + ': "' + w.word + '" aparece en el tema', text.indexOf(norm(w.word).split(' ')[0]) >= 0);
+    });
+  });
+
+  // ---- Confusions: the picked option is kept on wrong answers and grouped by pair
+  var hc = realHistorial.create(null);
+  hc.log('x', false, 'p', 'b'); hc.log('x', true, 'p', 'b');
+  check('Confusiones: se guarda la opción elegida solo si falló', hc.events()[0].length === 5 && hc.events()[0][4] === 'b' && hc.events()[1].length === 4);
+  check('Confusiones: el registro viejo (4 campos) sigue siendo válido', realHistorial.create(fakeStore({ 'aprende.log.v1': JSON.stringify({ v: 1, e: [['2026-01-01', 'x', 0, 'p'], ['2026-01-01', 'x', 0, 'p', 'b'], ['2026-01-01', 'x', 0, 'p', 3]] }) })).events().length === 2);
+  var ci = Quiz.index(), ev2 = [];
+  ev2.push(['2026-02-01', 'materia.nombre.evaporacion', 0, 'p', 'condensacion'], ['2026-02-04', 'materia.nombre.evaporacion', 0, 'e', 'condensacion'],
+    ['2026-02-04', 'materia.camino.evaporacion', 0, 'p', 'condensacion']);
+  ev2.push(['2026-02-02', 'materia.estado.agua', 0, 'e', 'gas'], ['2026-02-03', 'materia.estado.leche', 0, 'p', 'gas'], ['2026-02-03', 'materia.def', 0, 'p', 'juguetes']);
+  var cf = Stats.confusions(ev2, ci, 2);
+  check('Confusiones: agrupa por par de nombres, 2 veces o más, la más reciente primero', cf.length === 2 && cf[0].right === 'Evaporación' && cf[0].picked === 'Condensación' && cf[0].n === 2, JSON.stringify(cf.map(function (c) { return c.right + '/' + c.picked + '/' + c.n; })));
+  var cf1 = Stats.confusions(ev2, ci, 1).map(function (c) { return c.right + '>' + c.picked; });
+  check('Confusiones: también al clasificar', cf[1].right === 'Líquido' && cf[1].picked === 'Gaseoso' && cf[1].pids.length === 2);
+  check('Confusiones: una sola vez no cuenta con mínimo 2', Stats.confusions(ev2, ci, 2).every(function (c) { return c.n >= 2; }));
+  check('Confusiones: guarda las preguntas para practicar', cf[0].pids.join() === 'materia.nombre.evaporacion');
+  check('Confusiones: "¿Qué pasa en…?" forma su propio par', cf1.indexOf('De líquido a gas>De gas a líquido') >= 0);
+
+  // ---- Spaced review (Leitner): right → up a box, back after 1/3/7/14 days; wrong → box 1, tomorrow
+  var rv = realRepaso.create(null), D = '2026-03-10';
+  rv.record('x', true, D);
+  check('Repaso: primer acierto, caja 1, vuelve mañana', rv.box('x') === 1 && rv.all().x.due === '2026-03-11');
+  rv.record('x', true, '2026-03-11');
+  check('Repaso: segundo acierto, caja 2, en 3 días', rv.box('x') === 2 && rv.all().x.due === '2026-03-14');
+  rv.record('x', true, '2026-03-14'); rv.record('x', true, '2026-03-21'); rv.record('x', true, '2026-04-04');
+  check('Repaso: la caja 4 es la última (14 días)', rv.box('x') === 4 && rv.all().x.due === '2026-04-18');
+  rv.record('x', false, '2026-04-18');
+  check('Repaso: un error vuelve a la caja 1, mañana', rv.box('x') === 1 && rv.all().x.due === '2026-04-19');
+  var fx = { a: { topic: 'piel' }, b: { topic: 'salud' }, c: { topic: 'piel' } };
+  var rv2 = realRepaso.create(null);
+  rv2.record('a', true, '2026-03-01'); rv2.record('b', false, '2026-03-05'); rv2.record('c', true, '2026-03-20'); rv2.record('gone', false, '2026-03-01');
+  check('Repaso: solo lo que toca hoy y aún existe, lo más atrasado primero', rv2.due('2026-03-10', fx).join() === 'a,b');
+  check('Repaso: se puede limitar a unos temas', rv2.due('2026-03-10', fx, ['salud']).join() === 'b');
+  check('Repaso: datos malos se ignoran', realRepaso.create(fakeStore({ 'aprende.repaso.v1': '{"v":1,"items":{"a":{"box":9,"due":"x"},"b":{"box":2,"due":"2026-01-01"}}}' })).due('2026-12-31', { a: {}, b: {} }).join() === 'b');
+  check('Repaso: almacenamiento bloqueado usa memoria', (function () { var r = realRepaso.create({ getItem: function () { throw 1; }, setItem: function () { throw 1; } }); r.record('q', true, D); return r.box('q') === 1; })());
+
+  // ---- Mi examen (optional)
+  var ms = realMision.create(null);
+  check('Mi examen: vacío por defecto', ms.get().date === '' && ms.get().topics.length === 0 && ms.daysLeft('2026-03-10') === null);
+  check('Mi examen: sin temas cuentan todos', ms.topics(['a', 'b']).join() === 'a,b');
+  ms.set({ date: '2026-03-15', topics: ['piel', 'nope', 'piel', 'salud'] });
+  check('Mi examen: guarda fecha y temas válidos', ms.get().date === '2026-03-15' && ms.get().topics.join() === 'piel,salud');
+  check('Mi examen: días que faltan', ms.daysLeft('2026-03-10') === 5 && ms.daysLeft('2026-03-15') === 0 && ms.daysLeft('2026-03-16') === -1);
+  ms.set({ date: 'mañana', topics: [] });
+  check('Mi examen: fecha inválida se ignora', ms.get().date === '' && ms.daysLeft('2026-03-10') === null);
+  ms.clear();
+  check('Mi examen: se puede quitar', ms.get().date === '' && !ms.get().topics.length);
+
+  // ---- Hoy: what to suggest
+  var L = [{ topic: 'piel', sub: 'a', status: 'dominado' }, { topic: 'piel', sub: 'b', status: 'aprendiendo' }];
+  var base = { due: 0, daysLeft: null, lessons: L, weakest: 'salud', topics: ['piel'], examToday: false };
+  function nx(o) { return Plan.next(Object.assign({}, base, o)); }
+  check('Hoy: 5 para repasar → repaso', nx({ due: 5 }).kind === 'repaso');
+  check('Hoy: 4 para repasar → la lección', nx({ due: 4 }).kind === 'leccion' && nx({ due: 4 }).sub === 'b');
+  check('Hoy: examen en 2 días → examen de práctica', nx({ daysLeft: 2 }).kind === 'examen');
+  check('Hoy: examen pasado no cuenta', nx({ daysLeft: -1 }).kind === 'leccion');
+  check('Hoy: sin fecha, nunca por fecha', nx({ daysLeft: null }).kind === 'leccion');
+  check('Hoy: ya hizo examen hoy → sigue con la lección', nx({ daysLeft: 1, examToday: true }).kind === 'leccion');
+  var allDone = [{ topic: 'piel', sub: 'a', status: 'dominado' }];
+  check('Hoy: todo dominado → examen', nx({ lessons: allDone }).kind === 'examen');
+  check('Hoy: todo dominado y examen hecho → mezclado de lo más flojo', nx({ lessons: allDone, examToday: true }).kind === 'mezclado' && nx({ lessons: allDone, examToday: true }).topic === 'salud');
+
   // ---- Historial storage rules (fake storage, never the real one)
   function fakeStore(init) {
     var data = Object.assign({}, init);
@@ -228,6 +338,13 @@
   check('Historial: examen inválido no se guarda', h3s.saveExam({ topics: [], points: 5, max: 2, nota: 1, answers: [] }) === false);
   check('Historial: examen válido se guarda', h3s.saveExam({ topics: ['piel'], points: 1, max: 2, nota: 50,
     answers: [{ pid: 'piel.organo', pts: 1, max: 1 }, { pid: 'piel.tacto', pts: 0, max: 1 }] }) === true && h3s.exams().length === 1);
+  var fsd = fakeStore({ 'aprende.dudas.v1': JSON.stringify({ v: 1, d: [['2026-01-01', 'piel', 'color', ''], ['bad'], ['2026-01-01', '', 'x', '']] }) });
+  var h5s = realHistorial.create(fsd);
+  check('Dudas: solo las válidas', h5s.doubts().length === 1);
+  check('Dudas: se guardan', h5s.saveDoubt({ topic: 'piel', sub: 'tacto', pid: 'piel.poros' }) && JSON.parse(fsd.data['aprende.dudas.v1']).d.length === 2);
+  check('Dudas: sin tema no se guardan', h5s.saveDoubt({ sub: 'x' }) === false);
+  var h6s = realHistorial.create(fakeStore({ 'aprende.log.v1': JSON.stringify({ v: 1, e: [['2026-01-01', 'piel.organo', 1, 'p']] }) }));
+  check('Datos viejos: el registro anterior se sigue leyendo', h6s.events().length === 1 && h6s.doubts().length === 0);
   var blocked = { getItem: function () { throw new Error('blocked'); }, setItem: function () { throw new Error('blocked'); } };
   var h4s = realHistorial.create(blocked);
   h4s.log('x', true, 'e');
@@ -249,6 +366,16 @@
   var box = document.getElementById('sandbox');
   function click(sel) { var b = box.querySelector(sel); if (b) b.click(); return b; }
   function h1() { var h = box.querySelector('h1'); return h ? h.textContent : ''; }
+  function playUntil(re) { // any practice round, until the title matches
+    for (var k = 0; k < 600; k++) {
+      if (re.test(h1())) return true;
+      if (box.querySelector('.ask .emoji')) return false;
+      var opts = box.querySelectorAll('.ask .choice:not(:disabled), .ask .group:not(:disabled)');
+      if (opts.length) opts[Math.floor(Math.random() * opts.length)].click();
+      else if (!click('.feedback .big')) return false;
+    }
+    return false;
+  }
   function playRound() { // works for Recordar and Clasificar
     for (var k = 0; k < 400; k++) {
       if (/Terminaste/.test(h1())) return true;
@@ -270,8 +397,25 @@
         box.replaceChildren();
         stop = a.render(box, t);
         if (id === 'conocer') {
-          for (var k = 0; k < t.lessons.length; k++) click('.row .big:not(.plain)');
-          check(name + ': llega al final', /practicar/.test(h1()), h1());
+          var subsL = t.subs.filter(function (s) { return t.lessons.some(function (l) { return l.sub === s.id; }); });
+          check(name + ': una lección por subtema', box.querySelectorAll('.path-row').length === subsL.length);
+          check(name + ': sin historial, todas en Nuevo', box.querySelectorAll('.path .status.nuevo').length === subsL.length);
+          subsL.forEach(function (s, si) {
+            box.replaceChildren(); a.render(box, t);
+            box.querySelectorAll('.path-row')[si].click();
+            var nCards = t.lessons.filter(function (l) { return l.sub === s.id; }).length;
+            for (var k = 1; k < nCards; k++) click('.row .big:not(.plain)');
+            var src = box.querySelector('a.source');
+            check(name + ' ' + s.id + ': la última tarjeta enlaza al material', src && src.getAttribute('href') === 'contenido/ciencias.html#' + s.source);
+            click('.row .big:not(.plain)');
+            check(name + ' ' + s.id + ': termina la lección', playUntil(/Aprendiste|Leíste/), h1());
+            var hasNext = Array.prototype.some.call(box.querySelectorAll('button'), function (b) { return /Siguiente lección/.test(b.textContent); });
+            check(name + ' ' + s.id + ': ofrece la siguiente lección', hasNext === (si < subsL.length - 1));
+          });
+          box.replaceChildren(); a.render(box, t);
+          Array.prototype.filter.call(box.querySelectorAll('button'), function (b) { return /Leer todo/.test(b.textContent); })[0].click();
+          for (var k3 = 0; k3 < t.lessons.length; k3++) click('.row .big:not(.plain)');
+          check(name + ': "Leer todo el tema" llega al final', /practicar/.test(h1()), h1());
         } else if (id === 'recordar') {
           check(name + ': termina la ronda, sin dibujos en las respuestas', playRound() === true);
         } else if (id === 'clasificar' || id === 'ordenar') {
@@ -378,6 +522,114 @@
     check('Examen 45: filas que se ajustan al ancho', Object.keys(tops).length > 1 && Object.keys(lefts).length > 2, Object.keys(tops).length + ' filas');
     check('Examen 45: ningún círculo se sale por el lado', inside);
     Examen.reset();
+    // Piensa y revela
+    var pe = Quiz.index()['piel.melanina'], resR = null, hostR = document.createElement('div');
+    Ask.recall(hostR, pe.item, { onAnswer: function (r) { resR = r; } });
+    check('Piensa y revela: primero no muestra opciones', hostR.querySelectorAll('.choice').length === 1 && /Ver respuesta/.test(hostR.textContent));
+    hostR.querySelector('[data-id="ver"]').click();
+    check('Piensa y revela: muestra la respuesta', /La melanina/.test(hostR.querySelector('.card.answer').textContent));
+    hostR.querySelector('[data-id="si"]').click();
+    check('Piensa y revela: "Lo sabía" cuenta como bien', resR && resR.ok === true && resR.max === 1);
+    hostR = document.createElement('div'); resR = null;
+    Ask.recall(hostR, pe.item, { onAnswer: function (r) { resR = r; } });
+    hostR.querySelector('[data-id="ver"]').click(); hostR.querySelector('[data-id="no"]').click();
+    check('Piensa y revela: "No lo sabía" cuenta como error', resR && resR.ok === false);
+    Speech.stop();
+
+    // Mezclado mixes kinds in one round
+    box.replaceChildren(); ACTIVITIES.mezclado.render(box, TOPICS.ciclos);
+    check('Mezclado: termina la ronda', playRound() === true);
+    check('Mezclado: solo en temas con 2 tipos o más', topics.every(function (t) { return ACTIVITIES.mezclado.has(t); }));
+
+    // Mis palabras: a word unlocks when one of its questions is answered right
+    var keepH2 = Historial;
+    window.Historial = realHistorial.create(null);
+    check('Mis palabras: sin respuestas, todas bloqueadas', Palabras.status().piel.unlocked.length === 0);
+    Historial.log('piel.melanina', true, 'p');
+    var pw = Palabras.status().piel;
+    check('Mis palabras: "Melanina" se gana al responder bien', pw.unlocked.length === 1 && pw.unlocked[0].word === 'Melanina');
+    box.replaceChildren(); SCREENS.palabras.render(box);
+    check('Mis palabras: muestra la palabra y su definición', /Melanina/.test(box.textContent) && /da color a la piel/.test(box.textContent));
+    check('Mis palabras: no muestra las que faltan', !/Etnia/.test(box.textContent) && /Te faltan/.test(box.textContent));
+    // Lo que confundes, in Mis resultados, with its practice round
+    Historial.log('materia.nombre.evaporacion', false, 'p', 'condensacion'); Historial.log('materia.nombre.evaporacion', false, 'e', 'condensacion');
+    box.replaceChildren(); Resultados.setRange('todo'); SCREENS.resultados.render(box);
+    check('Resultados: muestra lo que confunde', /Confundes "evaporación" con "condensación"/.test(box.textContent), box.textContent.slice(0, 80));
+    Array.prototype.filter.call(box.querySelectorAll('button'), function (b) { return b.textContent === 'Practicar esto'; })[0].click();
+    check('Resultados: practicar una confusión termina', playUntil(/Bien practicado/), h1());
+    window.Historial = keepH2;
+    // Hoja de repaso for every topic
+    topics.forEach(function (t) {
+      box.replaceChildren(); ACTIVITIES.hoja.render(box, t);
+      check(t.id + '/hoja: título, ideas y palabras', /Hoja de repaso/.test(box.textContent) && box.querySelectorAll('.sheet-ideas li').length === t.lessons.length && box.querySelector('.sheet-ideas li strong') && box.querySelector('.sheet-words dt'));
+      check(t.id + '/hoja: una tabla por grupo de clasificar', box.querySelectorAll('.sheet-table').length === (t.sort || []).length);
+      check(t.id + '/hoja: cada secuencia en orden', box.querySelectorAll('.sheet-seq').length === (t.order || []).length);
+      check(t.id + '/hoja: botón para imprimir', /Imprimir/.test(box.querySelector('button').textContent));
+    });
+
+    // Hoy and Repaso de hoy, with no exam date (the app must work as before)
+    var today = Historial.today(), keepHistorial = Historial;
+    window.Historial = realHistorial.create(null); window.Repaso = realRepaso.create(null); window.Mision = realMision.create(null);
+    var sec = Hoy.section();
+    check('Hoy sin historial: sugiere la primera lección', /Lección: Qué es la piel/.test(sec.textContent));
+    check('Hoy sin fecha: ofrece agregarla, opcional', /agregar fecha/.test(sec.textContent) && /opcional/.test(sec.textContent));
+    box.replaceChildren(); SCREENS.repaso.render(box);
+    check('Repaso de hoy vacío: lo dice', /Nada para repasar/.test(h1()));
+    var pids6 = Object.keys(Quiz.index()).filter(function (p) { return /^piel\./.test(p); }).slice(0, 6);
+    pids6.forEach(function (p) { Repaso.record(p, false, Repaso.addDays(today, -1)); });
+    check('Hoy: con 6 para repasar sugiere el repaso', /Repaso de hoy: 6 preguntas/.test(Hoy.section().textContent));
+    box.replaceChildren(); SCREENS.repaso.render(box);
+    check('Repaso de hoy: termina', playUntil(/Repaso listo/), h1());
+    check('Repaso de hoy: ya no queda nada para hoy', Repaso.due(today, Quiz.index()).length === 0);
+    // A question in box 2+ can come as "Piensa y revela" inside the review
+    var sawRecall = false;
+    for (var rr = 0; rr < 12 && !sawRecall; rr++) {
+      window.Repaso = realRepaso.create(null);
+      pids6.forEach(function (p) { Repaso.record(p, true, Repaso.addDays(today, -10)); Repaso.record(p, true, Repaso.addDays(today, -9)); });
+      pids6.forEach(function (p) { var it = Repaso.all()[p]; it.due = today; });
+      // force due today with box 2
+      var store6 = {}; pids6.forEach(function (p) { store6[p] = { box: 2, due: today }; });
+      window.Repaso = realRepaso.create(fakeStore({ 'aprende.repaso.v1': JSON.stringify({ v: 1, items: store6 }) }));
+      box.replaceChildren(); SCREENS.repaso.render(box);
+      for (var st2 = 0; st2 < 40 && !/Repaso listo/.test(h1()); st2++) {
+        if (box.querySelector('.recall-tag')) { sawRecall = true; break; }
+        var g2 = box.querySelector('.feedback .big'); if (g2) { g2.click(); continue; }
+        var o2 = box.querySelectorAll('.ask .choice:not(:disabled), .ask .group:not(:disabled)'); if (!o2.length) break;
+        o2[0].click();
+      }
+    }
+    check('Repaso de hoy: a veces pregunta sin opciones (Piensa y revela)', sawRecall);
+
+    // Mi examen: set it, Hoy shows the countdown, the exam starts with those topics
+    window.Mision = realMision.create(null); window.Repaso = realRepaso.create(null);
+    box.replaceChildren(); SCREENS.mision.render(box);
+    box.querySelector('#mision-fecha').value = Repaso.addDays(today, 2);
+    var tgs = box.querySelectorAll('.toggle'); tgs[1].click(); tgs[4].click();
+    var oldHash = location.hash;
+    Array.prototype.filter.call(box.querySelectorAll('button'), function (b) { return b.textContent === 'Guardar'; })[0].click();
+    history.replaceState(null, '', location.pathname + oldHash);
+    check('Mi examen: se guarda', Mision.get().date === Repaso.addDays(today, 2) && Mision.get().topics.join() === 'fuerza,animales');
+    var sec2 = Hoy.section();
+    check('Hoy con fecha: cuenta los días', /en 2 días/.test(sec2.textContent));
+    check('Hoy con examen en 2 días: sugiere examen de práctica', /Examen de práctica/.test(sec2.textContent));
+    Examen.reset(); box.replaceChildren(); SCREENS.examen.render(box);
+    check('Examen: empieza con los temas de Mi examen', box.querySelectorAll('.toggle[aria-pressed=true]').length === 2);
+    Mision.clear(); Examen.reset();
+    box.replaceChildren(); SCREENS.examen.render(box);
+    check('Examen sin Mi examen: empieza sin temas, como antes', box.querySelectorAll('.toggle[aria-pressed=true]').length === 0);
+    window.Historial = keepHistorial; window.Repaso = realRepaso.create(null);
+
+    // "No entendí" on a lesson card and on answer feedback
+    var before = Historial.doubts().length;
+    box.replaceChildren(); ACTIVITIES.conocer.render(box, TOPICS.piel);
+    box.querySelector('.path-row').click(); box.querySelector('.doubt').click();
+    check('No entendí: en una tarjeta se anota', Historial.doubts().length === before + 1 && /Anotado/.test(box.textContent));
+    box.replaceChildren(); ACTIVITIES.recordar.render(box, TOPICS.piel);
+    box.querySelector('.ask .choice').click(); box.querySelector('.feedback .doubt').click();
+    var lastD = Historial.doubts().slice(-1)[0];
+    check('No entendí: en una respuesta se anota con su pregunta', lastD[1] === 'piel' && /^piel\./.test(lastD[3]) &&
+      Array.prototype.some.call(box.querySelectorAll('button'), function (b) { return /Leer la lección/.test(b.textContent); }));
+    Speech.stop();
     // Mis resultados with that exam and some practice events
     Object.keys(idx).slice(0, 40).forEach(function (pid, k) { Historial.log(pid, k % 3 !== 0, k % 2 ? 'p' : 'e'); });
     box.replaceChildren();
@@ -387,6 +639,8 @@
     check('Resultados: muestra el gráfico', box.querySelector('svg.chart .bar-mark'));
     check('Resultados: estrellas con texto', box.querySelector('.stars[aria-label]'));
     check('Resultados: detalle para adultos', box.querySelectorAll('details.adult-topic').length >= 1);
+    check('Resultados: estado de cada subtema', box.querySelectorAll('.adult .status').length >= 1);
+    check('Resultados: muestra las dudas', /No entendí/.test(box.textContent) && /veces|vez/.test(box.textContent));
     var twoW = Array.prototype.filter.call(box.querySelectorAll('.toggle-f'), function (b) { return /2 semanas/.test(b.textContent); })[0];
     twoW.click();
     check('Resultados: filtro de 2 semanas', twoW.isConnected === false && box.querySelector('.toggle-f[aria-pressed=true]').textContent.indexOf('2 semanas') >= 0);

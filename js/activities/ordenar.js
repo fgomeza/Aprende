@@ -17,7 +17,8 @@ window.ACTIVITIES.ordenar = { title: 'Ordenar', emoji: '🔢',
         var row = el('div', { class: 'row' }, again);
         if (sets.length > 1) row.append(el('button', { type: 'button', class: 'big plain', text: 'Elegir otro', onclick: choose }));
         var h = UI.line('h1', r.ok ? '¡Perfecto! A la primera.' : '¡Lo lograste!');
-        root.replaceChildren(UI.emoji('🎉'), h, el('p', { class: 'small', text: set.title }), host.querySelector('.steps'), row);
+        root.replaceChildren(UI.emoji('🎉'), h, el('p', { class: 'small', text: set.title }), host.querySelector('.steps'), row,
+          Ask.doubtButton({ topic: topic.id, sub: set.sub, pid: Quiz.orderId(topic, set), lesson: true }));
         h.firstChild.focus();
       } });
     }

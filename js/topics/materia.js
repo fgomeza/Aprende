@@ -35,26 +35,26 @@
     steamNote: 'La nube blanca son gotitas. El vapor no se ve.',
 
     lessons: [
-      { emoji: '🧸', title: 'La materia', lines: ['Todo lo que nos rodea es materia.', 'La materia ocupa un espacio.', 'Tus juguetes, tu ropa y el aire son materia.'] },
-      { emoji: '🔢', title: 'Tres estados', lines: ['Los objetos pueden estar en tres estados.', 'Sólido, líquido o gaseoso.'] },
-      { emoji: '🧸', title: 'Los sólidos', lines: ['Tienen forma propia.', 'Siempre ocupan el mismo espacio.', 'Ejemplos: una cubeta y un oso de peluche.'] },
-      { emoji: '🥛', title: 'Los líquidos', lines: ['No tienen forma propia.', 'Toman la forma del recipiente.', 'Ejemplos: agua, leche, aceite y miel.'] },
-      { emoji: '🎈', title: 'Los gases', lines: ['No tienen forma propia.', 'Ocupan todo el espacio que tienen.', 'Ejemplos: el aire y el vapor de agua.'] },
-      { emoji: '🌡️', title: 'La temperatura', lines: ['Nos dice qué tan caliente o frío está algo.', 'Si cambia la temperatura, cambia el estado.'] },
-      { emoji: '🔥', title: 'Al calentar', lines: ['El hielo se vuelve agua líquida.', 'Si sigue calentando, se vuelve vapor.'] },
-      { emoji: '❄️', title: 'Al enfriar', lines: ['El vapor se vuelve agua líquida.', 'Si se enfría más, se vuelve hielo.'] },
-      { emoji: '🌊', title: 'El ciclo del agua', lines: ['En la naturaleza, el agua cambia de estado siempre.', 'Se llama ciclo del agua o ciclo hidrológico.'] },
-      { emoji: '☀️', title: 'Evaporación', lines: ['El Sol calienta el agua del mar.', 'El agua se vuelve vapor y sube.'] },
-      { emoji: '☁️', title: 'Condensación', lines: ['Arriba, el vapor se enfría.', 'Se vuelve agua líquida otra vez.'] },
-      { emoji: '🌧️', title: 'Precipitación', lines: ['El agua cae de las nubes.', 'Cae como lluvia, granizo o nieve.'] },
-      { emoji: '🏔️', title: 'Solidificación y fusión', lines: ['En las montañas altas, el agua se congela.', 'Con el calor, el hielo se derrite.', 'El agua baja por los ríos.'] },
-      { emoji: '🌫️', title: 'Sublimación', lines: ['A veces el hielo se vuelve gas directamente.', 'Al revés se llama sublimación inversa.'] },
-      { emoji: '🚰', title: 'Cuidemos el agua', lines: ['Todos los seres vivos necesitamos agua.', 'Hay que usarla con responsabilidad.'] }
+      { sub: 'estados', emoji: '🧸', title: 'La materia', lines: ['Todo lo que nos rodea es materia.', 'La materia ocupa un espacio.', 'Tus juguetes, tu ropa y el aire son materia.'] },
+      { sub: 'estados', emoji: '🔢', title: 'Tres estados', lines: ['Los objetos pueden estar en tres estados.', 'Sólido, líquido o gaseoso.'] },
+      { sub: 'estados', emoji: '🧸', title: 'Los sólidos', lines: ['Tienen forma propia.', 'Siempre ocupan el mismo espacio.', 'Ejemplos: una cubeta y un oso de peluche.'] },
+      { sub: 'estados', emoji: '🥛', title: 'Los líquidos', lines: ['No tienen forma propia.', 'Toman la forma del recipiente.', 'Ejemplos: agua, leche, aceite y miel.'] },
+      { sub: 'estados', emoji: '🎈', title: 'Los gases', lines: ['No tienen forma propia.', 'Ocupan todo el espacio que tienen.', 'Ejemplos: el aire y el vapor de agua.'] },
+      { sub: 'cambios', emoji: '🌡️', title: 'La temperatura', lines: ['Nos dice qué tan caliente o frío está algo.', 'Si cambia la temperatura, cambia el estado.'] },
+      { sub: 'cambios', emoji: '🔥', title: 'Al calentar', lines: ['El hielo se vuelve agua líquida.', 'Si sigue calentando, se vuelve vapor.'] },
+      { sub: 'cambios', emoji: '❄️', title: 'Al enfriar', lines: ['El vapor se vuelve agua líquida.', 'Si se enfría más, se vuelve hielo.'] },
+      { sub: 'ciclo', emoji: '🌊', title: 'El ciclo del agua', lines: ['En la naturaleza, el agua cambia de estado siempre.', 'Se llama ciclo del agua o ciclo hidrológico.'] },
+      { sub: 'ciclo', emoji: '☀️', title: 'Evaporación', lines: ['El Sol calienta el agua del mar.', 'El agua se vuelve vapor y sube.'] },
+      { sub: 'ciclo', emoji: '☁️', title: 'Condensación', lines: ['Arriba, el vapor se enfría.', 'Se vuelve agua líquida otra vez.'] },
+      { sub: 'ciclo', emoji: '🌧️', title: 'Precipitación', lines: ['El agua cae de las nubes.', 'Cae como lluvia, granizo o nieve.'] },
+      { sub: 'montanas', emoji: '🏔️', title: 'Solidificación y fusión', lines: ['En las montañas altas, el agua se congela.', 'Con el calor, el hielo se derrite.', 'El agua baja por los ríos.'] },
+      { sub: 'montanas', emoji: '🌫️', title: 'Sublimación', lines: ['A veces el hielo se vuelve gas directamente.', 'Al revés se llama sublimación inversa.'] },
+      { sub: 'montanas', emoji: '🚰', title: 'Cuidemos el agua', lines: ['Todos los seres vivos necesitamos agua.', 'Hay que usarla con responsabilidad.'] }
     ],
 
     quiz: [
       Q.mc('def', '¿Qué es la materia?', 'espacio',
-        [['espacio', 'Todo lo que ocupa un espacio'], ['vivos', 'Solo los seres vivos'], ['agua', 'Solo el agua'], ['juguetes', 'Solo los juguetes']],
+        [['espacio', 'Todo lo que ocupa un espacio'], ['vivos', 'Solo los seres vivos'], ['agua', 'Solo el agua de los ríos'], ['juguetes', 'Solo los juguetes y la ropa']],
         'La materia es todo lo que nos rodea y ocupa un espacio.'),
       Q.mc('estados', '¿Cuáles son los estados de la materia?', 'sls',
         [['sls', 'Sólido, líquido y gaseoso'], ['temp', 'Frío, tibio y caliente'], ['tamano', 'Grande, mediano y pequeño'], ['tacto', 'Duro, suave y áspero']],
@@ -63,7 +63,7 @@
       Q.cat('recipiente', '¿Qué estado toma la forma del recipiente?', 'liquido', ESTADOS, 'Los líquidos toman la forma del recipiente.'),
       Q.cat('todo-espacio', '¿Qué estado ocupa todo el espacio que tiene?', 'gas', ESTADOS, 'Los gases ocupan todo el espacio disponible.'),
       Q.mc('temperatura', '¿Qué nos dice la temperatura?', 'calor',
-        [['calor', 'Qué tan caliente o frío está algo'], ['peso', 'Cuánto pesa algo'], ['forma', 'Qué forma tiene algo'], ['tamano', 'Qué tan grande es algo']],
+        [['calor', 'Qué tan caliente o frío está algo'], ['peso', 'Cuánto pesa algo en la mano'], ['forma', 'Qué forma tiene cada cosa'], ['tamano', 'Qué tan grande es algo']],
         'La temperatura dice qué tan caliente o frío está algo.'),
       Q.mc('precipitacion', 'El agua cae como lluvia, granizo o nieve. ¿Cómo se llama?', 'precipitacion',
         [['precipitacion', 'Precipitación'], ['evaporacion', 'Evaporación'], ['fusion', 'Fusión'], ['condensacion', 'Condensación']],
@@ -75,7 +75,7 @@
         [['sol', 'El Sol'], ['luna', 'La Luna'], ['viento', 'El viento'], ['nubes', 'Las nubes']],
         'El Sol calienta el agua y se evapora.'),
       Q.mc('montanas', '¿Dónde se congela el agua en la naturaleza?', 'montanas',
-        [['montanas', 'En lo alto de las montañas'], ['mar', 'En el mar'], ['rios', 'En los ríos'], ['desierto', 'En el desierto']],
+        [['montanas', 'En lo alto de las montañas'], ['mar', 'En el fondo del mar'], ['rios', 'En los ríos de agua dulce'], ['desierto', 'En el desierto con arena']],
         'En lo alto de las montañas el agua se enfría mucho.'),
       Q.vf('liquido', [['Los líquidos toman la forma del recipiente.', true], ['Los líquidos tienen forma propia.', false]],
         'Los líquidos no tienen forma propia.'),
@@ -121,8 +121,24 @@
 
   var generated = t.quiz.filter(function (q) { return /^(nombre|calor|camino)\./.test(q.id); }).map(function (q) { return q.id; });
   Q.subs(t, [
-    ['estados', 'Los estados de la materia', ['def', 'estados', 'forma-propia', 'recipiente', 'todo-espacio', 'liquido', 'gas', 'solido']],
-    ['cambios', 'Cambios de estado y temperatura', ['temperatura', 'calentar', 'enfriar'].concat(generated)],
-    ['ciclo', 'El ciclo del agua', ['precipitacion', 'ciclo', 'sol', 'montanas']]
+    ['estados', 'Los estados de la materia', ['def', 'estados', 'forma-propia', 'recipiente', 'todo-espacio', 'liquido', 'gas', 'solido'], 'materia-estados'],
+    ['cambios', 'Cambios de estado y temperatura', ['temperatura', 'calentar', 'enfriar'].concat(generated), 'materia-cambios'],
+    ['ciclo', 'El ciclo del agua', ['precipitacion', 'ciclo', 'sol'], 'materia-ciclo'],
+    ['montanas', 'Hielo y nieve en las montañas', ['montanas'], 'materia-ciclo']
   ], { estados: 'estados', 'ciclo-agua': 'ciclo', calentar: 'cambios' });
+  Q.terms(window.TOPICS.materia, [
+    ['materia', 'Materia', 'Todo lo que nos rodea y ocupa un espacio.', ['def']],
+    ['solido', 'Sólido', 'Estado con forma propia, como el hielo.', ['forma-propia', 'solido']],
+    ['liquido', 'Líquido', 'Estado que toma la forma del recipiente, como el agua.', ['recipiente', 'liquido']],
+    ['gas', 'Gas', 'Estado que ocupa todo el espacio que tiene, como el aire.', ['todo-espacio', 'gas']],
+    ['temperatura', 'Temperatura', 'Medida de qué tan caliente o frío está algo.', ['temperatura']],
+    ['fusion', 'Fusión', 'Cuando un sólido se vuelve líquido al calentarse.', ['nombre.fusion', 'camino.fusion', 'calor.fusion']],
+    ['solidificacion', 'Solidificación', 'Cuando un líquido se vuelve sólido al enfriarse.', ['nombre.solidificacion', 'camino.solidificacion', 'calor.solidificacion']],
+    ['evaporacion', 'Evaporación', 'Cuando un líquido se vuelve gas al calentarse.', ['nombre.evaporacion', 'camino.evaporacion', 'calor.evaporacion']],
+    ['condensacion', 'Condensación', 'Cuando un gas se vuelve líquido al enfriarse.', ['nombre.condensacion', 'camino.condensacion', 'calor.condensacion']],
+    ['sublimacion', 'Sublimación', 'Cuando un sólido se vuelve gas sin ser líquido antes.', ['nombre.sublimacion', 'camino.sublimacion', 'calor.sublimacion']],
+    ['deposicion', 'Sublimación inversa', 'Cuando un gas se vuelve sólido sin ser líquido antes.', ['nombre.deposicion', 'camino.deposicion', 'calor.deposicion'], 'También se llama deposición.'],
+    ['precipitacion', 'Precipitación', 'Cuando el agua cae como lluvia, granizo o nieve.', ['precipitacion']],
+    ['ciclo', 'Ciclo del agua', 'El agua cambia de estado una y otra vez en la naturaleza.', ['ciclo'], 'También se llama ciclo hidrológico.']
+  ]);
 })();

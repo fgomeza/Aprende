@@ -1,10 +1,13 @@
 // Dated answer log and saved exams, for Mis resultados. Separate from progress.js, whose
 // per-item totals only decide what comes up in practice rounds.
-//   aprende.log.v1       { v: 1, e: [[date, pid, ok, src], …] }  date YYYY-MM-DD, ok 0/1, src 'p' | 'e'
+//   aprende.log.v1       { v: 1, e: [[date, pid, ok, src, given?], …] }  date YYYY-MM-DD, ok 0/1, src 'p' | 'e',
+//                        given = id of the option picked (optional; only on wrong answers)
 //   aprende.examenes.v1  { v: 1, exams: [{ date, topics, points, max, nota, answers: [...] }] }
+//   aprende.dudas.v1     { v: 1, d: [[date, topic, sub, pid], …] }  "No entendí" taps (pid '' on lesson cards)
 // Invalid data is ignored; if storage is blocked, everything lives in memory for the visit.
 window.Historial = (function () {
-  var LOG = 'aprende.log.v1', EXAMS = 'aprende.examenes.v1', MAX_EVENTS = 20000, MAX_EXAMS = 50;
+  var LOG = 'aprende.log.v1', EXAMS = 'aprende.examenes.v1', DOUBTS = 'aprende.dudas.v1';
+  var MAX_EVENTS = 20000, MAX_EXAMS = 50, MAX_DOUBTS = 500;
   var DATE = /^\d{4}-\d\d-\d\d$/;
 
   function today() {
@@ -12,8 +15,8 @@ window.Historial = (function () {
     return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
   }
   function validEvent(e) {
-    return Array.isArray(e) && DATE.test(e[0]) && typeof e[1] === 'string' && (e[2] === 0 || e[2] === 1) &&
-      (e[3] === 'p' || e[3] === 'e');
+    return Array.isArray(e) && (e.length === 4 || e.length === 5) && DATE.test(e[0]) && typeof e[1] === 'string' &&
+      (e[2] === 0 || e[2] === 1) && (e[3] === 'p' || e[3] === 'e') && (e.length === 4 || typeof e[4] === 'string');
   }
   function validExam(x) {
     var n = function (v) { return typeof v === 'number' && v >= 0; };
@@ -23,23 +26,31 @@ window.Historial = (function () {
       });
   }
 
+  function validDoubt(d) {
+    return Array.isArray(d) && d.length === 4 && DATE.test(d[0]) && d.slice(1).every(function (x) { return typeof x === 'string'; }) &&
+      d[1].length > 0 && d[2].length > 0;
+  }
+
   // `store` is localStorage or anything with getItem/setItem (null = memory only).
   function create(store) {
-    var events = [], exams = [];
+    var events = [], exams = [], doubts = [];
     function read(key) {
       try { return store ? JSON.parse(store.getItem(key)) : null; } catch (e) { return null; }
     }
     function write(key, value) {
       try { if (store) store.setItem(key, JSON.stringify(value)); } catch (e) { /* memory only */ }
     }
-    var rawLog = read(LOG), rawExams = read(EXAMS);
+    var rawLog = read(LOG), rawExams = read(EXAMS), rawDoubts = read(DOUBTS);
     if (rawLog && rawLog.v === 1 && Array.isArray(rawLog.e)) events = rawLog.e.filter(validEvent).slice(-MAX_EVENTS);
     if (rawExams && rawExams.v === 1 && Array.isArray(rawExams.exams)) exams = rawExams.exams.filter(validExam).slice(-MAX_EXAMS);
+    if (rawDoubts && rawDoubts.v === 1 && Array.isArray(rawDoubts.d)) doubts = rawDoubts.d.filter(validDoubt).slice(-MAX_DOUBTS);
 
     return {
       today: today,
-      log: function (pid, ok, src) {
-        events.push([today(), pid, ok ? 1 : 0, src === 'e' ? 'e' : 'p']);
+      log: function (pid, ok, src, given) {
+        var e = [today(), pid, ok ? 1 : 0, src === 'e' ? 'e' : 'p'];
+        if (!ok && typeof given === 'string' && given) e.push(given);
+        events.push(e);
         if (events.length > MAX_EVENTS) events = events.slice(-MAX_EVENTS);
         write(LOG, { v: 1, e: events });
       },
@@ -52,7 +63,17 @@ window.Historial = (function () {
         write(EXAMS, { v: 1, exams: exams });
         return true;
       },
-      exams: function () { return exams.slice(); }
+      exams: function () { return exams.slice(); },
+      // "No entendí": which subtopic (and question, if any) the child didn't understand.
+      saveDoubt: function (x) {
+        var d = [today(), String(x.topic || ''), String(x.sub || ''), String(x.pid || '')];
+        if (!validDoubt(d)) return false;
+        doubts.push(d);
+        if (doubts.length > MAX_DOUBTS) doubts = doubts.slice(-MAX_DOUBTS);
+        write(DOUBTS, { v: 1, d: doubts });
+        return true;
+      },
+      doubts: function () { return doubts.slice(); }
     };
   }
 
@@ -60,6 +81,6 @@ window.Historial = (function () {
   try { store = window.localStorage; } catch (e) { store = null; }
   var api = create(store);
   api.create = create;
-  api.limits = { events: MAX_EVENTS, exams: MAX_EXAMS };
+  api.limits = { events: MAX_EVENTS, exams: MAX_EXAMS, doubts: MAX_DOUBTS };
   return api;
 })();

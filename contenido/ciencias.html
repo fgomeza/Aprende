@@ -65,7 +65,7 @@
     background: var(--accent); color: #fff; font-weight: 700;
     display: grid; place-items: center; font-size: 1rem;
   }
-  section { scroll-margin-top: 1rem; }
+  section, h3 { scroll-margin-top: 1rem; }
   #u1 { --accent: #b5562b; }
   #u2 { --accent: #3d5a98; }
   #u3 { --accent: #1f7a8c; }
@@ -74,6 +74,7 @@
   #u6 { --accent: #2f6f4f; }
   #u7 { --accent: #b0451f; }
   #u8 { --accent: #7a3e8c; }
+  #glosario { --accent: #1f5fa8; }
   #notas { --accent: #52606d; }
   @media print { h2 { break-before: page; } }
 </style>
@@ -95,6 +96,7 @@
     <li><a href="#u6">🌳 Los ambientes naturales</a></li>
     <li><a href="#u7">🍎 Los alimentos</a></li>
     <li><a href="#u8">😊 La salud, la convivencia y el desarrollo humano</a></li>
+    <li><a href="#glosario">📖 Palabras clave</a></li>
     <li><a href="#notas">📝 Notas para adultos</a></li>
   </ol>
 </nav>
@@ -103,7 +105,7 @@
 <section id="u1">
 <h2>🖐️ 1. La piel</h2>
 
-<h3>¿Qué es la piel y por qué es importante?</h3>
+<h3 id="piel-que-es">¿Qué es la piel y por qué es importante?</h3>
 <p>La <strong>piel</strong> es un <strong>órgano</strong>. Cubre <strong>todo nuestro cuerpo</strong>: desde la punta del dedo meñique del pie hasta la cabeza.</p>
 <p>La piel nos <strong>protege</strong>:</p>
 <ul>
@@ -126,7 +128,7 @@
 </div>
 <div class="piensa"><b>💬 Piensa y conversa</b>¿Qué haces tú para cuidar tu piel?</div>
 
-<h3>¿Por qué la piel tiene distintos colores?</h3>
+<h3 id="piel-color">¿Por qué la piel tiene distintos colores?</h3>
 <p>Hay muchos colores de piel: <strong>clara</strong>, <strong>trigueña</strong> (amarillenta), <strong>morena</strong>, <strong>oscura</strong> o <strong>muy oscura</strong> (negra).</p>
 <p>El color de la piel depende, en parte, de una sustancia llamada <strong>melanina</strong>. La melanina le da color a la piel.</p>
 <ul>
@@ -143,7 +145,7 @@
   </ul>
 </div>
 
-<h3>¿Cómo se puede cuidar la piel?</h3>
+<h3 id="piel-cuidar">¿Cómo se puede cuidar la piel?</h3>
 <ul>
   <li>🛁 <strong>Báñate todos los días con agua y jabón.</strong> Si no aseas tu piel, el sudor y la suciedad causan <strong>irritaciones</strong> y <strong>malos olores</strong>.</li>
   <li>🧼 <strong>Lávate las manos antes de cada comida y después de ir al baño.</strong></li>
@@ -155,7 +157,7 @@
 </ul>
 <div class="piensa"><b>💬 Piensa y conversa (Educación para la salud)</b>Jugar afuera en un día soleado es divertido. ¿Qué puedes hacer para cuidar tu piel en un día con mucho sol?</div>
 
-<h3>¿Cómo evitar daños en la piel?</h3>
+<h3 id="piel-danos">¿Cómo evitar daños en la piel?</h3>
 <p>A veces pasan accidentes que lastiman la piel: <strong>raspaduras</strong>, <strong>cortadas</strong> o <strong>golpes</strong>. También la lastiman el <strong>fuego</strong>, estar <strong>mucho tiempo al sol</strong> y algunos <strong>productos químicos</strong>. Las <strong>picaduras</strong> o <strong>mordeduras</strong> de algunos animales también pueden hacer daño si no se tratan bien.</p>
 <p>Para cuidar tu piel:</p>
 <ul>
@@ -172,7 +174,7 @@
 <section id="u2">
 <h2>💪 2. La fuerza, el trabajo y las máquinas</h2>
 
-<h3>¿Qué es la fuerza?</h3>
+<h3 id="fuerza-que-es">¿Qué es la fuerza?</h3>
 <p>Mover un objeto, levantar un juguete, patear una bola o amasar plasticina: todo eso necesita <strong>fuerza</strong>.</p>
 <p>La <strong>fuerza</strong> es <strong>cualquier acción que puede producir cambios en un objeto</strong>. Los cambios dependen de <strong>cuánta fuerza</strong> le pongamos.</p>
 <table>
@@ -184,7 +186,7 @@
 </table>
 <div class="recuerda"><b>📌 Recuerda</b>La fuerza puede <strong>doblar</strong>, <strong>moldear</strong>, <strong>mover</strong> y <strong>detener</strong> objetos.</div>
 
-<h3>¿Las fuerzas cambian los materiales?</h3>
+<h3 id="fuerza-materiales">¿Las fuerzas cambian los materiales?</h3>
 <p>¡Sí! Cuando estiramos una <strong>liga</strong> o apretamos <strong>plasticina</strong>, cambian de forma. Las fuerzas pueden cambiar la forma de los objetos, o sea, <strong>deformarlos</strong>.</p>
 <p>Según cómo cambian al aplicarles fuerza, los objetos son <strong>elásticos</strong>, <strong>plásticos</strong> o <strong>rígidos</strong>:</p>
 <table>
@@ -200,7 +202,7 @@
   </ul>
 </div>
 
-<h3>¿Cuándo se produce trabajo?</h3>
+<h3 id="fuerza-trabajo">¿Cuándo se produce trabajo?</h3>
 <p>Muchas veces decimos “trabajo” para hablar de una tarea, como hacer los deberes. Pero en <strong>ciencias</strong>, la palabra significa otra cosa:</p>
 <div class="palabra"><b>📖 Trabajo (en ciencias)</b>Hay <strong>trabajo</strong> cuando aplicamos una <strong>fuerza</strong> a un objeto y el objeto <strong>se mueve de un lugar a otro</strong> (hay <strong>desplazamiento</strong>).</div>
 <table>
@@ -212,7 +214,7 @@
 </table>
 <div class="recuerda"><b>📌 Recuerda</b>Sin movimiento <strong>no hay trabajo</strong>, aunque hagamos mucha fuerza.</div>
 
-<h3>¿Qué son las máquinas?</h3>
+<h3 id="fuerza-maquinas">¿Qué son las máquinas?</h3>
 <p>Una <strong>máquina</strong> es un objeto hecho de <strong>una o varias piezas</strong> que nos ayuda a hacer tareas y nos <strong>ahorra esfuerzo y tiempo</strong>.</p>
 <p>Las máquinas necesitan <strong>energía</strong> para funcionar. La energía puede venir de <strong>las personas</strong>, <strong>los animales</strong>, la <strong>electricidad</strong>, un <strong>combustible</strong> (como la gasolina) o el <strong>viento</strong>.</p>
 <ul>
@@ -221,7 +223,7 @@
   <li>🚜 La <strong>retroexcavadora</strong> tiene muchas piezas y funciona con <strong>gasolina</strong>. Sirve para mover mucha tierra en las construcciones.</li>
 </ul>
 
-<h3>¿Qué es una máquina simple?</h3>
+<h3 id="fuerza-simples">¿Qué es una máquina simple?</h3>
 <p>Las <strong>máquinas simples</strong> tienen <strong>pocas piezas</strong>, pero nos ayudan muchísimo. Casi siempre funcionan solo con la <strong>energía de nuestro cuerpo</strong>.</p>
 <table>
   <tr><th>Máquina simple</th><th>¿Cómo es?</th><th>¿Para qué sirve?</th></tr>
@@ -232,7 +234,7 @@
   <tr><td>🪓 <strong>Cuña</strong></td><td>Una pieza con <strong>2 caras de triángulo</strong> y <strong>3 caras de rectángulo</strong> (como el filo de un hacha).</td><td><strong>Apretar</strong> o <strong>partir</strong> objetos.</td></tr>
 </table>
 
-<h3>Máquinas compuestas y cómo cambian el ambiente</h3>
+<h3 id="fuerza-compuestas">Máquinas compuestas y cómo cambian el ambiente</h3>
 <p>Cuando unimos <strong>dos o más máquinas simples</strong> formamos una <strong>máquina compuesta</strong>. Ejemplos: el <strong>tractor</strong>, el <strong>carro</strong> (automóvil), la <strong>lavadora</strong> y la <strong>bicicleta</strong>.</p>
 <p>Las máquinas nos facilitan la vida, pero algunas <strong>cambian el ambiente</strong>:</p>
 <ul>
@@ -252,7 +254,7 @@
 <section id="u3">
 <h2>💧 3. La materia y sus estados</h2>
 
-<h3>¿Cuáles son los estados de la materia?</h3>
+<h3 id="materia-estados">¿Cuáles son los estados de la materia?</h3>
 <p>Tus juguetes, tus útiles, tu ropa y hasta el aire que respiras están hechos de <strong>materia</strong>.</p>
 <div class="palabra"><b>📖 Materia</b>La <strong>materia</strong> es <strong>todo lo que nos rodea y ocupa un espacio</strong>.</div>
 <p>Los <strong>objetos</strong> son pedazos de materia con características propias. Los objetos pueden estar en estado <strong>sólido</strong>, <strong>líquido</strong> o <strong>gaseoso</strong>.</p>
@@ -263,7 +265,7 @@
   <tr><td>🎈 <strong>Gaseoso</strong></td><td><strong>No</strong> tiene forma definida.</td><td><strong>Todo el espacio</strong> que tenga disponible.</td><td>El aire que respiramos, el vapor de agua, el humo de los carros y las fábricas, el helio de un globo.</td></tr>
 </table>
 
-<h3>¿Cómo se producen los cambios de estado?</h3>
+<h3 id="materia-cambios">¿Cómo se producen los cambios de estado?</h3>
 <p>Los objetos pueden cambiar de un estado a otro cuando cambia la <strong>temperatura</strong>.</p>
 <div class="palabra"><b>📖 Temperatura</b>Es una medida que nos dice qué tan <strong>caliente</strong> o qué tan <strong>frío</strong> está un objeto.</div>
 <ul>
@@ -271,7 +273,7 @@
   <li>❄️ Si <strong>disminuye la temperatura</strong>: el gas (vapor 💨) pasa a <strong>líquido</strong> (agua 💧). Si baja aún más, pasa a <strong>sólido</strong> (hielo 🧊).</li>
 </ul>
 
-<h3>¿Cómo cambian los estados del agua en la naturaleza?</h3>
+<h3 id="materia-ciclo">¿Cómo cambian los estados del agua en la naturaleza?</h3>
 <p>En la naturaleza, el agua cambia de un estado a otro <strong>todo el tiempo</strong>. Esto se llama <strong>ciclo hidrológico</strong> o <strong>ciclo del agua</strong>.</p>
 <ol class="pasos">
   <li><strong>Evaporación</strong> (💧 ➜ 💨): el agua de los <strong>mares, ríos y lagos</strong> se calienta con el <strong>Sol</strong> y pasa a <strong>vapor de agua</strong> (gas).</li>
@@ -306,7 +308,7 @@
 <h2>🌱 4. Los ciclos de vida</h2>
 <div class="palabra"><b>📖 Ciclo de vida</b>Es el conjunto de <strong>cambios</strong> que tiene un ser vivo durante toda su vida.</div>
 
-<h3>¿Cómo se desarrollan las plantas con flor?</h3>
+<h3 id="ciclos-plantas">¿Cómo se desarrollan las plantas con flor?</h3>
 <p>Las plantas son <strong>seres vivos</strong> y cambian a lo largo de su vida. Muchas plantas, como el <strong>maíz</strong>, el <strong>frijol</strong>, la <strong>lenteja</strong> y la <strong>guayaba</strong>, nacen de <strong>semillas</strong>.</p>
 <ol class="pasos">
   <li>🌰 La <strong>semilla</strong> cae al suelo. Si recibe suficiente <strong>agua</strong>, sale una pequeña <strong>raíz</strong>. Esto se llama <strong>germinación</strong>.</li>
@@ -316,7 +318,7 @@
   <li>🥀 Con el paso del tiempo, o si el ambiente no es bueno, la planta se <strong>marchita</strong>.</li>
 </ol>
 
-<h3>¿Cómo se desarrollan los insectos?</h3>
+<h3 id="ciclos-insectos">¿Cómo se desarrollan los insectos?</h3>
 <p>Los animales también cambian durante su vida: crecen, cambian de color o de comida.</p>
 <p>Los <strong>insectos</strong> tienen un <strong>esqueleto externo muy duro</strong> (por fuera), <strong>seis patas</strong>, y muchos pueden <strong>volar</strong>.</p>
 <p>Los insectos nacen de <strong>huevos</strong>. Algunos se parecen desde pequeños a los adultos. Otros, como las <strong>mariposas</strong> y los <strong>escarabajos</strong>, cambian muchísimo. Este gran cambio se llama <strong>metamorfosis</strong>.</p>
@@ -328,7 +330,7 @@
   <li>🐞 <strong>Adulto:</strong> de la pupa sale una mariquita adulta, con <strong>colores llamativos</strong> y <strong>alas</strong>. Ahora ya se puede <strong>reproducir</strong>.</li>
 </ol>
 
-<h3>¿Cómo se desarrollan los peces y los anfibios?</h3>
+<h3 id="ciclos-peces">¿Cómo se desarrollan los peces y los anfibios?</h3>
 <p>Los peces y las ranas viven en lugares con agua, como <strong>ríos</strong>, <strong>lagos</strong> y <strong>humedales</strong>. Necesitan el agua para crecer: allí pasa gran parte o todo su ciclo de vida.</p>
 
 <h4>🐟 El ciclo de vida de los peces</h4>
@@ -348,7 +350,7 @@
   <li>🐸 <strong>Rana joven y rana adulta:</strong> con el tiempo salen las <strong>patas</strong> y la <strong>cola desaparece</strong>. La rana adulta puede vivir <strong>en el agua y en la tierra</strong>.</li>
 </ol>
 
-<h3>¿Cómo se desarrollan los reptiles, las aves y los mamíferos?</h3>
+<h3 id="ciclos-reptiles">¿Cómo se desarrollan los reptiles, las aves y los mamíferos?</h3>
 <table>
   <tr><th>Grupo</th><th>¿Cómo nacen?</th><th>¿Quién los cuida?</th><th>Ejemplos</th></tr>
   <tr><td>🐢 <strong>Reptiles</strong></td><td>De <strong>huevos</strong>.</td><td>Muchos crecen <strong>sin el cuidado de sus padres</strong> (progenitores).</td><td>Serpientes, lagartijas, tortugas.</td></tr>
@@ -368,7 +370,7 @@
 <section id="u5">
 <h2>🦟 5. Animales que nos pueden hacer daño</h2>
 
-<h3>¿Cuáles animales pueden perjudicar a las personas?</h3>
+<h3 id="animales-cuales">¿Cuáles animales pueden perjudicar a las personas?</h3>
 <p>La mayoría de los animales nos ayudan: nos dan <strong>alimentos</strong> y <strong>materias primas</strong> (como lana o cuero). Pero algunos pueden <strong>afectar nuestra salud</strong>.</p>
 <p>Estos animales pueden pasarnos enfermedades por una <strong>picadura</strong>, una <strong>mordedura</strong> o por comer <strong>alimentos contaminados</strong>.</p>
 <table>
@@ -393,7 +395,7 @@
 <h4>🌽 Animales que afectan la agricultura</h4>
 <p>Algunos animales dañan los <strong>cultivos</strong>: la planta, la raíz o el fruto. Por ejemplo, insectos como <strong>hormigas</strong>, <strong>chinches</strong> y <strong>langostas</strong>, y animales como los <strong>mapaches</strong>. Si no se controlan a tiempo, pueden arruinar las <strong>cosechas</strong>.</p>
 
-<h3>¿Cómo evitar que se multipliquen los animales dañinos?</h3>
+<h3 id="animales-evitar">¿Cómo evitar que se multipliquen los animales dañinos?</h3>
 <p>Si hay muchos mosquitos, ratas, chinches, zancudos y garrapatas, se esparcen más enfermedades. Por eso necesitamos buenos hábitos de <strong>limpieza</strong> e <strong>higiene</strong>:</p>
 <ul>
   <li>🏠 Mantener <strong>limpios</strong> la casa, la escuela y la comunidad. Bañarse todos los días y lavarse las manos después de ir al baño y antes de comer.</li>
@@ -414,7 +416,7 @@
 <section id="u6">
 <h2>🌳 6. Los ambientes naturales</h2>
 
-<h3>¿Qué es el ambiente natural?</h3>
+<h3 id="ambientes-natural">¿Qué es el ambiente natural?</h3>
 <p>Los lugares donde viven los seres vivos se llaman <strong>ambientes naturales</strong>.</p>
 <p>En un ambiente natural hay <strong>seres vivos</strong> y también <strong>cosas sin vida</strong>, como las <strong>rocas</strong>, el <strong>agua</strong>, el <strong>suelo</strong>, el <strong>aire</strong> y la <strong>luz del sol</strong>.</p>
 <table>
@@ -448,7 +450,7 @@
   <tr><td>🐻 <strong>Omnívoro</strong></td><td><strong>Plantas y animales</strong>.</td><td>Mapache, persona.</td></tr>
 </table>
 
-<h3>¿Qué tipos de ambientes existen?</h3>
+<h3 id="ambientes-tipos">¿Qué tipos de ambientes existen?</h3>
 <p>Cada ser vivo tiene características que le permiten vivir en su ambiente. El ambiente le da <strong>agua</strong>, <strong>alimento</strong> y <strong>refugio</strong> (un lugar para protegerse): todo lo necesario para <strong>sobrevivir</strong>.</p>
 <p>Los ambientes se agrupan en dos tipos:</p>
 <table>
@@ -459,7 +461,7 @@
   </tr>
 </table>
 
-<h3>Ambientes terrestres</h3>
+<h3 id="ambientes-terrestres">Ambientes terrestres</h3>
 <h4>¿Cómo son los maizales, los pastizales y los desiertos?</h4>
 <table>
   <tr><th>Ambiente</th><th>¿Cómo es?</th><th>¿Quién vive ahí?</th></tr>
@@ -475,7 +477,7 @@
   <tr><td>⛰️ <strong>Páramo</strong></td><td>Hierbas, arbustos pequeños y musgos. <strong>Húmedo y lluvioso</strong>, con <strong>mucho viento</strong>. De día puede ser cálido y de noche <strong>muy frío</strong>. Está <strong>muy alto, cerca de la cima de las montañas</strong>.</td><td>Pocos animales: insectos, arañas, coyotes, conejos, ratones, lagartijas, armadillos y salamandras.</td></tr>
 </table>
 
-<h3>Ambientes acuáticos</h3>
+<h3 id="ambientes-acuaticos">Ambientes acuáticos</h3>
 <h4>🌊 Agua salada: manglares, arrecifes de coral y océanos</h4>
 <p>Estos ambientes tienen <strong>mucha sal</strong> en el agua. Por eso se llaman <strong>ambientes acuáticos de agua salada</strong>.</p>
 <table>
@@ -494,7 +496,7 @@
   <tr><td>♨️ <strong>Fuente termal</strong></td><td>El agua está <strong>caliente</strong>, porque casi siempre está cerca de un <strong>volcán</strong>. Algunas tienen barro y chorros de vapor llamados <strong>fumarolas</strong>.</td><td>Seres microscópicos, como ácaros y bacterias.</td></tr>
 </table>
 
-<h3>¿Qué causa la contaminación ambiental?</h3>
+<h3 id="ambientes-contaminacion">¿Qué causa la contaminación ambiental?</h3>
 <p>Hay <strong>contaminación ambiental</strong> cuando el <strong>agua</strong>, el <strong>aire</strong> y el <strong>suelo</strong> se ensucian con basura y sustancias dañinas. Algunas causas:</p>
 <ul>
   <li>🚱 Echar <strong>aguas negras</strong> (aguas sucias de los baños), <strong>detergentes</strong> y otras sustancias químicas a los ríos y mares.</li>
@@ -545,7 +547,7 @@
 <section id="u7">
 <h2>🍎 7. Los alimentos</h2>
 
-<h3>¿De dónde vienen los alimentos?</h3>
+<h3 id="alimentos-origen">¿De dónde vienen los alimentos?</h3>
 <p>Para crecer y estar sanos comemos <strong>alimentos</strong>. Los alimentos nos dan <strong>energía</strong> para jugar y aprender, ayudan al <strong>crecimiento</strong> del cuerpo y a mantener la <strong>salud</strong>.</p>
 <table>
   <tr><th>Origen</th><th>¿De dónde viene?</th><th>Ejemplos</th></tr>
@@ -554,7 +556,7 @@
   <tr><td>🧂 <strong>Mineral</strong></td><td>Directamente de la <strong>naturaleza</strong>.</td><td>El agua y la sal.</td></tr>
 </table>
 
-<h3>¿Qué nos dan los alimentos?</h3>
+<h3 id="alimentos-funcion">¿Qué nos dan los alimentos?</h3>
 <p>Según lo que hacen en nuestro cuerpo, los alimentos se clasifican en <strong>3 grupos</strong>:</p>
 <table>
   <tr><th>Grupo</th><th>¿Qué hace?</th><th>Ejemplos</th></tr>
@@ -563,7 +565,7 @@
   <tr><td>🛡️ <strong>Reguladores</strong> (o <strong>protectores</strong>)</td><td>Nos dan <strong>vitaminas y minerales</strong>.</td><td><strong>Frutas y verduras.</strong></td></tr>
 </table>
 
-<h3>Los grupos alimenticios</h3>
+<h3 id="alimentos-grupos">Los grupos alimenticios</h3>
 <table>
   <tr><th>Grupo</th><th>¿Para qué nos sirve?</th></tr>
   <tr><td>🍓 <strong>Frutas y verduras</strong></td><td>Nos dan <strong>vitaminas</strong>.</td></tr>
@@ -585,7 +587,7 @@
   </ul>
 </div>
 
-<h3>¿Qué afecta la calidad de los alimentos?</h3>
+<h3 id="alimentos-calidad">¿Qué afecta la calidad de los alimentos?</h3>
 <p>Los alimentos deben estar en <strong>buen estado</strong>, si no, nos pueden <strong>enfermar</strong>. Los alimentos pierden calidad cuando:</p>
 <ul>
   <li>🦠 Se guardan en lugares <strong>sucios</strong> o <strong>muy húmedos</strong>.</li>
@@ -612,7 +614,7 @@
 <section id="u8">
 <h2>😊 8. La salud, la convivencia y el desarrollo humano</h2>
 
-<h3>¿Las relaciones con las personas afectan la salud?</h3>
+<h3 id="salud-relaciones">¿Las relaciones con las personas afectan la salud?</h3>
 <p>¡Sí! Cómo nos tratan los demás, y cómo tratamos a los demás, cambia cómo se siente nuestro cuerpo.</p>
 <ul>
   <li>🦁 <strong>El cuerpo se pone “en alerta”.</strong> Cuando alguien nos trata mal, el cuerpo cree que hay un peligro, como si hubiera un león cerca. El <strong>corazón late muy rápido</strong> y los <strong>músculos se ponen tensos</strong>. Si pasa seguido, el cuerpo se <strong>cansa</strong> porque nunca descansa tranquilo.</li>
@@ -621,7 +623,7 @@
   <li>😴 <strong>Problemas para dormir.</strong> Si nos acostamos pensando en algo feo que nos dijeron o en una pelea, al cerebro le cuesta “apagarse”. No dormimos bien y al otro día estamos <strong>cansados</strong> y de <strong>mal humor</strong>.</li>
 </ul>
 
-<h3>¿Cómo podemos cuidar nuestra salud?</h3>
+<h3 id="salud-cuidar">¿Cómo podemos cuidar nuestra salud?</h3>
 <p>Así como una planta necesita agua y sol, nosotros necesitamos:</p>
 <ul>
   <li>💬 <strong>Palabras amables:</strong> nos ayudan a sentirnos <strong>seguros</strong>.</li>
@@ -629,7 +631,7 @@
   <li>🗣️ <strong>Hablar de lo que sentimos:</strong> si alguien nos trata mal, contarlo a una <strong>persona de confianza</strong> (la maestra, mamá o papá) ayuda a que el “nudo” en el estómago se deshaga.</li>
 </ul>
 
-<h3>Normas de convivencia</h3>
+<h3 id="salud-convivencia">Normas de convivencia</h3>
 <p>Para que en la casa, la escuela y la comunidad todo sea agradable, debemos cumplir las <strong>normas de convivencia</strong>. Son <strong>reglas</strong> que nos ayudan a tener <strong>relaciones saludables</strong> con las demás personas.</p>
 <p><strong>En la escuela debemos:</strong></p>
 <ul>
@@ -643,7 +645,7 @@
   <li>🧽 Mantener limpio el espacio que compartimos con compañeros, familia y comunidad.</li>
 </ul>
 
-<h3>¿Cómo prevenir accidentes?</h3>
+<h3 id="salud-accidentes">¿Cómo prevenir accidentes?</h3>
 <p>Cuando nuestro cuerpo y nuestra mente se sienten bien y funcionan bien, tenemos <strong>buena salud</strong>. Para cuidarla, hay que <strong>evitar accidentes</strong>.</p>
 <h4>🏠 En la casa</h4>
 <ul>
@@ -658,7 +660,7 @@
   <li>⛑️ Usa <strong>casco</strong> y <strong>rodilleras</strong> cuando hagas deporte.</li>
 </ul>
 
-<h3>¿Cómo prevenir enfermedades?</h3>
+<h3 id="salud-enfermedades">¿Cómo prevenir enfermedades?</h3>
 <p>A veces el cuerpo no funciona bien. Muchas veces pasa porque entran seres muy pequeños, como los <strong>virus</strong> o las <strong>bacterias</strong>. Cuando el cuerpo no funciona bien, decimos que tenemos una <strong>enfermedad</strong>. Podemos sentir malestar, <strong>dolor</strong>, <strong>cansancio</strong> o <strong>fiebre</strong>, o sentirnos mal emocionalmente. El cuerpo no está al 100 %.</p>
 <p><strong>Para evitar enfermedades:</strong></p>
 <ul>
@@ -678,7 +680,7 @@
   <li>💊 Tomar las <strong>medicinas de la receta</strong> que da el doctor.</li>
 </ul>
 
-<h3>Etapas del desarrollo humano</h3>
+<h3 id="salud-desarrollo">Etapas del desarrollo humano</h3>
 <p>Desde que nacemos hasta que somos adultos, cambian nuestro cuerpo, nuestros gustos y nuestras actividades. Estos cambios se llaman <strong>etapas del desarrollo humano</strong>.</p>
 <table>
   <tr><th>Etapa</th><th>Edad</th><th>¿Qué pasa?</th></tr>
@@ -700,6 +702,120 @@
     <li>Las <strong>normas de convivencia</strong> son reglas para llevarnos bien con los demás.</li>
   </ul>
 </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="glosario">
+<h2>📖 9. Palabras clave</h2>
+<p>Las palabras importantes de cada tema, con lo que significan. La app usa estas mismas palabras.</p>
+<h3 id="glosario-piel">🖐️ La piel</h3>
+<table>
+  <tr><th>Palabra</th><th>Qué significa</th></tr>
+  <tr><td><strong>Órgano</strong></td><td>Parte del cuerpo que hace un trabajo. La piel es un órgano.</td></tr>
+  <tr><td><strong>Tacto</strong></td><td>El sentido que nos deja sentir texturas, formas, calor, frío y dolor.</td></tr>
+  <tr><td><strong>Poros</strong></td><td>Huequitos muy pequeños de la piel. Por ellos sale el sudor.</td></tr>
+  <tr><td><strong>Sudor</strong></td><td>Líquido que sale por los poros.</td></tr>
+  <tr><td><strong>Vellos</strong></td><td>Pelitos de la piel. Evitan que se pegue el polvo.</td></tr>
+  <tr><td><strong>Melanina</strong></td><td>Sustancia que da color a la piel y la protege del sol.</td></tr>
+  <tr><td><strong>Etnia</strong></td><td>Grupo de personas que se parecen en la piel, el cabello y la cara.</td></tr>
+  <tr><td><strong>Protector solar</strong></td><td>Crema que cuida la piel de los rayos del sol.</td></tr>
+</table>
+<h3 id="glosario-fuerza">💪 Fuerza y máquinas</h3>
+<table>
+  <tr><th>Palabra</th><th>Qué significa</th></tr>
+  <tr><td><strong>Fuerza</strong></td><td>Acción que cambia un objeto: lo dobla, lo moldea, lo mueve o lo detiene.</td></tr>
+  <tr><td><strong>Elástico</strong></td><td>Objeto que vuelve a su forma, como una liga.</td></tr>
+  <tr><td><strong>Plástico</strong></td><td>Objeto que no vuelve a su forma, como la plasticina.</td></tr>
+  <tr><td><strong>Rígido</strong></td><td>Objeto que solo cambia con mucha fuerza, como el hierro.</td></tr>
+  <tr><td><strong>Trabajo</strong></td><td>En ciencias: cuando una fuerza mueve un objeto de un lugar a otro.</td></tr>
+  <tr><td><strong>Máquina</strong></td><td>Objeto de una o varias piezas que ahorra esfuerzo y tiempo.</td></tr>
+  <tr><td><strong>Máquina simple</strong></td><td>Máquina de pocas piezas: palanca, plano inclinado, polea, rueda y cuña.</td></tr>
+  <tr><td><strong>Máquina compuesta</strong></td><td>Unión de dos o más máquinas simples, como el tractor.</td></tr>
+</table>
+<h3 id="glosario-materia">💧 La materia</h3>
+<table>
+  <tr><th>Palabra</th><th>Qué significa</th></tr>
+  <tr><td><strong>Materia</strong></td><td>Todo lo que nos rodea y ocupa un espacio.</td></tr>
+  <tr><td><strong>Sólido</strong></td><td>Estado con forma propia, como el hielo.</td></tr>
+  <tr><td><strong>Líquido</strong></td><td>Estado que toma la forma del recipiente, como el agua.</td></tr>
+  <tr><td><strong>Gas</strong></td><td>Estado que ocupa todo el espacio que tiene, como el aire.</td></tr>
+  <tr><td><strong>Temperatura</strong></td><td>Medida de qué tan caliente o frío está algo.</td></tr>
+  <tr><td><strong>Fusión</strong></td><td>Cuando un sólido se vuelve líquido al calentarse.</td></tr>
+  <tr><td><strong>Solidificación</strong></td><td>Cuando un líquido se vuelve sólido al enfriarse.</td></tr>
+  <tr><td><strong>Evaporación</strong></td><td>Cuando un líquido se vuelve gas al calentarse.</td></tr>
+  <tr><td><strong>Condensación</strong></td><td>Cuando un gas se vuelve líquido al enfriarse.</td></tr>
+  <tr><td><strong>Sublimación</strong></td><td>Cuando un sólido se vuelve gas sin ser líquido antes.</td></tr>
+  <tr><td><strong>Sublimación inversa</strong></td><td>Cuando un gas se vuelve sólido sin ser líquido antes. También se llama deposición.</td></tr>
+  <tr><td><strong>Precipitación</strong></td><td>Cuando el agua cae como lluvia, granizo o nieve.</td></tr>
+  <tr><td><strong>Ciclo del agua</strong></td><td>El agua cambia de estado una y otra vez en la naturaleza. También se llama ciclo hidrológico.</td></tr>
+</table>
+<h3 id="glosario-ciclos">🌱 Ciclos de vida</h3>
+<table>
+  <tr><th>Palabra</th><th>Qué significa</th></tr>
+  <tr><td><strong>Ciclo de vida</strong></td><td>Los cambios de un ser vivo durante su vida.</td></tr>
+  <tr><td><strong>Germinación</strong></td><td>Cuando de la semilla sale la primera raíz.</td></tr>
+  <tr><td><strong>Metamorfosis</strong></td><td>Gran cambio en la forma de un animal, como la mariposa o la rana.</td></tr>
+  <tr><td><strong>Larva</strong></td><td>Insecto joven que sale del huevo y come muchísimo.</td></tr>
+  <tr><td><strong>Pupa</strong></td><td>Capullo donde la larva sigue creciendo.</td></tr>
+  <tr><td><strong>Alevino</strong></td><td>Pez joven.</td></tr>
+  <tr><td><strong>Renacuajo</strong></td><td>Rana joven: tiene cola y no tiene patas.</td></tr>
+  <tr><td><strong>Anfibio</strong></td><td>Animal como la rana o el sapo, que tiene metamorfosis.</td></tr>
+  <tr><td><strong>Polluelos</strong></td><td>Crías de las aves.</td></tr>
+  <tr><td><strong>Mamífero</strong></td><td>Animal que crece en el vientre de su madre y toma leche materna.</td></tr>
+</table>
+<h3 id="glosario-animales">🦟 Animales que hacen daño</h3>
+<table>
+  <tr><th>Palabra</th><th>Qué significa</th></tr>
+  <tr><td><strong>Aedes aegypti</strong></td><td>Mosquito que transmite dengue, zika y chikungunya.</td></tr>
+  <tr><td><strong>Anopheles</strong></td><td>Mosquito que transmite el parásito de la malaria.</td></tr>
+  <tr><td><strong>Mal de Chagas</strong></td><td>Enfermedad que transmite la chinche Triatoma dimidiata.</td></tr>
+  <tr><td><strong>Leptospirosis</strong></td><td>Enfermedad que pasa por los orines de las ratas.</td></tr>
+  <tr><td><strong>Agua estancada</strong></td><td>Agua quieta que no corre. Ahí ponen huevos los mosquitos.</td></tr>
+  <tr><td><strong>Toxoplasmosis</strong></td><td>Enfermedad que puede pasar al comer carne mal cocinada.</td></tr>
+</table>
+<h3 id="glosario-ambientes">🌳 Los ambientes naturales</h3>
+<table>
+  <tr><th>Palabra</th><th>Qué significa</th></tr>
+  <tr><td><strong>Ambiente natural</strong></td><td>Lugar donde viven los seres vivos.</td></tr>
+  <tr><td><strong>Factor biótico</strong></td><td>Lo que tiene vida en un ambiente: plantas, hongos, animales y microorganismos.</td></tr>
+  <tr><td><strong>Factor abiótico</strong></td><td>Lo que no tiene vida: el suelo, el aire, la luz del sol y el agua.</td></tr>
+  <tr><td><strong>Microorganismos</strong></td><td>Seres vivos tan pequeños que solo se ven con microscopio.</td></tr>
+  <tr><td><strong>Carnívoro</strong></td><td>Animal que come otros animales.</td></tr>
+  <tr><td><strong>Herbívoro</strong></td><td>Animal que come plantas.</td></tr>
+  <tr><td><strong>Omnívoro</strong></td><td>Animal que come plantas y animales.</td></tr>
+  <tr><td><strong>Páramo</strong></td><td>Ambiente muy alto, cerca de la cima de las montañas.</td></tr>
+  <tr><td><strong>Manglar</strong></td><td>Lugar donde se mezcla el agua dulce del río con la salada del mar.</td></tr>
+  <tr><td><strong>Fuente termal</strong></td><td>Agua caliente, casi siempre cerca de un volcán.</td></tr>
+  <tr><td><strong>Deforestación</strong></td><td>Cortar los árboles de los bosques.</td></tr>
+  <tr><td><strong>Contaminación</strong></td><td>Cuando el agua, el aire o el suelo se ensucian.</td></tr>
+</table>
+<h3 id="glosario-alimentos">🍎 Los alimentos</h3>
+<table>
+  <tr><th>Palabra</th><th>Qué significa</th></tr>
+  <tr><td><strong>Origen vegetal</strong></td><td>Alimentos que vienen de las plantas.</td></tr>
+  <tr><td><strong>Origen animal</strong></td><td>Alimentos que vienen de los animales.</td></tr>
+  <tr><td><strong>Origen mineral</strong></td><td>Lo que viene directo de la naturaleza, como el agua y la sal.</td></tr>
+  <tr><td><strong>Alimentos constructores</strong></td><td>Construyen y reparan músculos y huesos.</td></tr>
+  <tr><td><strong>Alimentos energéticos</strong></td><td>Nos dan energía para jugar y aprender.</td></tr>
+  <tr><td><strong>Alimentos reguladores</strong></td><td>Nos dan vitaminas y minerales. También se llaman protectores.</td></tr>
+  <tr><td><strong>Leguminosas</strong></td><td>Frijoles y lentejas. Nos dan fuerza.</td></tr>
+  <tr><td><strong>Lácteos</strong></td><td>La leche y el queso. Fortalecen los huesos.</td></tr>
+  <tr><td><strong>Dieta</strong></td><td>El tipo y la cantidad de comida que come una persona.</td></tr>
+</table>
+<h3 id="glosario-salud">😊 Salud y convivencia</h3>
+<table>
+  <tr><th>Palabra</th><th>Qué significa</th></tr>
+  <tr><td><strong>Sistema inmune</strong></td><td>Las defensas del cuerpo, como un ejército invisible.</td></tr>
+  <tr><td><strong>Endorfinas</strong></td><td>Medicina natural del cuerpo. La sueltan los abrazos y las risas.</td></tr>
+  <tr><td><strong>Normas de convivencia</strong></td><td>Reglas para llevarnos bien con los demás.</td></tr>
+  <tr><td><strong>Enfermedad</strong></td><td>Cuando el cuerpo no funciona bien, a veces por virus o bacterias.</td></tr>
+  <tr><td><strong>Vacunas</strong></td><td>Protegen al cuerpo de enfermedades.</td></tr>
+  <tr><td><strong>Etapa prenatal</strong></td><td>Cuando el bebé crece en el útero de su madre.</td></tr>
+  <tr><td><strong>Infancia</strong></td><td>Desde que nacemos hasta los 12 años.</td></tr>
+  <tr><td><strong>Adolescencia</strong></td><td>De los 12 a los 20 años.</td></tr>
+  <tr><td><strong>Adultez</strong></td><td>De los 20 a los 65 años.</td></tr>
+  <tr><td><strong>Adultez mayor</strong></td><td>Desde los 65 años. Hay mucha experiencia y sabiduría. También se llama vejez.</td></tr>
+</table>
 </section>
 
 <!-- ============================================================ -->
