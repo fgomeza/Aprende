@@ -1,10 +1,12 @@
 # Netlify: Git-connected deploys from `main`. Next.js is handled by Netlify's OpenNext adapter,
-# applied automatically (don't pin @netlify/plugin-nextjs or set `publish`).
-# Node version comes from .nvmrc.
+# applied automatically (don't pin @netlify/plugin-nextjs). Node version comes from .nvmrc.
 
 [build]
   # Lint, typecheck and unit tests must pass before a deploy goes out.
   command = "npm run check && npm run build"
+  # The Next.js build output, which the adapter reads. Without it the publish directory can
+  # resolve to the repo root, and Netlify refuses a publish directory equal to the base directory.
+  publish = ".next"
 
 [build.environment]
   # Requirement "Private": no analytics, including Next.js build telemetry.
