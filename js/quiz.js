@@ -48,6 +48,36 @@ window.Quiz = (function () {
       });
     },
     orderId: function (topic, set) { return topic.id + '.orden.' + set.id; },
+    // Every question a topic can ask, as used by Examen and Mis resultados:
+    // { pid, kind: 'quiz'|'sort'|'order', topic, sub, max (points), label, and what to render }.
+    pool: function (topic) {
+      var subOf = {};
+      (topic.subs || []).forEach(function (s) { s.quiz.forEach(function (id) { subOf[id] = s.id; }); });
+      var out = Quiz.quizItems(topic).map(function (it, k) {
+        var q = topic.quiz[k];
+        return { pid: it.pid, kind: 'quiz', topic: topic.id, sub: subOf[q.id], max: 1, item: it,
+          label: q.vf ? q.vf.filter(function (v) { return v[1]; })[0][0] : q.q };
+      });
+      (topic.sort || []).forEach(function (set) {
+        Quiz.sortItems(topic, set).forEach(function (it) {
+          out.push({ pid: it.pid, kind: 'sort', topic: topic.id, sub: set.sub, max: 1, set: set, item: it,
+            label: it.text + ' (' + set.title + ')' });
+        });
+      });
+      (topic.order || []).forEach(function (set) {
+        out.push({ pid: Quiz.orderId(topic, set), kind: 'order', topic: topic.id, sub: set.sub, max: 2, set: set,
+          label: 'Ordenar: ' + set.title });
+      });
+      return out;
+    },
+    // pid → pool entry, for every topic in the curriculum.
+    index: function () {
+      var map = Object.create(null);
+      CURRICULUM.forEach(function (g) { g.subjects.forEach(function (s) { s.topics.forEach(function (id) {
+        Quiz.pool(TOPICS[id]).forEach(function (e) { map[e.pid] = e; });
+      }); }); });
+      return map;
+    },
     // Puts a missed question back after at least 2 others, so the child can't just tap the
     // answer they were shown. If fewer than 2 are left, extra questions from `spare` (items
     // not in the round) are added first; they are marked `spacer` and earn no stars.

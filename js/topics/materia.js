@@ -12,7 +12,7 @@
           ['cubeta', 'La cubeta de plástico', '🪣'], ['oso', 'El oso de peluche', '🧸']] },
       liquido: { name: 'Líquido', emoji: '💧', rule: 'Toma la forma del recipiente.',
         examples: [['agua', 'El agua', '💧'], ['leche', 'La leche', '🥛'], ['jugo', 'El jugo', '🧃'],
-          ['aceite', 'El aceite', '🫒'], ['miel', 'La miel', '🍯']] },
+          ['aceite', 'El aceite', '🫗'], ['miel', 'La miel', '🍯']] },
       gas: { name: 'Gaseoso', emoji: '💨', rule: 'Llena todo el espacio.',
         examples: [['aire', 'El aire', '🌬️'], ['vapor', 'El vapor de agua', '♨️'], ['helio', 'El helio de un globo', '🎈'],
           ['humo', 'El humo de las fábricas', '🏭']] }
@@ -118,4 +118,11 @@
       t.sort[0].items.push([e[0], e[1], e[2], k, t.states[k].rule]);
     });
   });
+
+  var generated = t.quiz.filter(function (q) { return /^(nombre|calor|camino)\./.test(q.id); }).map(function (q) { return q.id; });
+  Q.subs(t, [
+    ['estados', 'Los estados de la materia', ['def', 'estados', 'forma-propia', 'recipiente', 'todo-espacio', 'liquido', 'gas', 'solido']],
+    ['cambios', 'Cambios de estado y temperatura', ['temperatura', 'calentar', 'enfriar'].concat(generated)],
+    ['ciclo', 'El ciclo del agua', ['precipitacion', 'ciclo', 'sol', 'montanas']]
+  ], { estados: 'estados', 'ciclo-agua': 'ciclo', calentar: 'cambios' });
 })();

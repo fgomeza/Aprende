@@ -70,4 +70,11 @@
           ['basura', 'Basura tirada en el suelo', '🚯', 'atrae'], ['desperdicio', 'Frutas tiradas que se pudren', '🍌', 'atrae']] }
     ]
   };
+  Q.subs(window.TOPICS.animales, [
+    ['enfermedades', 'Qué enfermedades transmiten', ['aedes', 'anopheles', 'chinche', 'raton', 'garrapata', 'pulga', 'cucaracha',
+      'quien-dengue', 'quien-malaria', 'quien-chagas', 'quien-lepto', 'quien-lyme']],
+    ['donde', 'Dónde viven', ['estancada', 'mosca', 'piojo']],
+    ['alimentos-cultivos', 'Alimentos y cultivos', ['carne', 'cultivos', 'todos']],
+    ['prevenir', 'Cómo evitarlos', ['veterinario', 'llantas', 'tapa']]
+  ], { evitar: 'prevenir' });
 })();

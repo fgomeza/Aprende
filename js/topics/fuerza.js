@@ -102,4 +102,12 @@
           ['lavadora', 'La lavadora', '🫧', 'compuesta'], ['bicicleta', 'La bicicleta', '🚲', 'compuesta']] }
     ]
   };
+  Q.subs(window.TOPICS.fuerza, [
+    ['fuerza', 'Qué es la fuerza', ['def', 'portero', 'plasticina-forma', 'origami', 'mover']],
+    ['materiales', 'Elásticos, plásticos y rígidos', ['liga', 'plasticina', 'hierro', 'elastico-def']],
+    ['trabajo', 'El trabajo', ['trabajo', 'caja', 'roca']],
+    ['maquinas', 'Las máquinas', ['maquina', 'energia', 'retro']],
+    ['simples', 'Máquinas simples', ['palanca', 'plano', 'polea', 'rueda', 'cuna', 'uso-polea', 'uso-cuna', 'uso-plano', 'uso-palanca', 'simples']],
+    ['compuestas', 'Máquinas compuestas y el ambiente', ['compuesta', 'ejemplo-compuesta', 'ambiente']]
+  ], { materiales: 'materiales', trabajo: 'trabajo', maquinas: 'compuestas' });
 })();

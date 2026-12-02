@@ -105,4 +105,11 @@
       { id: 'etapas', title: 'Las etapas de la vida', emoji: '👶', steps: ETAPAS.map(function (e) { return e[1]; }) }
     ]
   };
+  Q.subs(window.TOPICS.salud, [
+    ['relaciones', 'Relaciones y salud', ['corazon', 'inmune', 'inmune-def', 'endorfinas', 'sueltan', 'dormir', 'contar']],
+    ['convivencia', 'Normas de convivencia', ['normas', 'mano', 'apodos']],
+    ['accidentes', 'Prevenir accidentes', ['electricos', 'cruzar', 'casco']],
+    ['enfermedades', 'Prevenir enfermedades', ['causa', 'enfermo', 'vacunas']],
+    ['desarrollo', 'Etapas del desarrollo humano', ['infancia', 'edad-adolescencia', 'adolescencia', 'prenatal', 'mayor', 'adultez', 'vivos']]
+  ], { convivencia: 'convivencia', accidentes: 'accidentes', etapas: 'desarrollo' });
 })();

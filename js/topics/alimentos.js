@@ -75,4 +75,10 @@
           ['fresa', 'Las frutas', '🍓', 'regulador'], ['lechuga', 'Las verduras', '🥬', 'regulador']] }
     ]
   };
+  Q.subs(window.TOPICS.alimentos, [
+    ['origen', 'Origen de los alimentos', ['frutas-origen', 'sal', 'huevo', 'mineral-ej', 'animal-ej']],
+    ['funcion', 'Constructores, energéticos y reguladores', ['constructores', 'energeticos', 'reguladores', 'reguladores-ej', 'protectores', 'arroz', 'frijoles']],
+    ['grupos', 'Grupos alimenticios', ['frutas', 'cereales', 'lacteos', 'leguminosas', 'fortalecen', 'vitaminas']],
+    ['calidad', 'Dieta y calidad de los alimentos', ['dieta', 'saludable', 'refrigerar', 'regar', 'humedo']]
+  ], { origen: 'origen', funcion: 'funcion' });
 })();

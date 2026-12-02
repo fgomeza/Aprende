@@ -1,5 +1,6 @@
 // Screens and hash navigation, so the Back button works:
-// #/ (topics), #/<topic> (its activities), #/<topic>/<activity>.
+// #/ (topics), #/<topic> (its activities), #/<topic>/<activity>,
+// and the screens in SCREENS: #/examen and #/resultados (no topic may use those ids).
 (function () {
   var app = document.getElementById('app'), cleanup = null, el = UI.el;
   var ORDER = ['conocer', 'clasificar', 'ordenar', 'recordar', 'cambios', 'explorar'];
@@ -30,6 +31,9 @@
       g.topics.forEach(function (t) { nav.append(UI.tile('#/' + t.id, t.emoji, t.title)); });
       root.append(nav);
     });
+    var more = el('nav', { class: 'menu more', 'aria-label': 'Examen y resultados' });
+    ['examen', 'resultados'].forEach(function (id) { more.append(UI.tile('#/' + id, SCREENS[id].emoji, SCREENS[id].title)); });
+    root.append(more);
   }
   function topicHome(root, t) {
     var nav = el('nav', { class: 'menu' });
@@ -64,17 +68,19 @@
     if (parts.length === 1 && !listed[parts[0]] && LEGACY.indexOf(parts[0]) >= 0) {
       return location.replace('#/materia/' + parts[0]);
     }
-    var t = listed[parts[0]] || null, id = parts[1], a = t && id && own(ACTIVITIES, id) ? ACTIVITIES[id] : null;
-    var bad = parts.length > 2 || (parts.length && !t) || (id && !(a && a.has(t)));
+    var sc = parts.length === 1 && own(SCREENS, parts[0]) ? SCREENS[parts[0]] : null;
+    var t = sc ? null : listed[parts[0]] || null, id = parts[1], a = t && id && own(ACTIVITIES, id) ? ACTIVITIES[id] : null;
+    var bad = parts.length > 2 || (parts.length && !t && !sc) || (id && !(a && a.has(t)));
     if (bad) return location.replace('#/');
 
-    var root = el('section', { class: 'screen ' + (a ? id : t ? 'topic' : 'home') });
+    var root = el('section', { class: 'screen ' + (sc ? parts[0] : a ? id : t ? 'topic' : 'home') });
     app.replaceChildren();
     if (a) app.append(el('a', { class: 'back', href: '#/' + t.id, text: '⬅ ' + t.title }));
-    else if (t) app.append(el('a', { class: 'back', href: '#/', text: '⬅ Inicio' }));
+    else if (t || sc) app.append(el('a', { class: 'back', href: '#/', text: '⬅ Inicio' }));
     app.append(root);
-    document.title = [a && a.title, t && t.title, 'Aprende'].filter(Boolean).join(' · ');
-    if (a) cleanup = a.render(root, t) || null;
+    document.title = [(a || sc) && (a || sc).title, t && t.title, 'Aprende'].filter(Boolean).join(' · ');
+    if (sc) cleanup = sc.render(root) || null;
+    else if (a) cleanup = a.render(root, t) || null;
     else if (t) topicHome(root, t);
     else home(root);
     scrollTo(0, 0);

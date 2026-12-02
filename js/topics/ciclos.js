@@ -113,4 +113,11 @@
       { id: 'rana', title: 'La rana', emoji: '🐸', steps: ['Huevo', 'Renacuajo', 'Rana joven', 'Rana adulta'] }
     ]
   };
+  Q.subs(window.TOPICS.ciclos, [
+    ['plantas', 'Plantas con flor', ['def', 'germinacion', 'germinacion-def', 'semilla', 'frutos', 'ayudan']],
+    ['insectos', 'Insectos y metamorfosis', ['insecto', 'patas', 'metamorfosis', 'metamorfosis-def', 'pupa', 'larva']],
+    ['peces-anfibios', 'Peces y anfibios', ['alevino', 'renacuajo', 'huevo-rana', 'rana', 'peces', 'sapos']],
+    ['reptiles-aves-mamiferos', 'Reptiles, aves y mamíferos', ['polluelos', 'mamiferos', 'vientre', 'reptiles']],
+    ['tipos', 'Tipos de animales', []]
+  ], { nacimiento: 'reptiles-aves-mamiferos', grupos: 'tipos', planta: 'plantas', mariquita: 'insectos', pez: 'peces-anfibios', rana: 'peces-anfibios' });
 })();

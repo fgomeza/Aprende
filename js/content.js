@@ -14,5 +14,11 @@ window.Q = {
   // One wording is picked each time, so a sentence can't be remembered as "always true".
   vf: function (id, variants, why) {
     return { id: id, vf: variants, why: why };
+  },
+  // Subtopics for Mis resultados, named after the headings in contenido/ciencias.html.
+  // `list` is [[id, name, [quiz ids…]], …]; `sets` maps each sort/order set id to a subtopic id.
+  subs: function (topic, list, sets) {
+    topic.subs = list.map(function (s) { return { id: s[0], name: s[1], quiz: s[2] }; });
+    (topic.sort || []).concat(topic.order || []).forEach(function (set) { set.sub = sets[set.id]; });
   }
 };

@@ -85,3 +85,10 @@ window.TOPICS.piel = {
         ['sucia', 'No asear la piel', '🤢', 'dana']] }
   ]
 };
+Q.subs(window.TOPICS.piel, [
+  ['que-es', 'Qué es la piel', ['organo', 'virus', 'agua']],
+  ['tacto', 'El tacto, los vellos y los poros', ['tacto', 'sentimos', 'sentir', 'poros', 'sale-poros', 'vellos']],
+  ['color', 'El color y la melanina', ['melanina', 'hace-melanina', 'mas-melanina', 'melanina-sol', 'etnia']],
+  ['cuidados', 'Cuidar la piel', ['protector', 'sucia', 'manos', 'mediodia']],
+  ['danos', 'Evitar daños en la piel', ['fuego']]
+], { cuidar: 'cuidados' });

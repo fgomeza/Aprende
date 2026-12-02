@@ -35,7 +35,6 @@ Ideas for improving Aprende. Every item must still meet the **Requirements** in 
 
 | ID | Item | Pri | Size |
 |---|---|---|---|
-| P1 | **Add a progress view.** Under "Para adultos", list each item with times seen, times missed and last practiced, plus a "needs practice" group. The data is already in `aprende.v1`. | P1 | M |
 | P2 | **Add a printable sheet.** A print stylesheet that turns the states triangle and the facts table into one A4/Letter page to stick in the notebook. | P3 | S |
 | P3 | **Add export and import of progress.** Save to and load from a JSON file, to move between devices with no account or server. Validate imported data with the same rules as `progress.js`. | P3 | S |
 | P4 | **Let adults set the notebook's terms.** Some schools say *Vaporización* or *Sublimación inversa*. The `aliases` already exist; let an adult choose which name is shown. This needs care, because ids must not change (see the README on progress). | P3 | M |
@@ -56,5 +55,5 @@ Ideas for improving Aprende. Every item must still meet the **Requirements** in 
 ## Suggested order
 
 1. **Quick wins:** A1, B3.
-2. **Learning:** L4, then P1 so adults can see whether it helps.
+2. **Learning:** L4.
 3. **Growth:** T2, and new subjects or grades as the school material arrives (add them to `contenido/` first).

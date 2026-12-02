@@ -119,4 +119,12 @@
           ['pastizal', 'El pastizal', '🌾', 'terrestre'], ['maizal', 'El maizal', '🌽', 'terrestre']] }
     ]
   };
+  Q.subs(window.TOPICS.ambientes, [
+    ['ambiente', 'El ambiente natural', ['def', 'bioticos', 'abioticos', 'abiotico-ej', 'biotico-ej', 'vivos', 'luz', 'respirar', 'microscopio']],
+    ['dieta', 'Qué comen los animales', ['carnivoro', 'herbivoro', 'omnivoro']],
+    ['terrestres', 'Ambientes terrestres', ['desierto', 'paramo', 'cima', 'bosque']],
+    ['acuaticos', 'Ambientes acuáticos', ['peces', 'acuaticos', 'manglar', 'arrecife', 'termal', 'volcan', 'lago']],
+    ['tipos', 'Tipos de ambientes', []],
+    ['contaminacion', 'Contaminación y cuidado', ['deforestacion', 'cortar', 'tres-r', 'humo', 'potable']]
+  ], { factores: 'ambiente', vivos: 'ambiente', dieta: 'dieta', ambientes: 'tipos' });
 })();

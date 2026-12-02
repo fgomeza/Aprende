@@ -15,7 +15,9 @@ window.Progress = (function () {
   } catch (e) { data = {}; }
   return {
     get: function (id) { return data[id] || { seen: 0, missed: 0, last: '' }; },
-    record: function (id, correct) {
+    // `src` is 'p' (practice, default) or 'e' (exam); both count here and in the dated log.
+    record: function (id, correct, src) {
+      if (window.Historial) Historial.log(id, correct, src);
       var r = this.get(id), d = new Date();
       data[id] = { seen: r.seen + 1, missed: r.missed + (correct ? 0 : 1),
         last: d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) };

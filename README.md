@@ -1,6 +1,6 @@
 # Aprende
 
-A study web app that helps a child aged 6-8 understand and remember school material. It covers one subject, *Ciencias*, in eight topics: la piel, fuerza y máquinas, la materia, ciclos de vida, animales que hacen daño, ambientes naturales, los alimentos, and salud y convivencia.
+A study web app that helps a child aged 6-8 understand and remember school material. It covers one subject, *Ciencias*, in eight topics: la piel, fuerza y máquinas, la materia, ciclos de vida, animales que hacen daño, ambientes naturales, los alimentos, and salud y convivencia. It also has an **Examen** over several topics and **Mis resultados**, which shows what the child knows and what needs practice.
 
 ## Requirements
 
@@ -38,7 +38,11 @@ TOPICS.piel = {
   order: [{ id, title, emoji, steps: ['First step', …] }],        // Ordenar, steps in the right order
   extras: ['cambios', 'explorar']                                  // topic-specific activities
 };
+Q.subs(TOPICS.piel, [['color', 'El color y la melanina', [quiz ids…]], …],   // subtopics for Mis resultados
+  { cuidar: 'cuidados' });                                         // sort/order set id → subtopic
 ```
+
+Subtopics are named after the headings in `contenido/ciencias.html`. Every quiz id belongs to exactly one subtopic, and every sort and order set names one (`tests.html` checks this).
 
 Progress ids: quiz `<topic>.<id>`, sort `<topic>.sort.<set>.<item>`, order `<topic>.orden.<set>`. *La materia* keeps its older ids: its states sort uses `prefix: 'estado'` (`materia.estado.hielo`), and its `nombre.*`, `calor.*` and `camino.*` questions are generated from `changes`.
 
@@ -62,7 +66,14 @@ The child should remember facts, not where an answer was or what picture it had:
 | `js/content.js` | `Q.mc` / `Q.vf` shorthands for topic files |
 | `js/topics/*.js` | One file per topic: lessons, quiz, sort and order sets |
 | `js/curriculum.js` | Grade → subject → topic order |
-| `js/quiz.js` | Round picking and item building, no DOM |
+| `js/quiz.js` | Round picking, item building, retry spacing, and `Quiz.pool` / `Quiz.index` (every question with its topic, subtopic, kind and points). No DOM |
+| `js/questions.js` | `Ask.quiz`, `Ask.sort`, `Ask.order`: one question on screen, shared by practice and Examen |
+| `js/practice.js` | Practice rounds (stars, retries, spacing) for Recordar, Clasificar and "Practicar mis errores" |
+| `js/exam.js` | Building and scoring an exam, no DOM |
+| `js/stats.js` | Totals for Mis resultados, no DOM |
+| `js/history.js` | `Historial`: dated answer log and saved exams in `localStorage` |
+| `js/screens/examen.js` | Examen: setup, questions, report, practicing mistakes |
+| `js/screens/resultados.js` | Mis resultados |
 | `js/app.js` | Home, topic screen and hash navigation |
 | `js/activities/conocer.js` | Lesson cards |
 | `js/activities/clasificar.js` | Sorting into groups |
@@ -76,9 +87,9 @@ The child should remember facts, not where an answer was or what picture it had:
 | `css/styles.css` | All styles |
 | `tests.html`, `js/tests.js` | Automated checks, opened by double-click |
 
-Each activity registers `ACTIVITIES[id] = { title, emoji, has(topic), render(root, topic) }`. The topic screen lists the activities whose `has` is true. `render` may return a cleanup function, called on leaving the screen; use it to stop timers and animation.
+Each activity registers `ACTIVITIES[id] = { title, emoji, has(topic), render(root, topic) }`. Screens that aren't tied to a topic register `SCREENS[id] = { title, emoji, render(root) }`; their ids (`examen`, `resultados`) can't be used as topic ids. The topic screen lists the activities whose `has` is true. `render` may return a cleanup function, called on leaving the screen; use it to stop timers and animation.
 
-Routes: `#/` (topics), `#/<topic>` (its activities), `#/<topic>/<activity>`. The old routes `#/cambios`, `#/explorar` and `#/recordar` redirect to *La materia*. Anything else goes to `#/`.
+Routes: `#/` (topics, then Examen and Mis resultados), `#/<topic>` (its activities), `#/<topic>/<activity>`, `#/examen`, `#/resultados`. The old routes `#/cambios`, `#/explorar` and `#/recordar` redirect to *La materia*. Anything else goes to `#/`.
 
 ## Behavior to preserve
 
@@ -86,10 +97,14 @@ Routes: `#/` (topics), `#/<topic>` (its activities), `#/<topic>/<activity>`. The
 - **Clasificar:** 6 examples per round, one at a time; the child taps the group it belongs in. Group order is shuffled each round. Placed examples stay visible in their group. A miss returns later in the round. Only the first try is recorded. With several sets, the child picks one first.
 - **Ordenar:** the steps appear shuffled; the child taps them in order. A wrong tap shows a hint and costs nothing. The set is recorded once, as right only if there were no wrong taps.
 - **Recordar:** 6 questions per round, 2 or 3 text-only choices each, shuffled. A missed question returns in the same round, after at least two other questions, until answered correctly. If fewer than two are left, extra questions from the topic are added first; they are recorded but earn no stars. Only the first answer in a round is recorded. Up to 3 places in each round go to the items with the highest miss rate. Clasificar uses the same round rules.
+- **Examen:** the child picks at least 2 topics and 20 to 50 questions (steps of 5, up to what the topics have). Questions come from the same pools as Recordar, Clasificar and Ordenar, split evenly across the topics, favoring items missed before, shuffled. Each is asked once, with instant feedback; a column of circles (a row on phones) turns green ✓, red ✗ or amber ½. Ordenar is worth 2 points (2 with no wrong taps, 1 with one, 0 with more); everything else 1. Untimed. Leaving keeps the unfinished exam in memory while the page is open ("Continuar mi examen").
+- **Exam report:** nota = round(100 × points / max), **pass at 65**; points, a kind message, points per topic, and a review accordion (green / red / amber with ✅ ❌ 🟡, only one open at a time) showing the question, the child's answer, the right answer and why. "Practicar mis errores" runs the missed questions as a practice round. Exam answers also count as practice for round picking.
+- **Mis resultados:** filter "Todo" / "Últimas 2 semanas". For the child: stars per topic (★★★ ≥ 90 %, ★★ ≥ 65 %, ★ ≥ 40 %), "Practica esto" (up to 3 subtopics under 65 % with at least 3 answers) and "¡Ya sabes!". Then exams: a bar chart of each nota with the 65 line, and a list that reopens each report. Then "Detalle para adultos": by activity, and per topic by subtopic (practice vs exam) with the most-missed questions.
 - **Cambios:** tapping an arrow shows its name, direction, heat and example. Gaining heat is 🔥 with a solid line, and losing it is ❄️ with a dashed line.
 - **Explorar:** -20 to 120 °C. Solid below 0, liquid from 0, gas from 100. It represents water, so it has no sublimation.
 - **Borrar progreso:** hidden for now. `parents()` in `app.js` builds the "Para adultos" section with an in-page confirmation, and `Progress.clear()` still works; `home()` just doesn't show it. To bring it back, add `root.append(parents())` at the end of `home()`.
-- **Progress:** key `aprende.v1`, shaped `{ v: 1, items: { id: { seen, missed, last } } }`. Invalid data is ignored, and blocked storage falls back to memory. Renaming an item id loses its history; changing displayed text does not.
+- **Progress:** key `aprende.v1`, shaped `{ v: 1, items: { id: { seen, missed, last } } }`. It decides what comes up in practice. Invalid data is ignored, and blocked storage falls back to memory. Renaming an item id loses its history; changing displayed text does not.
+- **History** (`js/history.js`), same rules: `aprende.log.v1` = `{ v: 1, e: [[date, id, ok 0/1, 'p'|'e'], …] }`, the last 20 000 answers, dated so Mis resultados can filter by time; `aprende.examenes.v1` = `{ v: 1, exams: [{ date, topics, points, max, nota, answers: [{ pid, kind, topic, pts, max, q, given, answer, why }] }] }`, the last 50 exams. Every `Progress.record` also logs to the history. Answers from before the log existed are only in `aprende.v1`, so Mis resultados doesn't show them.
 
 ## Facts that must stay correct
 
@@ -113,7 +128,7 @@ The school notes say *Sublimación inversa*, so it is the name shown; *Deposici�
 
 ## Testing
 
-Open `tests.html` by double-click. It checks every topic's shape (ids unique, answers among the choices, 4+ choices, true and false V/F wordings, groups with at least two examples, short lesson lines), shuffling, retry spacing, the facts table, kept progress ids and round picking. While playing, it checks that no answer has a picture. It then plays every activity of every topic in a hidden box. It replaces `Progress` with an in-memory copy, so saved history is never touched. The page title is `OK 0/<n>` when everything passes.
+Open `tests.html` by double-click. It checks every topic's shape (ids unique, answers among the choices, 4+ choices, true and false V/F wordings, groups with at least two examples, short lesson lines), shuffling, retry spacing, the facts table, kept progress ids and round picking. While playing, it checks that no answer has a picture. It then plays every activity of every topic in a hidden box. It also checks subtopics, exam building and scoring, the Mis resultados totals and the 2-week filter, and the history storage rules, then takes a whole exam by clicking, opens the report and Mis resultados. It replaces `Progress` and `Historial` with in-memory copies, so saved history is never touched. The page title is `OK 0/<n>` when everything passes.
 
 Then run the checks below in a browser from a double-clicked `index.html`. Use a private window so saved progress is not affected. Report which checks you ran and which you could not.
 
@@ -130,6 +145,10 @@ Then run the checks below in a browser from a double-clicked `index.html`. Use a
 **Clasificar:** in a topic with several sets, the chooser appears and "Elegir otro" returns to it. Missed examples come back; placed ones stay in their group.
 
 **Ordenar:** a wrong tap shows a hint; after a right tap, focus moves to the remaining steps. The end screen shows the full order.
+
+**Examen:** with 0 or 1 topic, "Empezar" is disabled and says why; the count can't go below 20 or above the topics' total (max 50). Take an exam with some wrong answers: circles change as you answer, nothing repeats, an Ordenar with one wrong tap shows ½. Leave mid-exam and come back: "Continuar mi examen" resumes. On the report, opening one row closes the other; "Practicar mis errores" only asks missed questions. On a phone the circles are a row on top; from 560px a column on the left.
+
+**Mis resultados:** with no data it says so. After practice and an exam: stars and percentages per topic, "Practica esto" links to the topic, the chart shows each exam with the 65 line, tapping an exam opens its report with a way back, and "Últimas 2 semanas" hides older answers (set an old date in `aprende.log.v1` to check).
 
 **Cambios:** tap all six arrows and compare each with the facts table. On a short phone screen, the explanation scrolls into view.
 
