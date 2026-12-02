@@ -37,23 +37,36 @@
       check(n + ' lección ' + (i + 1) + ': título y 1 a 3 frases', l.emoji && l.title && l.lines.length >= 1 && l.lines.length <= 3, l.title);
       l.lines.forEach(function (s) { check(n + ' lección "' + l.title + '": frase corta', words(s) <= 11, s); });
     });
-    Quiz.quizItems(t).forEach(function (it) {
-      pid(it.pid, 'quiz');
-      check(it.pid + ': tiene pregunta y explicación', it.q && it.why, it.why);
-      for (var k = 0; k < 5; k++) {
-        var cs = it.choices(), ids = cs.map(function (c) { return c.id; });
-        check(it.pid + ': la respuesta está entre las opciones', ids.indexOf(it.answer) >= 0, ids.join(','));
-        check(it.pid + ': 2 o 3 opciones distintas', (cs.length === 2 || cs.length === 3) &&
-          ids.filter(function (x, i) { return ids.indexOf(x) === i; }).length === cs.length);
-        cs.forEach(function (c) { check(it.pid + ': opción con texto y emoji', c.text && c.emoji); });
-      }
-    });
     t.quiz.forEach(function (q) {
-      if (Array.isArray(q.choices)) check(n + '.' + q.id + ': al menos 3 opciones', q.choices.length >= 3);
-      if ('vf' in q) check(n + '.' + q.id + ': vf es booleano', typeof q.vf === 'boolean');
+      var name = n + '.' + q.id;
+      if (q.vf) {
+        check(name + ': V/F con versión verdadera y falsa', Array.isArray(q.vf) &&
+          q.vf.some(function (v) { return v[1] === true; }) && q.vf.some(function (v) { return v[1] === false; }));
+        q.vf.forEach(function (v) { check(name + ': versión con texto', typeof v[0] === 'string' && v[0].length > 5, v[0]); });
+        return;
+      }
+      var ids = q.choices.map(function (c) { return c[0]; });
+      check(name + ': la respuesta está en la lista', ids.indexOf(q.answer) >= 0, q.answer);
+      check(name + ': opciones sin repetir', ids.filter(function (x, i) { return ids.indexOf(x) === i; }).length === ids.length);
+      check(name + (q.cat ? ': categoría con 2+ opciones' : ': al menos 4 opciones'), q.choices.length >= (q.cat ? 2 : 4), q.choices.length);
+      q.choices.forEach(function (c) { check(name + ': opción con texto', typeof c[1] === 'string' && c[1].length > 0); });
+    });
+    Quiz.quizItems(t).forEach(function (it, k) {
+      pid(it.pid, 'quiz');
+      var q = t.quiz[k], firsts = {};
+      for (var r = 0; r < 12; r++) {
+        var a = it.ask(), ids = a.choices.map(function (c) { return c.id; });
+        var want = q.vf ? 2 : q.cat ? q.choices.length : 3;
+        check(it.pid + ': tiene pregunta y explicación', a.q && a.why);
+        check(it.pid + ': la respuesta está entre las opciones', ids.indexOf(a.answer) >= 0, ids.join(','));
+        check(it.pid + ': muestra ' + want + ' opciones', ids.length === want, ids.length);
+        firsts[ids[0]] = true;
+      }
+      if (!q.vf && !q.cat) check(it.pid + ': cambia el orden o las opciones', Object.keys(firsts).length > 1);
     });
     (t.sort || []).forEach(function (set) {
       var groups = set.groups.map(function (g) { return g[0]; });
+      set.groups.forEach(function (g) { check(n + '.' + set.id + ': grupo con nombre', typeof g[1] === 'string'); });
       check(n + '.' + set.id + ': título, emoji y 2+ grupos', set.title && set.emoji && groups.length >= 2);
       groups.forEach(function (g) {
         var count = set.items.filter(function (i) { return i[3] === g; }).length;
@@ -67,7 +80,8 @@
     });
     (t.order || []).forEach(function (set) {
       pid(Quiz.orderId(t, set), 'order');
-      check(n + '.' + set.id + ': 3+ pasos', set.title && set.emoji && set.steps.length >= 3);
+      check(n + '.' + set.id + ': 3+ pasos de texto', set.title && set.emoji && set.steps.length >= 3 &&
+        set.steps.every(function (x) { return typeof x === 'string'; }));
     });
   });
 
@@ -82,6 +96,27 @@
   check('Se muestra "Sublimación inversa"', m.changes.filter(function (c) { return c.id === 'deposicion'; })[0].name === 'Sublimación inversa');
   ['materia.nombre.fusion', 'materia.calor.deposicion', 'materia.estado.hielo', 'materia.estado.helio', 'materia.estado.jugo']
     .forEach(function (id) { check('Se conserva el id de progreso ' + id, pids[id]); });
+
+  // ---- Closed lists and V/F are shuffled too
+  [TOPICS.materia.quiz.filter(function (q) { return q.cat; })[0], TOPICS.piel.quiz.filter(function (q) { return q.vf; })[0]]
+    .forEach(function (q) {
+      var firsts = {}, wordings = {};
+      for (var r = 0; r < 40; r++) { var a = Quiz.ask(q); firsts[a.choices[0].id] = true; wordings[a.q] = true; }
+      check('Se barajan las opciones de ' + q.id, Object.keys(firsts).length > 1);
+      if (q.vf) check('Se alternan las versiones de ' + q.id, Object.keys(wordings).length > 1);
+    });
+
+  // ---- Missed questions wait for at least two others
+  function entry(id) { return { item: { pid: id }, retry: false }; }
+  var qu = [entry('a'), entry('b'), entry('c')], sp = [];
+  Quiz.requeue(qu, entry('x'), sp);
+  check('Repaso: va después de 2 preguntas', qu[2].item.pid === 'x' && qu.length === 4);
+  qu = []; sp = [{ pid: 's1' }, { pid: 's2' }, { pid: 's3' }];
+  Quiz.requeue(qu, entry('x'), sp);
+  check('Repaso: agrega 2 de relleno si no quedan', qu.length === 3 && qu[0].spacer && qu[1].spacer && qu[2].item.pid === 'x' && sp.length === 1);
+  qu = [entry('a')]; sp = [];
+  Quiz.requeue(qu, entry('x'), sp);
+  check('Repaso: sin relleno disponible, va al final', qu[1].item.pid === 'x');
 
   // ---- Round picking
   var fake = []; for (var i = 0; i < 12; i++) fake.push({ pid: 'x.' + i });
@@ -102,6 +137,8 @@
   function playRound() { // works for Recordar and Clasificar
     for (var k = 0; k < 400; k++) {
       if (/Terminaste/.test(h1())) return true;
+      if (box.querySelector('.choice .emoji, .group .emoji')) return 'emoji';
+      if (box.querySelector('.choice') && box.querySelector('.emoji')) return 'emoji';
       var opts = box.querySelectorAll('.choice:not(:disabled), .group:not(:disabled)');
       if (opts.length) opts[Math.floor(Math.random() * opts.length)].click();
       else if (!click('.feedback .big')) return false;
@@ -120,7 +157,7 @@
           for (var k = 0; k < t.lessons.length; k++) click('.row .big:not(.plain)');
           check(name + ': llega al final', /practicar/.test(h1()), h1());
         } else if (id === 'recordar') {
-          check(name + ': termina la ronda', playRound());
+          check(name + ': termina la ronda, sin dibujos en las respuestas', playRound() === true);
         } else if (id === 'clasificar' || id === 'ordenar') {
           var sets = id === 'clasificar' ? t.sort : t.order;
           sets.forEach(function (set, s) {
@@ -128,13 +165,14 @@
               box.replaceChildren(); stop = a.render(box, t);
               box.querySelectorAll('.tile')[s].click();
             }
-            if (id === 'clasificar') check(name + ' ' + set.id + ': termina la ronda', playRound());
+            if (id === 'clasificar') check(name + ' ' + set.id + ': termina la ronda, sin dibujos en las respuestas', playRound() === true);
             else {
               for (var j = 0; j < 100 && !box.querySelector('.emoji + .line h1, .row .big'); j++) {
                 var bs = box.querySelectorAll('.choice');
                 if (!bs.length) break;
                 bs[Math.floor(Math.random() * bs.length)].click();
               }
+              check(name + ' ' + set.id + ': pasos sin dibujos', !box.querySelector('.choice .emoji, .steps .emoji'));
               check(name + ' ' + set.id + ': termina en orden', box.querySelectorAll('.steps li').length === set.steps.length);
               check(name + ' ' + set.id + ': guarda el progreso', mem[Quiz.orderId(t, set)]);
             }

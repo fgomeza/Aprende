@@ -1,10 +1,10 @@
 // Los alimentos (contenido/ciencias.html#u7).
 (function () {
-  var ORIGEN = [['vegetal', 'Vegetal', '🥕'], ['animal', 'Animal', '🥚'], ['mineral', 'Mineral', '🧂']];
-  var FUNCION = [['constructor', 'Constructor', '💪'], ['energetico', 'Energético', '⚡'], ['regulador', 'Regulador', '🛡️']];
-  var DAN = [['vitaminas', 'Vitaminas', '🍓'], ['energia', 'Energía', '⚡'], ['crecer', 'Ayudan a crecer', '📏'],
-    ['huesos', 'Fortalecen los huesos', '🦴'], ['fuerza', 'Fuerza', '💪']];
-
+  var ORIGEN = [['vegetal', 'Vegetal'], ['animal', 'Animal'], ['mineral', 'Mineral']];
+  var FUNCION = [['constructor', 'Constructor'], ['energetico', 'Energético'], ['regulador', 'Regulador']];
+  var DAN = [['vitaminas', 'Vitaminas'], ['energia', 'Energía'], ['crecer', 'Ayudan a crecer'], ['huesos', 'Fortalecen los huesos'], ['fuerza', 'Fuerza']];
+  var GRUPOS = [['frutas', 'Frutas y verduras'], ['cereales', 'Cereales'], ['animal', 'Alimentos de origen animal'],
+    ['lacteos', 'Lácteos'], ['leguminosas', 'Leguminosas']];
   window.TOPICS.alimentos = {
     id: 'alimentos', title: 'Los alimentos', emoji: '🍎', source: 'u7',
     lessons: [
@@ -23,27 +23,44 @@
       { emoji: '🧊', title: 'Cuida tus alimentos', lines: ['Lava las frutas y verduras.', 'Refrigera la carne, el pollo y la leche.', 'Ten la mesa y las manos limpias.'] }
     ],
     quiz: [
-      Q.mc('frutas-origen', '🍎', '¿De qué origen son las frutas?', 'vegetal', ORIGEN, 'Vienen de las plantas.'),
-      Q.mc('sal', '🧂', '¿De qué origen es la sal?', 'mineral', ORIGEN, 'La sal viene directo de la naturaleza.'),
-      Q.mc('huevo', '🥚', '¿De qué origen son los huevos?', 'animal', ORIGEN, 'Los huevos vienen de los animales.'),
-      Q.mc('constructores', '💪', '¿Qué alimentos construyen músculos y huesos?', 'constructor', FUNCION, 'Son los constructores.'),
-      Q.mc('energeticos', '⚡', '¿Qué alimentos nos dan energía para jugar?', 'energetico', FUNCION, 'Son los energéticos.'),
-      Q.mc('reguladores', '🛡️', '¿Qué alimentos nos dan vitaminas y minerales?', 'regulador', FUNCION, 'Son los reguladores.'),
-      Q.mc('protectores', '🛡️', '¿Qué otro nombre tienen los alimentos reguladores?', 'protectores',
-        [['protectores', 'Protectores', '🛡️'], ['constructores', 'Constructores', '💪'], ['energeticos', 'Energéticos', '⚡']],
+      Q.cat('frutas-origen', '¿De qué origen son las frutas?', 'vegetal', ORIGEN, 'Vienen de las plantas.'),
+      Q.cat('sal', '¿De qué origen es la sal?', 'mineral', ORIGEN, 'La sal viene directo de la naturaleza.'),
+      Q.cat('huevo', '¿De qué origen son los huevos?', 'animal', ORIGEN, 'Los huevos vienen de los animales.'),
+      Q.mc('mineral-ej', '¿Cuál alimento es de origen mineral?', 'sal',
+        [['sal', 'La sal'], ['leche', 'La leche'], ['manzana', 'La manzana'], ['arroz', 'El arroz']],
+        'La sal y el agua son de origen mineral.'),
+      Q.mc('animal-ej', '¿Cuál alimento es de origen animal?', 'huevo',
+        [['huevo', 'El huevo'], ['agua', 'El agua'], ['papa', 'La papa'], ['sal', 'La sal']],
+        'El huevo viene de un animal.'),
+      Q.cat('constructores', '¿Qué alimentos construyen músculos y huesos?', 'constructor', FUNCION, 'Son los constructores.'),
+      Q.cat('energeticos', '¿Qué alimentos nos dan energía para jugar?', 'energetico', FUNCION, 'Son los energéticos.'),
+      Q.cat('reguladores', '¿Qué alimentos nos dan vitaminas y minerales?', 'regulador', FUNCION, 'Son los reguladores.'),
+      Q.mc('reguladores-ej', '¿Qué alimentos son reguladores?', 'frutas',
+        [['frutas', 'Las frutas y las verduras'], ['arroz', 'El arroz y la papa'], ['pollo', 'El pollo y el queso'], ['frijoles', 'Los frijoles y las lentejas']],
+        'Las frutas y verduras son reguladores.'),
+      Q.mc('protectores', '¿Qué otro nombre tienen los alimentos reguladores?', 'protectores',
+        [['protectores', 'Protectores'], ['constructores', 'Constructores'], ['energeticos', 'Energéticos'], ['harinosos', 'Harinosos']],
         'También se llaman protectores.'),
-      Q.mc('arroz', '🍚', 'El arroz y la papa son alimentos…', 'energetico', FUNCION, 'Nos dan energía.'),
-      Q.mc('frijoles', '🫘', 'Los frijoles y las lentejas son alimentos…', 'constructor', FUNCION, 'Ayudan a construir músculos y huesos.'),
-      Q.mc('frutas', '🍓', '¿Qué nos dan las frutas y verduras?', 'vitaminas', DAN, 'Nos dan vitaminas.'),
-      Q.mc('cereales', '🍞', '¿Qué nos dan los cereales?', 'energia', DAN, 'Los cereales nos dan energía.'),
-      Q.mc('lacteos', '🧀', '¿Qué hacen los lácteos?', 'huesos', DAN, 'Los lácteos fortalecen los huesos.'),
-      Q.mc('leguminosas', '🫘', '¿Qué nos dan las leguminosas?', 'fuerza', DAN, 'Las leguminosas nos dan fuerza.'),
-      Q.mc('dieta', '📋', '¿Qué es la dieta?', 'tipo',
-        [['tipo', 'La cantidad y el tipo de alimentos que come alguien', '📋'], ['nada', 'Dejar de comer', '🚫'], ['dulces', 'Comer solo dulces', '🍬']],
+      Q.cat('arroz', 'El arroz y la papa son alimentos…', 'energetico', FUNCION, 'Nos dan energía.'),
+      Q.cat('frijoles', 'Los frijoles y las lentejas son alimentos…', 'constructor', FUNCION, 'Ayudan a construir músculos y huesos.'),
+      Q.mc('frutas', '¿Qué nos dan las frutas y verduras?', 'vitaminas', DAN, 'Nos dan vitaminas.'),
+      Q.mc('cereales', '¿Qué nos dan los cereales?', 'energia', DAN, 'Los cereales nos dan energía.'),
+      Q.mc('lacteos', '¿Qué hacen los lácteos?', 'huesos', DAN, 'Los lácteos fortalecen los huesos.'),
+      Q.mc('leguminosas', '¿Qué nos dan las leguminosas?', 'fuerza', DAN, 'Las leguminosas nos dan fuerza.'),
+      Q.mc('fortalecen', '¿Qué grupo fortalece los huesos?', 'lacteos', GRUPOS, 'Los lácteos fortalecen los huesos.'),
+      Q.mc('vitaminas', '¿Qué grupo nos da vitaminas?', 'frutas', GRUPOS, 'Las frutas y verduras nos dan vitaminas.'),
+      Q.mc('dieta', '¿Qué es la dieta?', 'tipo',
+        [['tipo', 'La cantidad y el tipo de alimentos que come alguien'], ['nada', 'Dejar de comer'],
+          ['dulces', 'Comer solo dulces'], ['rapido', 'Comer muy rápido']],
         'Es la cantidad y el tipo de alimentos según lo que necesita.'),
-      Q.vf('refrigerar', '🥩', 'La carne, el pollo y la leche se deben refrigerar.', true, 'Si no, pierden calidad.'),
-      Q.vf('regar', '🚱', 'Regar las huertas con agua sucia está bien.', false, 'El agua sucia daña los alimentos.'),
-      Q.vf('humedo', '🦠', 'Guardar alimentos en lugares muy húmedos los daña.', true, 'Pierden calidad en lugares sucios o húmedos.')
+      Q.vf('saludable', [['Alimentación saludable es comer las cantidades necesarias.', true],
+        ['Alimentación saludable es comer todo lo que quiera.', false]], 'Hay que comer las cantidades necesarias.'),
+      Q.vf('refrigerar', [['La carne, el pollo y la leche se deben refrigerar.', true],
+        ['La carne y la leche no necesitan refrigerarse.', false]], 'Si no se refrigeran, pierden calidad.'),
+      Q.vf('regar', [['Hay que regar las huertas con agua limpia.', true], ['Regar las huertas con agua sucia está bien.', false]],
+        'El agua sucia daña los alimentos.'),
+      Q.vf('humedo', [['Guardar alimentos en lugares muy húmedos los daña.', true],
+        ['Los lugares sucios y húmedos cuidan los alimentos.', false]], 'Pierden calidad en lugares sucios o húmedos.')
     ],
     sort: [
       { id: 'origen', title: '¿De dónde viene?', emoji: '🥕', groups: ORIGEN,

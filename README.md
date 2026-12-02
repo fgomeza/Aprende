@@ -24,22 +24,34 @@ Content is organized as grade → subject → topic in `js/curriculum.js`. With 
 
 ### Topic file shape
 
-Each topic is one file, `js/topics/<id>.js`, that sets `TOPICS[id]`. `Q.mc` and `Q.vf` (in `js/content.js`) are shorthands for quiz items. Choices, examples and groups are `[id, text, emoji]`.
+Each topic is one file, `js/topics/<id>.js`, that sets `TOPICS[id]`. `Q.mc`, `Q.cat` and `Q.vf` (in `js/content.js`) build quiz items. Choices and groups are `[id, text]`, with no emoji: answers are text only. Sort examples are `[id, text, emoji, groupId, why?]`; the emoji is the picture of the thing being sorted.
 
 ```js
 TOPICS.piel = {
   id: 'piel', title: 'La piel', emoji: '🖐️', source: 'u1',      // anchor in contenido/ciencias.html
   lessons: [{ emoji, title, lines: ['Frase corta.', …] }],        // Conocer: 1 to 3 lines per card
-  quiz: [Q.mc(id, emoji, q, answer, choices, why),                // shows the answer + 2 random choices
-         Q.vf(id, emoji, q, true|false, why)],                    // Verdadero / Falso
-  sort: [{ id, title, emoji, groups: [[id, name, emoji], …],
+  quiz: [Q.mc(id, q, answer, choices, why),         // 4+ choices; shows the answer + 2 random others
+         Q.cat(id, q, answer, categories, why),     // closed set (sólido/líquido/gaseoso…): all shown
+         Q.vf(id, [[sentence, true], [sentence, false]], why)],  // one wording picked each time
+  sort: [{ id, title, emoji, groups: [[id, name], …],
            items: [[id, text, emoji, groupId, why?], …] }],      // Clasificar
-  order: [{ id, title, emoji, steps: [[text, emoji], …] }],       // Ordenar, steps in the right order
+  order: [{ id, title, emoji, steps: ['First step', …] }],        // Ordenar, steps in the right order
   extras: ['cambios', 'explorar']                                  // topic-specific activities
 };
 ```
 
-Progress ids: quiz `<topic>.<id>`, sort `<topic>.sort.<set>.<item>`, order `<topic>.orden.<set>`. *La materia* keeps its older ids: its states sort uses `prefix: 'estado'` (`materia.estado.hielo`), and its `nombre.*` and `calor.*` questions are generated from `changes`.
+Progress ids: quiz `<topic>.<id>`, sort `<topic>.sort.<set>.<item>`, order `<topic>.orden.<set>`. *La materia* keeps its older ids: its states sort uses `prefix: 'estado'` (`materia.estado.hielo`), and its `nombre.*`, `calor.*` and `camino.*` questions are generated from `changes`.
+
+### Against memorizing answers
+
+The child should remember facts, not where an answer was or what picture it had:
+
+- **Answers are text only** in Recordar, Clasificar's groups and Ordenar's steps, and there is no picture above quiz questions. Pictures stay on lesson cards, menus, and the example being sorted.
+- **Every option list is shuffled** each time, including Verdadero/Falso and the heat choices. Clasificar shuffles its groups once per round.
+- **`Q.mc` needs at least 4 choices**, so the three shown change. Use `Q.cat` only for a closed set of categories.
+- **Ask key facts both ways**, e.g. "¿Qué transmite el Aedes aegypti?" and "¿Qué animal transmite el dengue?".
+- **Every V/F fact has a true and a false wording**, so a sentence is never always "Verdadero".
+- **A missed question returns after at least two others** (`Quiz.requeue`).
 
 ## Code map
 
@@ -71,9 +83,9 @@ Routes: `#/` (topics), `#/<topic>` (its activities), `#/<topic>/<activity>`. The
 ## Behavior to preserve
 
 - **Conocer:** one card at a time, with Anterior and Siguiente. The last screen links to the topic's practice activities. Nothing is recorded.
-- **Clasificar:** 6 examples per round, one at a time; the child taps the group it belongs in. Placed examples stay visible in their group. A miss returns later in the round. Only the first try is recorded. With several sets, the child picks one first.
+- **Clasificar:** 6 examples per round, one at a time; the child taps the group it belongs in. Group order is shuffled each round. Placed examples stay visible in their group. A miss returns later in the round. Only the first try is recorded. With several sets, the child picks one first.
 - **Ordenar:** the steps appear shuffled; the child taps them in order. A wrong tap shows a hint and costs nothing. The set is recorded once, as right only if there were no wrong taps.
-- **Recordar:** 6 questions per round, 2 or 3 choices each. A missed question returns in the same round until answered correctly. Only the first answer in a round is recorded. Up to 3 places in each round go to the items with the highest miss rate. Clasificar uses the same round rules.
+- **Recordar:** 6 questions per round, 2 or 3 text-only choices each, shuffled. A missed question returns in the same round, after at least two other questions, until answered correctly. If fewer than two are left, extra questions from the topic are added first; they are recorded but earn no stars. Only the first answer in a round is recorded. Up to 3 places in each round go to the items with the highest miss rate. Clasificar uses the same round rules.
 - **Cambios:** tapping an arrow shows its name, direction, heat and example. Gaining heat is 🔥 with a solid line, and losing it is ❄️ with a dashed line.
 - **Explorar:** -20 to 120 °C. Solid below 0, liquid from 0, gas from 100. It represents water, so it has no sublimation.
 - **Progress:** key `aprende.v1`, shaped `{ v: 1, items: { id: { seen, missed, last } } }`. Invalid data is ignored, and blocked storage falls back to memory. Renaming an item id loses its history; changing displayed text does not.
@@ -101,7 +113,7 @@ The school notes say *Sublimación inversa*, so it is the name shown; *Deposici�
 
 ## Testing
 
-Open `tests.html` by double-click. It checks every topic's shape (ids unique, answers among the choices, groups with at least two examples, short lesson lines), the facts table, kept progress ids and round picking. It then plays every activity of every topic in a hidden box. It replaces `Progress` with an in-memory copy, so saved history is never touched. The page title is `OK 0/<n>` when everything passes.
+Open `tests.html` by double-click. It checks every topic's shape (ids unique, answers among the choices, 4+ choices, true and false V/F wordings, groups with at least two examples, short lesson lines), shuffling, retry spacing, the facts table, kept progress ids and round picking. While playing, it checks that no answer has a picture. It then plays every activity of every topic in a hidden box. It replaces `Progress` with an in-memory copy, so saved history is never touched. The page title is `OK 0/<n>` when everything passes.
 
 Then run the checks below in a browser from a double-clicked `index.html`. Use a private window so saved progress is not affected. Report which checks you ran and which you could not.
 
@@ -124,12 +136,13 @@ Then run the checks below in a browser from a double-clicked `index.html`. Use a
 **Explorar:** go from -20 to 120 °C and back with both the buttons and the slider. The four changes are named correctly, and each button is disabled at its limit.
 
 **Recordar**
-1. Miss all six questions once. Each returns, and the round ends at "¡Terminaste!".
-2. Start another round. At least three of those six appear.
-3. Reload. `localStorage.getItem('aprende.v1')` still has the history.
-4. Set that key to `{bad` and reload. The app starts fresh.
-5. Block site storage and reload. The app works, without saving.
-6. In "Borrar progreso", Cancelar keeps the history and "Sí, borrar" removes it.
+1. Miss all six questions once. Each returns after at least two other questions (miss the last one too), and the round ends at "¡Terminaste!".
+2. Open the same question several times: the option order and the distractors change, and a V/F fact appears in both wordings.
+3. Start another round. At least three of those six appear.
+4. Reload. `localStorage.getItem('aprende.v1')` still has the history.
+5. Set that key to `{bad` and reload. The app starts fresh.
+6. Block site storage and reload. The app works, without saving.
+7. In "Borrar progreso", Cancelar keeps the history and "Sí, borrar" removes it.
 
 **Read-aloud:** on a device with a Spanish voice, each 🔊 reads its own text and leaving the screen stops it. Without one, the buttons are hidden and no text is lost.
 

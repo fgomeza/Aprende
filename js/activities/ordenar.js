@@ -1,4 +1,4 @@
-// Sequences: the child taps the steps in order. A wrong tap costs nothing; it only
+// Sequences: the child taps the steps (text only, shuffled) in order. A wrong tap costs nothing; it only
 // marks the set as "not right the first time" in the progress history.
 window.ACTIVITIES = window.ACTIVITIES || {};
 window.ACTIVITIES.ordenar = { title: 'Ordenar', emoji: '🔢',
@@ -9,7 +9,7 @@ window.ACTIVITIES.ordenar = { title: 'Ordenar', emoji: '🔢',
 
     function play(set) {
       Speech.stop();
-      var steps = set.steps.map(function (s, i) { return { i: i, text: s[0], emoji: s[1] }; });
+      var steps = set.steps.map(function (s, i) { return { i: i, text: s }; });
       var nextIdx = 0, mistakes = 0;
       var doneList = el('ol', { class: 'steps' });
       var hint = UI.line('p', 'Toca lo que va primero.');
@@ -17,7 +17,7 @@ window.ACTIVITIES.ordenar = { title: 'Ordenar', emoji: '🔢',
       var list = el('div', { class: 'choices' });
       UI.shuffle(steps).forEach(function (s) {
         var b = el('button', { type: 'button', class: 'choice', onclick: function () { tap(s, b); } },
-          UI.emoji(s.emoji), el('span', { text: s.text }));
+          el('span', { text: s.text }));
         list.append(el('div', { class: 'line' }, b, UI.speak(s.text)));
       });
       var h = UI.line('h1', set.title);
@@ -35,7 +35,7 @@ window.ACTIVITIES.ordenar = { title: 'Ordenar', emoji: '🔢',
           return;
         }
         nextIdx++;
-        doneList.append(el('li', {}, UI.emoji(s.emoji), el('span', { text: s.text })));
+        doneList.append(el('li', { text: s.text }));
         b.parentNode.remove();
         if (nextIdx === steps.length) return finish();
         hint.firstChild.textContent = '¿Qué sigue?';

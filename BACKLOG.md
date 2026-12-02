@@ -8,7 +8,6 @@ Ideas for improving Aprende. Every item must still meet the **Requirements** in 
 
 | ID | Item | Pri | Size |
 |---|---|---|---|
-| B1 | **A missed question can come back right away.** `recordar.js` puts a missed item at position 2 in the queue, or at the end if fewer remain. When it was the last question, the child sees it again immediately and can just tap the ✅ answer they were shown. Keep at least one other question in between, or show a short "Vamos a repasar" screen before it. | P1 | S |
 | B2 | **The Explorar canvas is blurry on high-DPI screens.** The canvas is 480×280 px and stretched with CSS. Scale its backing store by `devicePixelRatio` and redraw when that changes. | P2 | S |
 | B3 | **Read-aloud is inconsistent.** In Cambios, tapping an arrow speaks but tapping a state doesn't. Recordar speaks the feedback, but not the question. Choose one rule, such as "speak on tap, never on load", and apply it everywhere. | P2 | S |
 
@@ -16,7 +15,6 @@ Ideas for improving Aprende. Every item must still meet the **Requirements** in 
 
 | ID | Item | Pri | Size |
 |---|---|---|---|
-| L3 | **Add the reverse question type.** Today the quiz asks example → name of the change. Also ask "¿Qué pasa en la fusión?" with path choices (🧊➜💧, 💧➜💨, …). This tests the same fact from the other side. | P2 | S |
 | L4 | **Make wrong-answer feedback explain the answer.** "Casi. Se llama condensación." only names it. Add the path and the heat, for example "💨➜💧, pierde calor", so the child sees why. | P2 | S |
 | L5 | **Use spaced review across days.** Picking by miss rate alone keeps showing old mistakes and never revisits mastered items. Move to simple Leitner boxes (1 → 2 → 3 days). This changes the progress format: add `v: 2` with a migration from `v: 1`, and keep the README's rules on invalid data. | P2 | M |
 | L7 | **Add a mission to Explorar.** Add optional goals such as "Haz que el agua hierva" and "Congela el agua", with a ⭐ when done. There are still no timers and nothing to lose. | P3 | S |
@@ -57,6 +55,6 @@ Ideas for improving Aprende. Every item must still meet the **Requirements** in 
 
 ## Suggested order
 
-1. **Quick wins:** B1, A1.
-2. **Learning:** L4, L3, then P1 so adults can see whether it helps.
+1. **Quick wins:** A1, B3.
+2. **Learning:** L4, then P1 so adults can see whether it helps.
 3. **Growth:** T2, and new subjects or grades as the school material arrives (add them to `contenido/` first).

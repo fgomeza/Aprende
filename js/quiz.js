@@ -1,7 +1,8 @@
-// Round picking and item building shared by Recordar, Clasificar and Ordenar. No DOM.
+// Round picking, question building and retry spacing shared by Recordar, Clasificar
+// and Ordenar. No DOM.
 window.Quiz = (function () {
-  var VF = [{ id: 'v', text: 'Verdadero', emoji: '✅' }, { id: 'f', text: 'Falso', emoji: '❌' }];
-  function obj(c) { return { id: c[0], text: c[1], emoji: c[2] }; }
+  var VF = [['v', 'Verdadero'], ['f', 'Falso']];
+  function obj(c) { return { id: c[0], text: c[1] }; }
   function rate(it) { var r = Progress.get(it.pid); return r.seen ? r.missed / r.seen : 0; }
 
   return {
@@ -19,25 +20,24 @@ window.Quiz = (function () {
         .sort(function (a, b) { return b[0] - a[0]; }).map(function (p) { return p[1]; });
       return UI.shuffle(missed.concat(rest.slice(0, size - missed.length)));
     },
-    answerOf: function (q) { return 'vf' in q ? (q.vf ? 'v' : 'f') : q.answer; },
-    // Choices to show, as { id, text, emoji }. Topic files may supply a function instead of a list.
-    choicesFor: function (q) {
-      if (typeof q.choices === 'function') return q.choices();
-      if ('vf' in q) return VF;
-      var right = q.choices.filter(function (c) { return c[0] === q.answer; });
-      var others = UI.shuffle(q.choices.filter(function (c) { return c[0] !== q.answer; })).slice(0, 2);
-      return UI.shuffle(right.concat(others)).map(obj);
+    // One showing of a question: { q, answer, choices: [{ id, text }], why }. Called each time
+    // it is shown, so wording, distractors and order can change between showings.
+    ask: function (q) {
+      if (q.vf) {
+        var v = q.vf[Math.floor(Math.random() * q.vf.length)];
+        return { q: v[0], answer: v[1] ? 'v' : 'f', choices: UI.shuffle(VF).map(obj),
+          why: ('Es ' + (v[1] ? 'verdadero' : 'falso') + '. ' + (q.why || '')).trim() };
+      }
+      var list = typeof q.choices === 'function' ? q.choices() : q.choices, shown = list;
+      if (!q.cat && typeof q.choices !== 'function') {
+        var right = list.filter(function (c) { return c[0] === q.answer; });
+        shown = right.concat(UI.shuffle(list.filter(function (c) { return c[0] !== q.answer; })).slice(0, 2));
+      }
+      return { q: q.q, answer: q.answer, choices: UI.shuffle(shown).map(obj), why: q.why || '' };
     },
     quizItems: function (topic) {
       return topic.quiz.map(function (q) {
-        var answer = Quiz.answerOf(q), why = q.why;
-        if ('vf' in q) why = 'Es ' + (q.vf ? 'verdadero' : 'falso') + '. ' + (why || '');
-        else if (!why) {
-          var c = Array.isArray(q.choices) && q.choices.filter(function (x) { return x[0] === answer; })[0];
-          why = c ? 'Es: ' + c[1] + '.' : '';
-        }
-        return { pid: topic.id + '.' + q.id, emoji: q.emoji, q: q.q, answer: answer, why: why.trim(),
-          choices: function () { return Quiz.choicesFor(q); } };
+        return { pid: topic.id + '.' + q.id, ask: function () { return Quiz.ask(q); } };
       });
     },
     // A sort set may set `prefix` to keep older progress ids (materia uses 'estado').
@@ -47,6 +47,13 @@ window.Quiz = (function () {
         return { pid: prefix + i[0], text: i[1], emoji: i[2], group: i[3], why: i[4] || '' };
       });
     },
-    orderId: function (topic, set) { return topic.id + '.orden.' + set.id; }
+    orderId: function (topic, set) { return topic.id + '.orden.' + set.id; },
+    // Puts a missed question back after at least 2 others, so the child can't just tap the
+    // answer they were shown. If fewer than 2 are left, extra questions from `spare` (items
+    // not in the round) are added first; they are marked `spacer` and earn no stars.
+    requeue: function (queue, entry, spare) {
+      while (queue.length < 2 && spare.length) queue.push({ item: spare.shift(), retry: false, spacer: true });
+      queue.splice(Math.min(2, queue.length), 0, entry);
+    }
   };
 })();

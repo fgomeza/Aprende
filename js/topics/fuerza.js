@@ -1,10 +1,11 @@
 // Fuerza, trabajo y máquinas (contenido/ciencias.html#u2).
 (function () {
-  var MAT = [['elastico', 'Elástico', '🌈'], ['plastico', 'Plástico', '🟡'], ['rigido', 'Rígido', '🔩']];
-  var MAQ = [['palanca', 'Palanca', '⚖️'], ['plano', 'Plano inclinado', '📐'], ['polea', 'Polea', '🏗️'],
-    ['rueda', 'Rueda', '🛞'], ['cuna', 'Cuña', '🪓']];
-  var EFECTO = [['doblar', 'Dobla', '📄'], ['moldear', 'Moldea', '🟡'], ['mover', 'Mueve', '📦'], ['detener', 'Detiene', '🧤']];
-
+  var MAT = [['elastico', 'Elástico'], ['plastico', 'Plástico'], ['rigido', 'Rígido']];
+  var MAQ = [['palanca', 'Palanca'], ['plano', 'Plano inclinado'], ['polea', 'Polea'], ['rueda', 'Rueda'], ['cuna', 'Cuña']];
+  var EFECTO = [['doblar', 'Dobla'], ['moldear', 'Moldea'], ['mover', 'Mueve'], ['detener', 'Detiene']];
+  var USO = [['subir', 'Para subir objetos pesados con una cuerda'], ['partir', 'Para apretar o partir objetos'],
+    ['rampa', 'Para subir cosas rodándolas o deslizándolas'], ['levantar', 'Para levantar cosas con una barra'],
+    ['transporte', 'Para el transporte, girando sobre un eje']];
   window.TOPICS.fuerza = {
     id: 'fuerza', title: 'Fuerza y máquinas', emoji: '💪', source: 'u2',
     lessons: [
@@ -27,54 +28,78 @@
       { emoji: '🌳', title: 'Las máquinas y el ambiente', lines: ['Nos ayudan a cultivar y a hacer carreteras.', 'Pero algunas cortan árboles y secan ríos.', 'También dañan el suelo.'] }
     ],
     quiz: [
-      Q.mc('def', '💪', '¿Qué es la fuerza?', 'accion',
-        [['accion', 'Una acción que cambia un objeto', '💪'], ['maquina', 'Una máquina', '⚙️'], ['material', 'Un material', '🧱']],
+      Q.mc('def', '¿Qué es la fuerza?', 'accion',
+        [['accion', 'Una acción que cambia un objeto'], ['maquina', 'Una máquina'], ['material', 'Un material'], ['peso', 'El peso de un objeto']],
         'La fuerza es cualquier acción que produce cambios en un objeto.'),
-      Q.mc('portero', '🧤', 'Un portero atrapa la bola. ¿Qué hace la fuerza?', 'detener', EFECTO,
+      Q.mc('portero', 'Un portero atrapa la bola. ¿Qué hace la fuerza?', 'detener', EFECTO,
         'La fuerza detiene el movimiento de la bola.'),
-      Q.mc('plasticina-forma', '🟡', 'Haces una figura con plasticina. ¿Qué hace la fuerza?', 'moldear', EFECTO,
+      Q.mc('plasticina-forma', 'Haces una figura con plasticina. ¿Qué hace la fuerza?', 'moldear', EFECTO,
         'La fuerza moldea la plasticina.'),
-      Q.mc('origami', '📄', 'Haces un origami con papel. ¿Qué hace la fuerza?', 'doblar', EFECTO,
+      Q.mc('origami', 'Haces un origami con papel. ¿Qué hace la fuerza?', 'doblar', EFECTO,
         'La fuerza dobla o pliega el papel.'),
-      Q.mc('liga', '➰', 'Una liga recupera su forma. ¿Cómo es?', 'elastico', MAT, 'La liga es elástica.'),
-      Q.mc('plasticina', '🟡', 'La plasticina no recupera su forma. ¿Cómo es?', 'plastico', MAT, 'La plasticina es plástica.'),
-      Q.mc('hierro', '⛓️', 'El hierro solo cambia con mucha fuerza. ¿Cómo es?', 'rigido', MAT, 'El hierro es rígido.'),
-      Q.mc('trabajo', '📦', 'En ciencias, ¿cuándo hay trabajo?', 'mueve',
-        [['mueve', 'Cuando una fuerza mueve un objeto', '📦'], ['tarea', 'Cuando hacemos la tarea', '📚'], ['cansa', 'Cuando nos cansamos', '😓']],
+      Q.mc('mover', '¿Cómo podemos mover un objeto?', 'empujar',
+        [['empujar', 'Empujándolo o jalándolo'], ['mirar', 'Mirándolo'], ['hablar', 'Hablándole'], ['pensar', 'Pensando en él']],
+        'Se puede mover un objeto cuando se empuja o se jala.'),
+      Q.cat('liga', 'Una liga recupera su forma. ¿Cómo es?', 'elastico', MAT, 'La liga es elástica.'),
+      Q.cat('plasticina', 'La plasticina no recupera su forma. ¿Cómo es?', 'plastico', MAT, 'La plasticina es plástica.'),
+      Q.cat('hierro', 'El hierro solo cambia con mucha fuerza. ¿Cómo es?', 'rigido', MAT, 'El hierro es rígido.'),
+      Q.mc('elastico-def', '¿Qué pasa con un objeto elástico al soltarlo?', 'recupera',
+        [['recupera', 'Recupera su forma'], ['queda', 'Se queda con la nueva forma'], ['rompe', 'Siempre se rompe'], ['crece', 'Se hace más grande']],
+        'Los objetos elásticos recuperan su forma inicial.'),
+      Q.mc('trabajo', 'En ciencias, ¿cuándo hay trabajo?', 'mueve',
+        [['mueve', 'Cuando una fuerza mueve un objeto'], ['tarea', 'Cuando hacemos la tarea'],
+          ['cansa', 'Cuando nos cansamos'], ['quieto', 'Cuando empujamos algo que no se mueve']],
         'Hay trabajo cuando el objeto se mueve de un lugar a otro.'),
-      Q.vf('caja', '📦', 'El niño empuja una caja y la mueve. Hizo trabajo.', true, 'La caja se movió.'),
-      Q.vf('roca', '🪨', 'El niño empuja una roca que no se mueve. Hizo trabajo.', false, 'Si el objeto no se mueve, no hay trabajo.'),
-      Q.mc('maquina', '⚙️', '¿Para qué sirve una máquina?', 'ahorra',
-        [['ahorra', 'Para ahorrar esfuerzo y tiempo', '⏱️'], ['ruido', 'Para hacer ruido', '📢'], ['gastar', 'Para cansarnos más', '😓']],
+      Q.vf('caja', [['El niño empuja una caja y la mueve. Hizo trabajo.', true],
+        ['El niño empuja una caja y la mueve. No hizo trabajo.', false]], 'Hay trabajo porque la caja se movió.'),
+      Q.vf('roca', [['El niño empuja una roca que no se mueve. No hizo trabajo.', true],
+        ['El niño empuja una roca que no se mueve. Hizo trabajo.', false]], 'Si el objeto no se mueve, no hay trabajo.'),
+      Q.mc('maquina', '¿Para qué sirve una máquina?', 'ahorra',
+        [['ahorra', 'Para ahorrar esfuerzo y tiempo'], ['ruido', 'Para hacer ruido'], ['cansar', 'Para cansarnos más'], ['adorno', 'Para adornar la casa']],
         'Las máquinas nos ayudan y ahorran esfuerzo y tiempo.'),
-      Q.mc('palanca', '⚖️', 'Una barra apoyada en un punto. ¿Qué máquina es?', 'palanca', MAQ, 'Es la palanca.'),
-      Q.mc('plano', '📐', 'Una rampa para subir cosas. ¿Qué máquina es?', 'plano', MAQ, 'Es el plano inclinado.'),
-      Q.mc('polea', '🏗️', 'Una rueda con un canal y una cuerda. ¿Qué máquina es?', 'polea', MAQ, 'Es la polea.'),
-      Q.mc('rueda', '🛞', 'Un disco que gira sobre un eje. ¿Qué máquina es?', 'rueda', MAQ, 'Es la rueda.'),
-      Q.mc('cuna', '🪓', 'Sirve para apretar o partir objetos. ¿Qué máquina es?', 'cuna', MAQ, 'Es la cuña.'),
-      Q.mc('compuesta', '🚜', '¿Qué es una máquina compuesta?', 'union',
-        [['union', 'Dos o más máquinas simples juntas', '🚜'], ['pieza', 'Una máquina de una sola pieza', '🔩'], ['simple', 'Una palanca sola', '⚖️']],
+      Q.mc('energia', '¿De dónde puede venir la energía de una máquina?', 'fuentes',
+        [['fuentes', 'De personas, animales, electricidad, combustible o viento'], ['sombra', 'De la sombra'],
+          ['silencio', 'Del silencio'], ['nada', 'No necesitan energía']],
+        'Las máquinas necesitan energía para funcionar.'),
+      Q.mc('palanca', 'Una barra apoyada en un punto. ¿Qué máquina es?', 'palanca', MAQ, 'Es la palanca.'),
+      Q.mc('plano', 'Una rampa para subir cosas. ¿Qué máquina es?', 'plano', MAQ, 'Es el plano inclinado.'),
+      Q.mc('polea', 'Una rueda con un canal y una cuerda. ¿Qué máquina es?', 'polea', MAQ, 'Es la polea.'),
+      Q.mc('rueda', 'Un disco que gira sobre un eje. ¿Qué máquina es?', 'rueda', MAQ, 'Es la rueda.'),
+      Q.mc('cuna', 'Sirve para apretar o partir objetos. ¿Qué máquina es?', 'cuna', MAQ, 'Es la cuña.'),
+      Q.mc('uso-polea', '¿Para qué sirve la polea?', 'subir', USO, 'La polea sirve para subir o bajar objetos pesados.'),
+      Q.mc('uso-cuna', '¿Para qué sirve la cuña?', 'partir', USO, 'La cuña sirve para apretar o partir objetos.'),
+      Q.mc('uso-plano', '¿Para qué sirve el plano inclinado?', 'rampa', USO, 'Sirve para subir o bajar cosas con menos esfuerzo.'),
+      Q.mc('uso-palanca', '¿Para qué sirve la palanca?', 'levantar', USO, 'La palanca sirve para levantar o mover cosas.'),
+      Q.mc('compuesta', '¿Qué es una máquina compuesta?', 'union',
+        [['union', 'Dos o más máquinas simples juntas'], ['pieza', 'Una máquina de una sola pieza'],
+          ['palanca', 'Una palanca sola'], ['rampa', 'Un plano inclinado solo']],
         'Una máquina compuesta une dos o más máquinas simples.'),
-      Q.mc('retro', '🚧', '¿Con qué funciona la retroexcavadora?', 'gasolina',
-        [['gasolina', 'Con gasolina', '⛽'], ['viento', 'Con el viento', '🌬️'], ['cuerpo', 'Con la fuerza de una persona', '💪']],
+      Q.mc('ejemplo-compuesta', '¿Cuál es una máquina compuesta?', 'tractor',
+        [['tractor', 'El tractor'], ['palanca', 'La palanca'], ['cuna', 'La cuña'], ['plano', 'El plano inclinado'], ['polea', 'La polea']],
+        'El tractor une varias máquinas simples.'),
+      Q.mc('retro', '¿Con qué funciona la retroexcavadora?', 'gasolina',
+        [['gasolina', 'Con gasolina'], ['viento', 'Con el viento'], ['cuerpo', 'Con la fuerza de una persona'], ['agua', 'Con agua']],
         'La retroexcavadora funciona con gasolina.'),
-      Q.vf('simples', '⚖️', 'Las máquinas simples suelen funcionar con la energía de nuestro cuerpo.', true, 'Por lo general, sí.'),
-      Q.vf('ambiente', '🌳', 'Algunas máquinas cortan árboles y secan ríos.', true, 'Algunas máquinas dañan el ambiente.')
+      Q.vf('simples', [['Las máquinas simples suelen funcionar con la energía de nuestro cuerpo.', true],
+        ['Las máquinas simples siempre necesitan gasolina.', false]], 'Por lo general, solo necesitan la energía de nuestro cuerpo.'),
+      Q.vf('ambiente', [['Algunas máquinas cortan árboles y secan ríos.', true], ['Las máquinas nunca dañan el ambiente.', false]],
+        'Algunas máquinas dañan el ambiente.')
     ],
     sort: [
       { id: 'materiales', title: '¿Elástico, plástico o rígido?', emoji: '🌈', groups: MAT,
         items: [['liga', 'Una liga', '➰', 'elastico'], ['resorte', 'Un resorte', '🌀', 'elastico'],
           ['plasticina', 'La plasticina', '🟡', 'plastico'], ['arcilla', 'La arcilla para modelar', '🏺', 'plastico'],
           ['acero', 'El acero', '🔩', 'rigido'], ['hierro', 'El hierro', '⛓️', 'rigido']] },
-      { id: 'trabajo', title: '¿Hay trabajo?', emoji: '📦', groups: [['si', 'Hay trabajo', '✅'], ['no', 'No hay trabajo', '❌']],
+      { id: 'trabajo', title: '¿Hay trabajo?', emoji: '📦', groups: [['si', 'Hay trabajo'], ['no', 'No hay trabajo']],
         items: [['caja', 'Empujo una caja y se mueve', '📦', 'si'], ['jalar', 'Jalo una caja y se mueve', '🧺', 'si'],
           ['bola', 'Pateo una bola y rueda', '⚽', 'si'], ['roca', 'Empujo una roca y no se mueve', '🪨', 'no'],
           ['pared', 'Empujo la pared y no se mueve', '🧱', 'no'], ['carro', 'Empujo un carro pesado y no se mueve', '🚗', 'no']] },
       { id: 'maquinas', title: '¿Máquina simple o compuesta?', emoji: '⚙️',
-        groups: [['simple', 'Máquina simple', '⚖️'], ['compuesta', 'Máquina compuesta', '🚜']],
-        items: MAQ.map(function (m) { return [m[0], m[1], m[2], 'simple']; }).concat([
+        groups: [['simple', 'Máquina simple'], ['compuesta', 'Máquina compuesta']],
+        items: [['palanca', 'La palanca', '⚖️', 'simple'], ['plano', 'El plano inclinado', '📐', 'simple'],
+          ['polea', 'La polea', '🏗️', 'simple'], ['rueda', 'La rueda', '🛞', 'simple'], ['cuna', 'La cuña', '🪓', 'simple'],
           ['tractor', 'El tractor', '🚜', 'compuesta'], ['carro', 'El carro', '🚗', 'compuesta'],
-          ['lavadora', 'La lavadora', '🫧', 'compuesta'], ['bicicleta', 'La bicicleta', '🚲', 'compuesta']]) }
+          ['lavadora', 'La lavadora', '🫧', 'compuesta'], ['bicicleta', 'La bicicleta', '🚲', 'compuesta']] }
     ]
   };
 })();
