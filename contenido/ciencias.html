@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ciencias — Todo lo que vamos a aprender</title>
+<style>
+  :root {
+    --ink: #1f2933;
+    --muted: #52606d;
+    --bg: #fffdf7;
+    --card: #ffffff;
+    --line: #e4e7eb;
+    --accent: #2f6f4f;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 1.15rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 46rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+  h1 { font-size: 2.1rem; line-height: 1.2; margin: 0.5rem 0; }
+  h2 {
+    font-size: 1.7rem; margin: 3rem 0 1rem; padding: 0.6rem 0.9rem;
+    border-radius: 0.6rem; background: var(--accent); color: #fff;
+  }
+  h3 { font-size: 1.35rem; margin: 2rem 0 0.5rem; color: var(--accent); }
+  h4 { font-size: 1.1rem; margin: 1.2rem 0 0.3rem; }
+  p { margin: 0.5rem 0; }
+  ul, ol { padding-left: 1.5rem; }
+  li { margin: 0.25rem 0; }
+  strong { color: #102a43; }
+  a { color: var(--accent); }
+  .intro { color: var(--muted); }
+  nav.toc {
+    background: var(--card); border: 2px solid var(--line);
+    border-radius: 0.8rem; padding: 1rem 1.25rem;
+  }
+  nav.toc ol { margin: 0.25rem 0; }
+  .recuerda, .piensa, .palabra, .nota {
+    border-radius: 0.7rem; padding: 0.7rem 1rem; margin: 1rem 0;
+  }
+  .recuerda { background: #fff6d6; border-left: 6px solid #e0a800; }
+  .piensa   { background: #e6f4ff; border-left: 6px solid #2d7fc1; }
+  .palabra  { background: #f1ecff; border-left: 6px solid #7a5cc7; }
+  .nota     { background: #fdecec; border-left: 6px solid #c0392b; font-size: 1rem; }
+  .recuerda > b, .piensa > b, .palabra > b { display: block; margin-bottom: 0.2rem; }
+  table {
+    width: 100%; border-collapse: collapse; margin: 0.8rem 0;
+    background: var(--card); font-size: 1.02rem;
+  }
+  th, td { border: 1px solid var(--line); padding: 0.45rem 0.6rem; text-align: left; vertical-align: top; }
+  th { background: #f0f4f8; }
+  .pasos { counter-reset: paso; list-style: none; padding-left: 0; }
+  .pasos > li {
+    counter-increment: paso; position: relative;
+    padding: 0.5rem 0.8rem 0.5rem 3rem; margin: 0.5rem 0;
+    background: var(--card); border: 1px solid var(--line); border-radius: 0.6rem;
+  }
+  .pasos > li::before {
+    content: counter(paso); position: absolute; left: 0.7rem; top: 0.5rem;
+    width: 1.7rem; height: 1.7rem; border-radius: 50%;
+    background: var(--accent); color: #fff; font-weight: 700;
+    display: grid; place-items: center; font-size: 1rem;
+  }
+  section { scroll-margin-top: 1rem; }
+  #u1 { --accent: #b5562b; }
+  #u2 { --accent: #3d5a98; }
+  #u3 { --accent: #1f7a8c; }
+  #u4 { --accent: #4f7a28; }
+  #u5 { --accent: #8a3b12; }
+  #u6 { --accent: #2f6f4f; }
+  #u7 { --accent: #b0451f; }
+  #u8 { --accent: #7a3e8c; }
+  #notas { --accent: #52606d; }
+  @media print { h2 { break-before: page; } }
+</style>
+</head>
+<body>
+<main>
+
+<h1>🔬 Ciencias: todo lo que vamos a aprender</h1>
+<p class="intro">Este documento junta toda la materia del examen de Ciencias, explicada con palabras sencillas. Las palabras importantes están en <strong>negrita</strong>. Los cuadros amarillos 📌 dicen lo más importante de cada tema.</p>
+
+<nav class="toc" aria-label="Contenido">
+  <b>Contenido</b>
+  <ol>
+    <li><a href="#u1">🖐️ La piel</a></li>
+    <li><a href="#u2">💪 La fuerza, el trabajo y las máquinas</a></li>
+    <li><a href="#u3">💧 La materia y sus estados</a></li>
+    <li><a href="#u4">🌱 Los ciclos de vida</a></li>
+    <li><a href="#u5">🦟 Animales que nos pueden hacer daño</a></li>
+    <li><a href="#u6">🌳 Los ambientes naturales</a></li>
+    <li><a href="#u7">🍎 Los alimentos</a></li>
+    <li><a href="#u8">😊 La salud, la convivencia y el desarrollo humano</a></li>
+    <li><a href="#notas">📝 Notas para adultos</a></li>
+  </ol>
+</nav>
+
+<!-- ============================================================ -->
+<section id="u1">
+<h2>🖐️ 1. La piel</h2>
+
+<h3>¿Qué es la piel y por qué es importante?</h3>
+<p>La <strong>piel</strong> es un <strong>órgano</strong>. Cubre <strong>todo nuestro cuerpo</strong>: desde la punta del dedo meñique del pie hasta la cabeza.</p>
+<p>La piel nos <strong>protege</strong>:</p>
+<ul>
+  <li>Protege las partes de adentro, como los <strong>músculos</strong> y algunos <strong>huesos</strong>.</li>
+  <li>Nos protege de los <strong>rayos del sol</strong>.</li>
+  <li>No deja entrar <strong>seres microscópicos</strong> (seres tan pequeños que no los vemos), como los <strong>virus</strong> y las <strong>bacterias</strong>.</li>
+  <li><strong>Evita que perdamos agua.</strong></li>
+</ul>
+<p>La piel es el órgano del <strong>sentido del tacto</strong>. Con ella reconocemos las <strong>texturas</strong> (si algo es suave o áspero) y las <strong>formas</strong> de las cosas. Gracias a la piel sentimos el <strong>calor</strong>, el <strong>frío</strong> y el <strong>dolor</strong>.</p>
+<p>En la parte de afuera de la piel crecen <strong>vellos</strong>. Los vellos ayudan a que el <strong>polvo</strong> y la <strong>suciedad</strong> no se peguen.</p>
+<p>La piel tiene huequitos muy pequeños llamados <strong>poros</strong>. Por los poros sale un líquido llamado <strong>sudor</strong>.</p>
+<p>Es importante cuidar nuestro cuerpo. Por ejemplo: <strong>asear la piel todos los días</strong> y <strong>lavarse las manos antes de comer</strong>.</p>
+
+<div class="recuerda"><b>📌 Recuerda</b>
+  <ul>
+    <li>La piel es un órgano que cubre todo el cuerpo.</li>
+    <li>Es el órgano del sentido del <strong>tacto</strong>.</li>
+    <li>Los <strong>poros</strong> liberan el <strong>sudor</strong>. Los <strong>vellos</strong> evitan que se pegue el polvo.</li>
+  </ul>
+</div>
+<div class="piensa"><b>💬 Piensa y conversa</b>¿Qué haces tú para cuidar tu piel?</div>
+
+<h3>¿Por qué la piel tiene distintos colores?</h3>
+<p>Hay muchos colores de piel: <strong>clara</strong>, <strong>trigueña</strong> (amarillenta), <strong>morena</strong>, <strong>oscura</strong> o <strong>muy oscura</strong> (negra).</p>
+<p>El color de la piel depende, en parte, de una sustancia llamada <strong>melanina</strong>. La melanina le da color a la piel.</p>
+<ul>
+  <li><strong>Más melanina</strong> → la piel es <strong>más oscura</strong>.</li>
+  <li><strong>Poca melanina</strong> → la piel es <strong>más clara</strong>.</li>
+</ul>
+<p>La melanina también <strong>protege la piel de los rayos del sol</strong>.</p>
+<p>En Costa Rica hay personas de distintas <strong>etnias</strong>. Una <strong>etnia</strong> es un grupo de personas que se parecen físicamente: en el color de la piel, el tipo de cabello y algunos rasgos de la cara.</p>
+
+<div class="recuerda"><b>📌 Recuerda</b>
+  <ul>
+    <li>La <strong>melanina</strong> da color a la piel y la protege del sol.</li>
+    <li>Una <strong>etnia</strong> es un grupo de personas con similitudes físicas.</li>
+  </ul>
+</div>
+
+<h3>¿Cómo se puede cuidar la piel?</h3>
+<ul>
+  <li>🛁 <strong>Báñate todos los días con agua y jabón.</strong> Si no aseas tu piel, el sudor y la suciedad causan <strong>irritaciones</strong> y <strong>malos olores</strong>.</li>
+  <li>🧼 <strong>Lávate las manos antes de cada comida y después de ir al baño.</strong></li>
+  <li>🧴 Ponte <strong>protector solar</strong> todas las mañanas en la cara y los brazos.</li>
+  <li>🧢 Usa <strong>gorra</strong> en los días con mucho sol.</li>
+  <li>☀️ No estés mucho tiempo al <strong>sol del mediodía</strong>.</li>
+  <li>🥕 Come <strong>alimentos saludables</strong>, como frutas, verduras y leche.</li>
+  <li>💧 Toma suficiente <strong>agua</strong> para tener la piel <strong>hidratada</strong>.</li>
+</ul>
+<div class="piensa"><b>💬 Piensa y conversa (Educación para la salud)</b>Jugar afuera en un día soleado es divertido. ¿Qué puedes hacer para cuidar tu piel en un día con mucho sol?</div>
+
+<h3>¿Cómo evitar daños en la piel?</h3>
+<p>A veces pasan accidentes que lastiman la piel: <strong>raspaduras</strong>, <strong>cortadas</strong> o <strong>golpes</strong>. También la lastiman el <strong>fuego</strong>, estar <strong>mucho tiempo al sol</strong> y algunos <strong>productos químicos</strong>. Las <strong>picaduras</strong> o <strong>mordeduras</strong> de algunos animales también pueden hacer daño si no se tratan bien.</p>
+<p>Para cuidar tu piel:</p>
+<ul>
+  <li>✂️ No uses objetos <strong>filosos</strong> como tijeras o cuchillos. Si tienes que usarlos, hazlo con un <strong>adulto</strong>.</li>
+  <li>🏃 Ten cuidado al jugar con otros niños y cuando saltas, corres o caminas.</li>
+  <li>🔥 <strong>Nunca juegues con fuego</strong>, fósforos u objetos calientes.</li>
+  <li>🧴 No toques ni juegues con <strong>detergentes</strong>, <strong>cloro</strong> u otras sustancias que dañan la piel.</li>
+  <li>☀️ No estés directamente al sol por mucho tiempo.</li>
+  <li>🧹 Mantén limpio tu cuerpo y tu cuarto para evitar picaduras de <strong>zancudos</strong>, <strong>pulgas</strong> y <strong>piojos</strong>.</li>
+</ul>
+</section>
+
+<!-- ============================================================ -->
+<section id="u2">
+<h2>💪 2. La fuerza, el trabajo y las máquinas</h2>
+
+<h3>¿Qué es la fuerza?</h3>
+<p>Mover un objeto, levantar un juguete, patear una bola o amasar plasticina: todo eso necesita <strong>fuerza</strong>.</p>
+<p>La <strong>fuerza</strong> es <strong>cualquier acción que puede producir cambios en un objeto</strong>. Los cambios dependen de <strong>cuánta fuerza</strong> le pongamos.</p>
+<table>
+  <tr><th>Qué hace la fuerza</th><th>Ejemplo</th></tr>
+  <tr><td>📄 <strong>Doblar</strong> o <strong>plegar</strong></td><td>Hacer una figura de origami o doblar una camisa.</td></tr>
+  <tr><td>🟡 <strong>Moldear</strong> (cambiar la forma)</td><td>Jugar con plasticina hasta hacer una figura.</td></tr>
+  <tr><td>📦 <strong>Generar movimiento</strong></td><td>Mover un objeto cuando lo <strong>empujamos</strong> o lo <strong>jalamos</strong>.</td></tr>
+  <tr><td>🧤 <strong>Detener</strong> el movimiento</td><td>Un portero que detiene la bola con sus manos.</td></tr>
+</table>
+<div class="recuerda"><b>📌 Recuerda</b>La fuerza puede <strong>doblar</strong>, <strong>moldear</strong>, <strong>mover</strong> y <strong>detener</strong> objetos.</div>
+
+<h3>¿Las fuerzas cambian los materiales?</h3>
+<p>¡Sí! Cuando estiramos una <strong>liga</strong> o apretamos <strong>plasticina</strong>, cambian de forma. Las fuerzas pueden cambiar la forma de los objetos, o sea, <strong>deformarlos</strong>.</p>
+<p>Según cómo cambian al aplicarles fuerza, los objetos son <strong>elásticos</strong>, <strong>plásticos</strong> o <strong>rígidos</strong>:</p>
+<table>
+  <tr><th>Tipo</th><th>¿Qué pasa?</th><th>Ejemplos</th></tr>
+  <tr><td>🌈 <strong>Elásticos</strong></td><td><strong>Recuperan su forma</strong> cuando dejamos de hacer fuerza.</td><td>Una liga, un resorte.</td></tr>
+  <tr><td>🟡 <strong>Plásticos</strong></td><td><strong>No recuperan su forma</strong> cuando dejamos de hacer fuerza.</td><td>La plasticina, la arcilla para modelar.</td></tr>
+  <tr><td>🔩 <strong>Rígidos</strong></td><td>Solo cambian de forma con una <strong>fuerza muy grande</strong>.</td><td>El acero, el hierro (como una tenaza).</td></tr>
+</table>
+<div class="piensa"><b>💬 Piensa y conversa (Reutilizar)</b>En la casa hay objetos que se usan una sola vez, como las botellas de refresco y las bolsas de las compras.
+  <ul>
+    <li>Con un adulto, separa los objetos que se pueden <strong>reutilizar</strong> y los que no.</li>
+    <li>¿Qué nuevo uso le podrías dar a los que se pueden reutilizar?</li>
+  </ul>
+</div>
+
+<h3>¿Cuándo se produce trabajo?</h3>
+<p>Muchas veces decimos “trabajo” para hablar de una tarea, como hacer los deberes. Pero en <strong>ciencias</strong>, la palabra significa otra cosa:</p>
+<div class="palabra"><b>📖 Trabajo (en ciencias)</b>Hay <strong>trabajo</strong> cuando aplicamos una <strong>fuerza</strong> a un objeto y el objeto <strong>se mueve de un lugar a otro</strong> (hay <strong>desplazamiento</strong>).</div>
+<table>
+  <tr><th>Situación</th><th>¿Hay trabajo?</th></tr>
+  <tr><td>📦 <strong>Situación 1:</strong> El niño empuja una <strong>caja</strong>. Su fuerza alcanza para moverla de un lugar a otro.</td><td>✅ <strong>Sí hay trabajo</strong>, porque la caja se movió.</td></tr>
+  <tr><td>🪨 <strong>Situación 2:</strong> El niño empuja una <strong>roca</strong>, pero su fuerza no alcanza para moverla.</td><td>❌ <strong>No hay trabajo</strong>, porque la roca no se movió.</td></tr>
+</table>
+<div class="recuerda"><b>📌 Recuerda</b>Sin movimiento <strong>no hay trabajo</strong>, aunque hagamos mucha fuerza.</div>
+
+<h3>¿Qué son las máquinas?</h3>
+<p>Una <strong>máquina</strong> es un objeto hecho de <strong>una o varias piezas</strong> que nos ayuda a hacer tareas y nos <strong>ahorra esfuerzo y tiempo</strong>.</p>
+<p>Las máquinas necesitan <strong>energía</strong> para funcionar. La energía puede venir de <strong>las personas</strong>, <strong>los animales</strong>, la <strong>electricidad</strong>, un <strong>combustible</strong> (como la gasolina) o el <strong>viento</strong>.</p>
+<ul>
+  <li>✂️ La <strong>tijera</strong> nos ayuda a cortar tela y papel con facilidad, y a hacer formas y figuras.</li>
+  <li>🚲 La <strong>bicicleta</strong> nos ayuda a ir de un lugar a otro en distancias cortas. Además, mejora nuestra salud física y emocional.</li>
+  <li>🚜 La <strong>retroexcavadora</strong> tiene muchas piezas y funciona con <strong>gasolina</strong>. Sirve para mover mucha tierra en las construcciones.</li>
+</ul>
+
+<h3>¿Qué es una máquina simple?</h3>
+<p>Las <strong>máquinas simples</strong> tienen <strong>pocas piezas</strong>, pero nos ayudan muchísimo. Casi siempre funcionan solo con la <strong>energía de nuestro cuerpo</strong>.</p>
+<table>
+  <tr><th>Máquina simple</th><th>¿Cómo es?</th><th>¿Para qué sirve?</th></tr>
+  <tr><td>⚖️ <strong>Palanca</strong></td><td>Una <strong>barra</strong> que se apoya en un <strong>punto</strong>.</td><td>Levantar o mover cosas.</td></tr>
+  <tr><td>📐 <strong>Plano inclinado</strong></td><td>Una superficie plana apoyada <strong>en forma inclinada</strong> (como una rampa).</td><td>Subir o bajar cosas con menos esfuerzo, haciéndolas rodar o deslizar.</td></tr>
+  <tr><td>🏗️ <strong>Polea</strong></td><td>Una <strong>rueda con un canal</strong> por donde pasa una <strong>cuerda</strong>.</td><td>Subir o bajar objetos pesados.</td></tr>
+  <tr><td>🛞 <strong>Rueda</strong></td><td>Un <strong>disco</strong> que gira sobre un <strong>eje</strong> en el centro.</td><td>Transporte y otras máquinas, como las poleas.</td></tr>
+  <tr><td>🪓 <strong>Cuña</strong></td><td>Una pieza con <strong>2 caras de triángulo</strong> y <strong>3 caras de rectángulo</strong> (como el filo de un hacha).</td><td><strong>Apretar</strong> o <strong>partir</strong> objetos.</td></tr>
+</table>
+
+<h3>Máquinas compuestas y cómo cambian el ambiente</h3>
+<p>Cuando unimos <strong>dos o más máquinas simples</strong> formamos una <strong>máquina compuesta</strong>. Ejemplos: el <strong>tractor</strong>, el <strong>carro</strong> (automóvil), la <strong>lavadora</strong> y la <strong>bicicleta</strong>.</p>
+<p>Las máquinas nos facilitan la vida, pero algunas <strong>cambian el ambiente</strong>:</p>
+<ul>
+  <li>🌾 Usamos <strong>palas</strong>, <strong>rastrillos</strong> y <strong>tractores</strong> para cultivar la tierra y obtener alimentos.</li>
+  <li>🛣️ Usamos <strong>excavadoras</strong> y <strong>aplanadoras</strong> para construir carreteras.</li>
+  <li>⚠️ Algunas máquinas <strong>dañan la naturaleza</strong>: <strong>eliminan árboles</strong>, <strong>secan ríos y lagos</strong> y <strong>dañan el suelo</strong>.</li>
+</ul>
+<div class="recuerda"><b>📌 Recuerda</b>
+  <ul>
+    <li>Las 5 máquinas simples: <strong>palanca, plano inclinado, polea, rueda y cuña</strong>.</li>
+    <li>Máquina compuesta = dos o más máquinas simples juntas.</li>
+  </ul>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="u3">
+<h2>💧 3. La materia y sus estados</h2>
+
+<h3>¿Cuáles son los estados de la materia?</h3>
+<p>Tus juguetes, tus útiles, tu ropa y hasta el aire que respiras están hechos de <strong>materia</strong>.</p>
+<div class="palabra"><b>📖 Materia</b>La <strong>materia</strong> es <strong>todo lo que nos rodea y ocupa un espacio</strong>.</div>
+<p>Los <strong>objetos</strong> son pedazos de materia con características propias. Los objetos pueden estar en estado <strong>sólido</strong>, <strong>líquido</strong> o <strong>gaseoso</strong>.</p>
+<table>
+  <tr><th>Estado</th><th>¿Tiene forma propia?</th><th>¿Qué espacio ocupa?</th><th>Ejemplos</th></tr>
+  <tr><td>🧸 <strong>Sólido</strong></td><td><strong>Sí</strong>, tiene forma definida.</td><td>Siempre el <strong>mismo espacio</strong>, aunque lo cambiemos de lugar.</td><td>Un balde (cubeta) de plástico, un oso de peluche. Pueden ser duros, suaves, ásperos o lisos.</td></tr>
+  <tr><td>🥛 <strong>Líquido</strong></td><td><strong>No</strong>. Toma la forma del <strong>recipiente</strong> donde está.</td><td>El del recipiente que lo contiene.</td><td>El agua del tubo, la leche, el aceite, la miel.</td></tr>
+  <tr><td>🎈 <strong>Gaseoso</strong></td><td><strong>No</strong> tiene forma definida.</td><td><strong>Todo el espacio</strong> que tenga disponible.</td><td>El aire que respiramos, el vapor de agua, el humo de los carros y las fábricas.</td></tr>
+</table>
+
+<h3>¿Cómo se producen los cambios de estado?</h3>
+<p>Los objetos pueden cambiar de un estado a otro cuando cambia la <strong>temperatura</strong>.</p>
+<div class="palabra"><b>📖 Temperatura</b>Es una medida que nos dice qué tan <strong>caliente</strong> o qué tan <strong>frío</strong> está un objeto.</div>
+<ul>
+  <li>🔥 Si <strong>aumenta la temperatura</strong>: el sólido (hielo 🧊) pasa a <strong>líquido</strong> (agua 💧). Si sigue aumentando, pasa a <strong>gas</strong> (vapor de agua 💨).</li>
+  <li>❄️ Si <strong>disminuye la temperatura</strong>: el gas (vapor 💨) pasa a <strong>líquido</strong> (agua 💧). Si baja aún más, pasa a <strong>sólido</strong> (hielo 🧊).</li>
+</ul>
+
+<h3>¿Cómo cambian los estados del agua en la naturaleza?</h3>
+<p>En la naturaleza, el agua cambia de un estado a otro <strong>todo el tiempo</strong>. Esto se llama <strong>ciclo hidrológico</strong> o <strong>ciclo del agua</strong>.</p>
+<ol class="pasos">
+  <li><strong>Evaporación</strong> (💧 ➜ 💨): el agua de los <strong>mares, ríos y lagos</strong> se calienta con el <strong>Sol</strong> y pasa a <strong>vapor de agua</strong> (gas).</li>
+  <li><strong>Condensación</strong> (💨 ➜ 💧): el vapor sube a la <strong>atmósfera</strong>, se <strong>enfría</strong> y vuelve a ser <strong>líquido</strong> (forma las nubes).<br>
+      Luego el agua cae como <strong>lluvia</strong>, <strong>granizo</strong> o <strong>nieve</strong>. Esto se llama <strong>precipitación</strong> 🌧️.</li>
+  <li><strong>Solidificación</strong> (💧 ➜ 🧊): en lo <strong>alto de las montañas</strong> el agua se enfría mucho y se vuelve <strong>sólida</strong> (hielo, nieve).</li>
+  <li><strong>Fusión</strong> (🧊 ➜ 💧): cuando sube la temperatura, el <strong>hielo se derrite</strong> y se vuelve agua líquida que baja por los ríos.</li>
+  <li><strong>Sublimación</strong> (🧊 ➜ 💨): a veces el agua pasa de <strong>sólido a gas</strong> sin ser líquido antes. Lo contrario, de <strong>gas a sólido</strong> (💨 ➜ 🧊), es la <strong>sublimación inversa</strong>.</li>
+</ol>
+<table>
+  <tr><th>Nombre</th><th>De…</th><th>A…</th><th>¿Gana o pierde calor?</th></tr>
+  <tr><td><strong>Fusión</strong></td><td>sólido 🧊</td><td>líquido 💧</td><td>Gana calor 🔥</td></tr>
+  <tr><td><strong>Evaporación</strong></td><td>líquido 💧</td><td>gas 💨</td><td>Gana calor 🔥</td></tr>
+  <tr><td><strong>Sublimación</strong></td><td>sólido 🧊</td><td>gas 💨</td><td>Gana calor 🔥</td></tr>
+  <tr><td><strong>Condensación</strong></td><td>gas 💨</td><td>líquido 💧</td><td>Pierde calor ❄️</td></tr>
+  <tr><td><strong>Solidificación</strong></td><td>líquido 💧</td><td>sólido 🧊</td><td>Pierde calor ❄️</td></tr>
+  <tr><td><strong>Sublimación inversa</strong></td><td>gas 💨</td><td>sólido 🧊</td><td>Pierde calor ❄️</td></tr>
+</table>
+<p>El agua es necesaria para las personas y para todos los seres vivos. Por eso debemos <strong>usarla de forma responsable</strong>.</p>
+<div class="piensa"><b>💬 Piensa y conversa</b>Di tres cosas que puedes hacer cada día para no desperdiciar el agua. (Por ejemplo: cerrar el tubo mientras te cepillas los dientes, bañarte rápido, avisar si hay una fuga).</div>
+<div class="recuerda"><b>📌 Recuerda</b>
+  <ul>
+    <li>La materia es todo lo que ocupa un espacio. Estados: <strong>sólido, líquido y gaseoso</strong>.</li>
+    <li>Los cambios de estado pasan cuando <strong>cambia la temperatura</strong>.</li>
+    <li>Precipitación = el agua <strong>cae</strong> como lluvia, granizo o nieve.</li>
+  </ul>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="u4">
+<h2>🌱 4. Los ciclos de vida</h2>
+<div class="palabra"><b>📖 Ciclo de vida</b>Es el conjunto de <strong>cambios</strong> que tiene un ser vivo durante toda su vida.</div>
+
+<h3>¿Cómo se desarrollan las plantas con flor?</h3>
+<p>Las plantas son <strong>seres vivos</strong> y cambian a lo largo de su vida. Muchas plantas, como el <strong>maíz</strong>, el <strong>frijol</strong>, la <strong>lenteja</strong> y la <strong>guayaba</strong>, nacen de <strong>semillas</strong>.</p>
+<ol class="pasos">
+  <li>🌰 La <strong>semilla</strong> cae al suelo. Si recibe suficiente <strong>agua</strong>, sale una pequeña <strong>raíz</strong>. Esto se llama <strong>germinación</strong>.</li>
+  <li>🌱 La raíz crece y pronto sale un pequeño <strong>tallo</strong>, del que crecerán las <strong>hojas</strong>.</li>
+  <li>🌸 Después de un tiempo aparecen las <strong>flores</strong>, que muchas veces son de colores bonitos (vistosas).</li>
+  <li>🍎 Con ayuda de los <strong>insectos</strong> o del <strong>viento</strong>, de las flores salen los <strong>frutos</strong>, que tienen <strong>semillas</strong> adentro.</li>
+  <li>🥀 Con el paso del tiempo, o si el ambiente no es bueno, la planta se <strong>marchita</strong>.</li>
+</ol>
+
+<h3>¿Cómo se desarrollan los insectos?</h3>
+<p>Los animales también cambian durante su vida: crecen, cambian de color o de comida.</p>
+<p>Los <strong>insectos</strong> tienen un <strong>esqueleto externo muy duro</strong> (por fuera), <strong>seis patas</strong>, y muchos pueden <strong>volar</strong>.</p>
+<p>Los insectos nacen de <strong>huevos</strong>. Algunos se parecen desde pequeños a los adultos. Otros, como las <strong>mariposas</strong> y los <strong>escarabajos</strong>, cambian muchísimo. Este gran cambio se llama <strong>metamorfosis</strong>.</p>
+<p>Ejemplo: la <strong>mariquita</strong> 🐞</p>
+<ol class="pasos">
+  <li>🥚 <strong>Huevo:</strong> al principio el insecto se desarrolla dentro de un huevo.</li>
+  <li>🐛 <strong>Larva:</strong> del huevo nace una larva pequeña que <strong>come muchísimo</strong>.</li>
+  <li>🟡 <strong>Pupa:</strong> cuando la larva tiene el tamaño adecuado, se encierra en un <strong>capullo</strong> llamado <strong>pupa</strong> y sigue desarrollándose.</li>
+  <li>🐞 <strong>Adulto:</strong> de la pupa sale una mariquita adulta, con <strong>colores llamativos</strong> y <strong>alas</strong>. Ahora ya se puede <strong>reproducir</strong>.</li>
+</ol>
+
+<h3>¿Cómo se desarrollan los peces y los anfibios?</h3>
+<p>Los peces y las ranas viven en lugares con agua, como <strong>ríos</strong>, <strong>lagos</strong> y <strong>humedales</strong>. Necesitan el agua para crecer: allí pasa gran parte o todo su ciclo de vida.</p>
+
+<h4>🐟 El ciclo de vida de los peces</h4>
+<p>Los peces pasan <strong>toda su vida en el agua</strong>.</p>
+<ol class="pasos">
+  <li>🥚 <strong>Huevos:</strong> los peces empiezan a formarse en huevos.</li>
+  <li>🫧 <strong>Larvas:</strong> dentro del huevo están como larvas hasta que están listos para nacer.</li>
+  <li>🐠 <strong>Alevinos:</strong> las larvas crecen y se convierten en <strong>alevinos</strong>, que son peces jóvenes, todavía no maduros.</li>
+  <li>🐟 <strong>Fase adulta:</strong> si las condiciones son buenas, crecen hasta ser peces adultos.</li>
+</ol>
+
+<h4>🐸 El ciclo de vida de los anfibios</h4>
+<p>Los <strong>sapos</strong>, las <strong>ranas</strong> y otros parecidos se llaman <strong>anfibios</strong>. Ellos también pasan por la <strong>metamorfosis</strong>.</p>
+<ol class="pasos">
+  <li>🥚 <strong>Huevos:</strong> las ranas nacen de huevos que las hembras ponen en el <strong>agua</strong>.</li>
+  <li>〰️ <strong>Renacuajos:</strong> de los huevos salen los <strong>renacuajos</strong>, que tienen <strong>cola</strong> y <strong>no tienen patas</strong>.</li>
+  <li>🐸 <strong>Rana joven y rana adulta:</strong> con el tiempo salen las <strong>patas</strong> y la <strong>cola desaparece</strong>. La rana adulta puede vivir <strong>en el agua y en la tierra</strong>.</li>
+</ol>
+
+<h3>¿Cómo se desarrollan los reptiles, las aves y los mamíferos?</h3>
+<table>
+  <tr><th>Grupo</th><th>¿Cómo nacen?</th><th>¿Quién los cuida?</th><th>Ejemplos</th></tr>
+  <tr><td>🐢 <strong>Reptiles</strong></td><td>De <strong>huevos</strong>.</td><td>Muchos crecen <strong>sin el cuidado de sus padres</strong> (progenitores).</td><td>Serpientes, lagartijas, tortugas.</td></tr>
+  <tr><td>🐦 <strong>Aves</strong></td><td>De <strong>huevos</strong>.</td><td>Los padres <strong>cuidan los huevos</strong> y alimentan a las crías (<strong>polluelos</strong>) hasta que pueden volar.</td><td>Pájaros, gallinas.</td></tr>
+  <tr><td>🦌 <strong>Mamíferos</strong></td><td>Se desarrollan en el <strong>vientre de su madre</strong> hasta que nacen.</td><td>Al nacer se alimentan de <strong>leche materna</strong>.</td><td>Venados, zorros, jaguares, ballenas.</td></tr>
+</table>
+<div class="recuerda"><b>📌 Recuerda</b>
+  <ul>
+    <li><strong>Germinación</strong> = cuando de la semilla sale la raíz.</li>
+    <li><strong>Metamorfosis</strong> = gran cambio de forma (mariquita, mariposa, rana).</li>
+    <li>Insecto: huevo → larva → pupa → adulto. Pez: huevo → larva → alevino → adulto. Rana: huevo → renacuajo → rana adulta.</li>
+  </ul>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="u5">
+<h2>🦟 5. Animales que nos pueden hacer daño</h2>
+
+<h3>¿Cuáles animales pueden perjudicar a las personas?</h3>
+<p>La mayoría de los animales nos ayudan: nos dan <strong>alimentos</strong> y <strong>materias primas</strong> (como lana o cuero). Pero algunos pueden <strong>afectar nuestra salud</strong>.</p>
+<p>Estos animales pueden pasarnos enfermedades por una <strong>picadura</strong>, una <strong>mordedura</strong> o por comer <strong>alimentos contaminados</strong>.</p>
+<table>
+  <tr><th>Animal</th><th>¿Qué enfermedad o problema causa?</th><th>¿Dónde vive?</th></tr>
+  <tr><td>🦟 <strong>Mosquito <em>Aedes aegypti</em></strong> (mosquito momia)</td><td><strong>Dengue</strong>, <strong>zika</strong> y <strong>chikungunya</strong> (causados por virus).</td><td>Pone sus huevos en recipientes o lugares con <strong>agua estancada</strong> (agua quieta).</td></tr>
+  <tr><td>🦟 <strong>Mosquito <em>Anopheles</em></strong></td><td>Transmite un parásito llamado <em>Plasmodium</em>, que causa la <strong>malaria</strong>.</td><td>—</td></tr>
+  <tr><td>🐜 <strong>Pulga</strong> (también las pulgas de las ratas)</td><td><strong>Tifus</strong>. Las pulgas de las ratas también llevan la <strong>peste bubónica</strong>.</td><td>En animales domésticos y de corral.</td></tr>
+  <tr><td>🪳 <strong>Chinche <em>Triatoma dimidiata</em></strong></td><td><strong>Mal de Chagas</strong> (causado por un parásito).</td><td>—</td></tr>
+  <tr><td>🕷️ <strong>Garrapata</strong></td><td><strong>Enfermedad de Lyme</strong>.</td><td>En animales domésticos y de corral.</td></tr>
+  <tr><td>🪳 <strong>Cucaracha</strong></td><td><strong>Alergias</strong>.</td><td>Basureros, calles y jardines.</td></tr>
+  <tr><td>🪰 <strong>Mosca</strong></td><td>Parásitos que causan <strong>enfermedades intestinales</strong> (de la panza).</td><td>Se reproduce en la <strong>basura</strong> y en los <strong>excrementos</strong> (popó).</td></tr>
+  <tr><td>🐭 <strong>Ratón / rata</strong></td><td><strong>Leptospirosis</strong>, por medio de sus <strong>orines</strong>.</td><td>Basureros, calles y jardines.</td></tr>
+  <tr><td>🐜 <strong>Piojo</strong></td><td><strong>Infección</strong> en el cuero cabelludo.</td><td>En la cabeza de algunas personas.</td></tr>
+</table>
+
+<h4>🍖 Animales que afectan los alimentos</h4>
+<ul>
+  <li>La <strong>toxoplasmosis</strong> y algunos parásitos se transmiten por comer <strong>carne mal cocinada</strong>.</li>
+  <li>La <strong>leptospirosis</strong> se puede adquirir cuando los alimentos tocan la <strong>orina de las ratas</strong>.</li>
+</ul>
+
+<h4>🌽 Animales que afectan la agricultura</h4>
+<p>Algunos animales dañan los <strong>cultivos</strong>: la planta, la raíz o el fruto. Por ejemplo, insectos como <strong>hormigas</strong>, <strong>chinches</strong> y <strong>langostas</strong>, y animales como los <strong>mapaches</strong>. Si no se controlan a tiempo, pueden arruinar las <strong>cosechas</strong>.</p>
+
+<h3>¿Cómo evitar que se multipliquen los animales dañinos?</h3>
+<p>Si hay muchos mosquitos, ratas, chinches, zancudos y garrapatas, se esparcen más enfermedades. Por eso necesitamos buenos hábitos de <strong>limpieza</strong> e <strong>higiene</strong>:</p>
+<ul>
+  <li>🏠 Mantener <strong>limpios</strong> la casa, la escuela y la comunidad. Bañarse todos los días y lavarse las manos después de ir al baño y antes de comer.</li>
+  <li>🥦 Lavar muy bien las <strong>frutas y verduras</strong> y guardar las <strong>carnes en el congelador</strong>.</li>
+  <li>🪣 <strong>No dejar que se acumule agua</strong> en recipientes sin tapa, canoas o llantas viejas. Así no se crían mosquitos.</li>
+  <li>🗑️ Poner la basura en <strong>basureros con tapa</strong> y no desperdiciar frutas y verduras (allí pueden crecer mosquitos).</li>
+  <li>🐶 Bañar a las <strong>mascotas</strong>, tener sus <strong>vacunas al día</strong> y llevarlas al <strong>veterinario</strong> por lo menos una vez al año.</li>
+</ul>
+<div class="recuerda"><b>📌 Recuerda</b>
+  <ul>
+    <li><em>Aedes aegypti</em> → dengue, zika, chikungunya. Se cría en <strong>agua estancada</strong>.</li>
+    <li><em>Anopheles</em> → malaria. Chinche → mal de Chagas. Rata → leptospirosis.</li>
+  </ul>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="u6">
+<h2>🌳 6. Los ambientes naturales</h2>
+
+<h3>¿Qué es el ambiente natural?</h3>
+<p>Los lugares donde viven los seres vivos se llaman <strong>ambientes naturales</strong>.</p>
+<p>En un ambiente natural hay <strong>seres vivos</strong> y también <strong>cosas sin vida</strong>, como las <strong>rocas</strong>, el <strong>agua</strong>, el <strong>suelo</strong>, el <strong>aire</strong> y la <strong>luz del sol</strong>.</p>
+<table>
+  <tr><th>Factores bióticos (con vida)</th><th>Factores abióticos (sin vida)</th></tr>
+  <tr><td>🌿 Plantas, 🍄 hongos, 🐾 animales y 🦠 microorganismos.</td><td>🪨 Suelo, 🌬️ aire, ☀️ luz solar, 💧 agua.</td></tr>
+</table>
+
+<h4>Seres vivos y seres no vivos</h4>
+<ul>
+  <li><strong>Seres vivos:</strong> animales, plantas, árboles, insectos, personas.</li>
+  <li><strong>Seres no vivos:</strong> piedras, basurero, lapicero, espejo, casa.</li>
+</ul>
+<p>Los seres vivos <strong>nacen, crecen, se reproducen y mueren</strong>.</p>
+
+<h4>Datos importantes</h4>
+<ul>
+  <li>🌱 Las plantas necesitan <strong>agua</strong> y <strong>luz del sol</strong> para crecer y desarrollarse.</li>
+  <li>☀️ Las plantas necesitan la <strong>luz del sol</strong> para <strong>fabricar su propio alimento</strong>.</li>
+  <li>🌳 Las plantas son necesarias para la <strong>respiración</strong> de muchos seres vivos (nos dan oxígeno).</li>
+  <li>🐸 Las ranas viven <strong>en el agua y en la tierra</strong>.</li>
+  <li>🐟 Los peces viven <strong>solo en el agua</strong>.</li>
+  <li>🦠 Los <strong>microorganismos</strong>, como las <strong>bacterias</strong> y los <strong>protozoos</strong>, solo se pueden ver con un <strong>microscopio</strong>.</li>
+  <li>🐸🦋 Ojo: el <strong>sapo no es un insecto</strong>, es un <strong>anfibio</strong>. La <strong>mariposa sí es un insecto</strong>.</li>
+</ul>
+
+<h4>¿Qué comen los animales?</h4>
+<table>
+  <tr><th>Tipo</th><th>¿Qué come?</th><th>Ejemplo</th></tr>
+  <tr><td>🦁 <strong>Carnívoro</strong></td><td>Otros <strong>animales</strong>.</td><td>Jaguar, león.</td></tr>
+  <tr><td>🐄 <strong>Herbívoro</strong></td><td><strong>Plantas</strong>.</td><td>Vaca, conejo.</td></tr>
+  <tr><td>🐻 <strong>Omnívoro</strong></td><td><strong>Plantas y animales</strong>.</td><td>Mapache, persona.</td></tr>
+</table>
+
+<h3>¿Qué tipos de ambientes existen?</h3>
+<p>Cada ser vivo tiene características que le permiten vivir en su ambiente. El ambiente le da <strong>agua</strong>, <strong>alimento</strong> y <strong>refugio</strong> (un lugar para protegerse): todo lo necesario para <strong>sobrevivir</strong>.</p>
+<p>Los ambientes se agrupan en dos tipos:</p>
+<table>
+  <tr><th>Ambientes acuáticos 🌊</th><th>Ambientes terrestres 🏞️</th></tr>
+  <tr>
+    <td>Lugares <strong>cubiertos de agua</strong>: ríos, lagos y océanos. Hay animales que <strong>nadan</strong>, como los peces, y también <strong>algas</strong>.</td>
+    <td>Lugares en <strong>tierra firme</strong>: desiertos, selvas, pastizales y muchos más. Hay animales que <strong>caminan, vuelan o se arrastran</strong>, y también <strong>plantas</strong>.</td>
+  </tr>
+</table>
+
+<h3>Ambientes terrestres</h3>
+<h4>¿Cómo son los maizales, los pastizales y los desiertos?</h4>
+<table>
+  <tr><th>Ambiente</th><th>¿Cómo es?</th><th>¿Quién vive ahí?</th></tr>
+  <tr><td>🌽 <strong>Maizal o milpa</strong></td><td>Terreno <strong>cultivado con maíz</strong> por las personas. <strong>Cálido y húmedo.</strong></td><td>Insectos, ratones silvestres y aves que comen granos.</td></tr>
+  <tr><td>🌾 <strong>Pastizal</strong></td><td><strong>Muchas hierbas y pocos árboles.</strong> Puede ser natural (<strong>praderas</strong>, <strong>sabanas</strong>) o hecho por las personas (<strong>potreros</strong>). <strong>Cálido y húmedo.</strong></td><td>En la sabana africana: jirafas, elefantes, cebras, leones. En los potreros de Costa Rica: ganado (vacas, toros, bueyes), insectos, aves y serpientes.</td></tr>
+  <tr><td>🌵 <strong>Desierto</strong></td><td>Cubierto de <strong>rocas y arena</strong>. Plantas: <strong>cactus</strong> y arbustos con espinas. Casi todos son <strong>muy cálidos y secos</strong>: llueve muy poco.</td><td>Escorpiones, camellos, suricatos, roedores y serpientes.</td></tr>
+</table>
+
+<h4>¿Qué caracteriza los bosques y los páramos?</h4>
+<table>
+  <tr><th>Ambiente</th><th>¿Cómo es?</th><th>¿Quién vive ahí?</th></tr>
+  <tr><td>🌳 <strong>Bosque</strong></td><td><strong>Árboles muy altos</strong>, musgos, helechos y orquídeas. Puede ser lluvioso o seco, cálido o frío. En Costa Rica hay más <strong>bosques lluviosos</strong>, que son <strong>cálidos</strong>. Ejemplo: Parque Nacional <strong>Braulio Carrillo</strong>.</td><td>Dantas, iguanas, jaguares, distintos monos, insectos, serpientes y aves.</td></tr>
+  <tr><td>⛰️ <strong>Páramo</strong></td><td>Hierbas, arbustos pequeños y musgos. <strong>Húmedo y lluvioso</strong>, con <strong>mucho viento</strong>. De día puede ser cálido y de noche <strong>muy frío</strong>. Está <strong>muy alto, cerca de la cima de las montañas</strong>.</td><td>Pocos animales: insectos, arañas, coyotes, conejos, ratones, lagartijas, armadillos y salamandras.</td></tr>
+</table>
+
+<h3>Ambientes acuáticos</h3>
+<h4>🌊 Agua salada: manglares, arrecifes de coral y océanos</h4>
+<p>Estos ambientes tienen <strong>mucha sal</strong> en el agua. Por eso se llaman <strong>ambientes acuáticos de agua salada</strong>.</p>
+<table>
+  <tr><th>Ambiente</th><th>¿Cómo es?</th><th>¿Quién vive ahí?</th></tr>
+  <tr><td>🪸 <strong>Arrecife de coral</strong></td><td><strong>Poco profundo</strong>, cerca de la costa. Aguas <strong>cálidas</strong>. Se forma por la unión de <strong>pequeños animales</strong> (los corales).</td><td>Muchos peces, medusas, estrellas de mar, esponjas, corales y pulpos.</td></tr>
+  <tr><td>🐋 <strong>Océano</strong></td><td><strong>Grandes masas de agua.</strong></td><td>Algas, peces, pulpos, tortugas marinas, serpientes marinas, delfines, ballenas y tiburones.</td></tr>
+  <tr><td>🌿 <strong>Manglar</strong></td><td>Donde se <strong>mezcla el agua dulce</strong> de los ríos <strong>con el agua salada</strong> del mar. Hay <strong>árboles de mangle</strong> con raíces dentro del agua.</td><td>En las raíces se refugian camarones, cangrejos, peces y ostras. Muchas aves comen ahí.</td></tr>
+</table>
+
+<h4>🏞️ Agua dulce: ríos, lagos y fuentes termales</h4>
+<p>Estos ambientes tienen <strong>poca sal</strong> en el agua. Se llaman <strong>ambientes acuáticos de agua dulce</strong>.</p>
+<table>
+  <tr><th>Ambiente</th><th>¿Cómo es?</th><th>¿Quién vive ahí?</th></tr>
+  <tr><td>🏞️ <strong>Río</strong></td><td>Corriente de agua que <strong>se mueve siempre</strong>. Muchos nacen en lo alto de las montañas y llegan hasta el mar.</td><td>Algas, plantas acuáticas y muchos tipos de peces.</td></tr>
+  <tr><td>🪷 <strong>Lago y laguna</strong></td><td>El agua está <strong>estancada</strong>: quieta o con muy poca corriente.</td><td>Algas, plantas acuáticas, insectos, cangrejos, aves y peces.</td></tr>
+  <tr><td>♨️ <strong>Fuente termal</strong></td><td>El agua está <strong>caliente</strong>, porque casi siempre está cerca de un <strong>volcán</strong>. Algunas tienen barro y chorros de vapor llamados <strong>fumarolas</strong>.</td><td>Seres microscópicos, como ácaros y bacterias.</td></tr>
+</table>
+
+<h3>¿Qué causa la contaminación ambiental?</h3>
+<p>Hay <strong>contaminación ambiental</strong> cuando el <strong>agua</strong>, el <strong>aire</strong> y el <strong>suelo</strong> se ensucian con basura y sustancias dañinas. Algunas causas:</p>
+<ul>
+  <li>🚱 Echar <strong>aguas negras</strong> (aguas sucias de los baños), <strong>detergentes</strong> y otras sustancias químicas a los ríos y mares.</li>
+  <li>🪓 Cortar los árboles de los bosques. Esto se llama <strong>deforestación</strong> y daña mucho el suelo y a los seres vivos.</li>
+  <li>🏭 El <strong>humo</strong> de las fábricas, los carros y las fogatas ensucia el aire.</li>
+  <li>🗑️ <strong>Tirar basura</strong> en calles, parques, lotes y cerca de los ríos.</li>
+</ul>
+
+<h3>¿Cuáles son las consecuencias de la contaminación?</h3>
+<ul>
+  <li>☠️ Jabones, aceites, fertilizantes y otras sustancias dañan el aire, el agua y el suelo. Esto <strong>enferma o mata</strong> a personas y otros seres vivos.</li>
+  <li>🤢 El ambiente se daña y hay <strong>malos olores</strong>. Los seres vivos <strong>mueren</strong> o tienen que <strong>irse a otros lugares</strong>.</li>
+  <li>🪰 La basura al aire libre hace que crezcan animales que <strong>esparcen enfermedades</strong>.</li>
+  <li>💧 Se dañan los ríos y hay <strong>menos agua potable</strong> (agua para tomar) para todos.</li>
+</ul>
+
+<h3>¿Cómo podemos cuidar el ambiente?</h3>
+<p>Las personas también somos parte de la naturaleza. De ella obtenemos <strong>agua</strong>, <strong>alimentos</strong> y <strong>refugio</strong>. Por eso debemos cuidarla:</p>
+<ul>
+  <li>🌳 <strong>Sembrar árboles</strong> de nuestra región y cuidarlos. No quemar ni cortar los bosques.</li>
+  <li>🧹 Participar en <strong>campañas de limpieza</strong>. No tirar basura al suelo, a los ríos ni al mar.</li>
+  <li>♻️ Practicar las <strong>tres R</strong>: <strong>reutilizar</strong>, <strong>reducir</strong> y <strong>reciclar</strong>.</li>
+  <li>📞 <strong>Denunciar</strong> ante el Ministerio de Ambiente (MINAE) las acciones que dañan la naturaleza.</li>
+</ul>
+
+<h3>¡Cuidemos todos los ambientes naturales!</h3>
+<p>Cada lugar tiene vida y todos son importantes. ¡Pequeñas acciones hacen una gran diferencia!</p>
+<table>
+  <tr><th>Ambiente</th><th>¿Qué es?</th><th>¿Cómo lo cuido?</th></tr>
+  <tr><td>🏞️ <strong>Terrestres</strong></td><td>Lugares en la tierra con animales y plantas: bosques, praderas, montañas y parques.</td><td>No dañes árboles ni plantas. No atrapes ni molestes a los animales. Llévate tu basura. No hagas fogatas en lugares no permitidos.</td></tr>
+  <tr><td>🌊 <strong>Acuáticos</strong></td><td>Ríos, lagos, mares y océanos, con peces, tortugas, corales y más.</td><td>No tires basura ni plásticos al agua. Respeta la vida marina y los corales. No desperdicies el agua.</td></tr>
+  <tr><td>🌿 <strong>Manglares</strong></td><td>Bosques en la orilla del mar que <strong>protegen la costa</strong>. Viven peces, cangrejos y aves.</td><td>No tires basura en el manglar ni en la playa. No cortes los árboles ni dañes sus raíces. Evita la pesca ilegal. Ayuda a mantenerlos limpios.</td></tr>
+  <tr><td>🌲 <strong>Bosques y ríos</strong></td><td>Hogar de muchos animales y plantas. Nos dan <strong>agua limpia</strong>.</td><td>Cuida los árboles y evita la tala ilegal. No contamines ríos ni quebradas. Respeta a los animales. Mantén limpios los senderos.</td></tr>
+</table>
+<p><strong>La naturaleza nos da vida… ¡Cuidémosla hoy para un mejor mañana! Respeta, cuida, protege. ¡Haz la diferencia!</strong></p>
+
+<div class="recuerda"><b>📌 Recuerda</b>
+  <ul>
+    <li><strong>Bióticos</strong> = con vida. <strong>Abióticos</strong> = sin vida (suelo, aire, luz, agua).</li>
+    <li>Agua salada: <strong>manglar, arrecife, océano</strong>. Agua dulce: <strong>río, lago, fuente termal</strong>.</li>
+    <li><strong>Deforestación</strong> = cortar los árboles del bosque.</li>
+    <li>Las tres R: <strong>reducir, reutilizar, reciclar</strong>.</li>
+  </ul>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="u7">
+<h2>🍎 7. Los alimentos</h2>
+
+<h3>¿De dónde vienen los alimentos?</h3>
+<p>Para crecer y estar sanos comemos <strong>alimentos</strong>. Los alimentos nos dan <strong>energía</strong> para jugar y aprender, ayudan al <strong>crecimiento</strong> del cuerpo y a mantener la <strong>salud</strong>.</p>
+<table>
+  <tr><th>Origen</th><th>¿De dónde viene?</th><th>Ejemplos</th></tr>
+  <tr><td>🥕 <strong>Vegetal</strong></td><td>De las <strong>plantas</strong>.</td><td>Verduras, frutas y granos.</td></tr>
+  <tr><td>🥚 <strong>Animal</strong></td><td>De los <strong>animales</strong> o lo que ellos producen.</td><td>Huevos, leche, pescado y carne.</td></tr>
+  <tr><td>🧂 <strong>Mineral</strong></td><td>Directamente de la <strong>naturaleza</strong>.</td><td>El agua y la sal.</td></tr>
+</table>
+
+<h3>¿Qué nos dan los alimentos?</h3>
+<p>Según lo que hacen en nuestro cuerpo, los alimentos se clasifican en <strong>3 grupos</strong>:</p>
+<table>
+  <tr><th>Grupo</th><th>¿Qué hace?</th><th>Ejemplos</th></tr>
+  <tr><td>💪 <strong>Constructores</strong></td><td>Ayudan al cuerpo a <strong>crecer sano y fuerte</strong>. <strong>Construyen y reparan</strong> músculos y huesos.</td><td>Pollo, pescado, queso, leche, lentejas y frijoles. (Alimentos de origen animal, lácteos y leguminosas).</td></tr>
+  <tr><td>⚡ <strong>Energéticos</strong></td><td>Nos dan <strong>energía</strong> para jugar, aprender y hacer las actividades del día.</td><td><strong>Cereales</strong> y alimentos harinosos: plátano, yuca, papa, arroz, avena. También <strong>grasas saludables</strong>: aguacate, nueces, aceite de oliva.</td></tr>
+  <tr><td>🛡️ <strong>Reguladores</strong> (o <strong>protectores</strong>)</td><td>Nos dan <strong>vitaminas y minerales</strong>.</td><td><strong>Frutas y verduras.</strong></td></tr>
+</table>
+
+<h3>Los grupos alimenticios</h3>
+<table>
+  <tr><th>Grupo</th><th>¿Para qué nos sirve?</th></tr>
+  <tr><td>🍓 <strong>Frutas y verduras</strong></td><td>Nos dan <strong>vitaminas</strong>.</td></tr>
+  <tr><td>🍞 <strong>Cereales</strong></td><td>Nos dan <strong>energía</strong>.</td></tr>
+  <tr><td>🍗 <strong>Alimentos de origen animal</strong></td><td>Nos ayudan a <strong>crecer</strong>.</td></tr>
+  <tr><td>🧀 <strong>Lácteos</strong></td><td><strong>Fortalecen los huesos</strong>.</td></tr>
+  <tr><td>🫘 <strong>Leguminosas</strong> (frijoles, lentejas)</td><td>Nos dan <strong>fuerza</strong>.</td></tr>
+</table>
+
+<h3>¿Por qué los alimentos son importantes?</h3>
+<ul>
+  <li>Nos dan lo necesario para que el cuerpo <strong>crezca y se desarrolle</strong> bien.</li>
+  <li>Nos ayudan a tener buenas <strong>defensas</strong> contra las enfermedades.</li>
+</ul>
+<div class="palabra"><b>📖 Palabras clave</b>
+  <ul>
+    <li><strong>Alimentación saludable:</strong> comer los alimentos en las <strong>cantidades necesarias</strong>.</li>
+    <li><strong>Dieta:</strong> la <strong>cantidad y el tipo</strong> de alimentos que come una persona según lo que necesita.</li>
+  </ul>
+</div>
+
+<h3>¿Qué afecta la calidad de los alimentos?</h3>
+<p>Los alimentos deben estar en <strong>buen estado</strong>, si no, nos pueden <strong>enfermar</strong>. Los alimentos pierden calidad cuando:</p>
+<ul>
+  <li>🦠 Se guardan en lugares <strong>sucios</strong> o <strong>muy húmedos</strong>.</li>
+  <li>🧼 No seguimos hábitos de <strong>higiene</strong>, como lavarnos las manos después de ir al baño.</li>
+  <li>🥬 <strong>No lavamos</strong> las frutas y verduras.</li>
+  <li>🚱 Se usan <strong>aguas sucias</strong> para regar las huertas.</li>
+  <li>🥩 <strong>No se refrigeran</strong> alimentos como la <strong>carne</strong>, el <strong>pollo</strong> y la <strong>leche</strong>.</li>
+</ul>
+
+<h3>Cuidado del cuerpo y alimentación</h3>
+<ul>
+  <li>🥗 Comer <strong>saludable</strong>.</li>
+  <li>🍽️ Tener la <strong>mesa y las manos limpias</strong>.</li>
+</ul>
+<div class="recuerda"><b>📌 Recuerda</b>
+  <ul>
+    <li>Origen: <strong>vegetal, animal, mineral</strong>.</li>
+    <li><strong>Constructores</strong> → crecer. <strong>Energéticos</strong> → energía. <strong>Reguladores</strong> → vitaminas y minerales.</li>
+  </ul>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="u8">
+<h2>😊 8. La salud, la convivencia y el desarrollo humano</h2>
+
+<h3>¿Las relaciones con las personas afectan la salud?</h3>
+<p>¡Sí! Cómo nos tratan los demás, y cómo tratamos a los demás, cambia cómo se siente nuestro cuerpo.</p>
+<ul>
+  <li>🦁 <strong>El cuerpo se pone “en alerta”.</strong> Cuando alguien nos trata mal, el cuerpo cree que hay un peligro, como si hubiera un león cerca. El <strong>corazón late muy rápido</strong> y los <strong>músculos se ponen tensos</strong>. Si pasa seguido, el cuerpo se <strong>cansa</strong> porque nunca descansa tranquilo.</li>
+  <li>🤕 <strong>Dolores de estómago y de cabeza.</strong> ¿Has sentido un “<strong>nudo en el estómago</strong>” cuando estás triste o asustado por una pelea? El <strong>cerebro</strong> y el <strong>estómago</strong> están muy conectados. Cuando no estamos felices con amigos o familia, el cuerpo nos avisa con dolores de cabeza o sin ganas de comer.</li>
+  <li>🛡️ <strong>Las defensas del cuerpo bajan.</strong> Estar triste o enojado mucho tiempo debilita el <strong>sistema inmune</strong>. El sistema inmune es como un <strong>ejército de soldados invisibles</strong> que nos defiende de la gripe y otras enfermedades. Si nuestras relaciones son malas, ese ejército “se queda dormido” y nos enfermamos más.</li>
+  <li>😴 <strong>Problemas para dormir.</strong> Si nos acostamos pensando en algo feo que nos dijeron o en una pelea, al cerebro le cuesta “apagarse”. No dormimos bien y al otro día estamos <strong>cansados</strong> y de <strong>mal humor</strong>.</li>
+</ul>
+
+<h3>¿Cómo podemos cuidar nuestra salud?</h3>
+<p>Así como una planta necesita agua y sol, nosotros necesitamos:</p>
+<ul>
+  <li>💬 <strong>Palabras amables:</strong> nos ayudan a sentirnos <strong>seguros</strong>.</li>
+  <li>🤗 <strong>Abrazos y risas:</strong> sueltan en el cuerpo una “medicina mágica” natural llamada <strong>endorfinas</strong>.</li>
+  <li>🗣️ <strong>Hablar de lo que sentimos:</strong> si alguien nos trata mal, contarlo a una <strong>persona de confianza</strong> (la maestra, mamá o papá) ayuda a que el “nudo” en el estómago se deshaga.</li>
+</ul>
+
+<h3>Normas de convivencia</h3>
+<p>Para que en la casa, la escuela y la comunidad todo sea agradable, debemos cumplir las <strong>normas de convivencia</strong>. Son <strong>reglas</strong> que nos ayudan a tener <strong>relaciones saludables</strong> con las demás personas.</p>
+<p><strong>En la escuela debemos:</strong></p>
+<ul>
+  <li>✋ <strong>Levantar la mano</strong> antes de hablar y <strong>respetar el turno</strong> de los compañeros y profesores.</li>
+  <li>🗣️ <strong>Hablar sin gritar</strong> y esperar nuestro turno.</li>
+  <li>⏰ <strong>Llegar a tiempo</strong> a las lecciones y entregar los trabajos a tiempo.</li>
+  <li>🧹 Mantener el <strong>aula limpia</strong> y cuidar el material escolar: libros, pupitres, computadoras, paredes.</li>
+  <li>🫶 Usar un <strong>lenguaje amable</strong>, no poner <strong>apodos ofensivos</strong> e incluir a todos (compañerismo <strong>sin exclusiones</strong>).</li>
+  <li>🤝 <strong>Respetar</strong> las opiniones, la apariencia, los gustos y las cosas de los demás.</li>
+  <li>📵 Tener los <strong>celulares en silencio</strong> en clases, hospitales y bibliotecas.</li>
+  <li>🧽 Mantener limpio el espacio que compartimos con compañeros, familia y comunidad.</li>
+</ul>
+
+<h3>¿Cómo prevenir accidentes?</h3>
+<p>Cuando nuestro cuerpo y nuestra mente se sienten bien y funcionan bien, tenemos <strong>buena salud</strong>. Para cuidarla, hay que <strong>evitar accidentes</strong>.</p>
+<h4>🏠 En la casa</h4>
+<ul>
+  <li>No toques objetos <strong>calientes</strong> o <strong>afilados</strong> sin un adulto.</li>
+  <li>Usa los aparatos eléctricos con las <strong>manos secas</strong>.</li>
+  <li><strong>Mastica bien</strong> la comida y come despacio.</li>
+  <li>No juegues con <strong>detergentes</strong> ni <strong>insecticidas</strong>, y nunca los tomes.</li>
+</ul>
+<h4>🏫 En la escuela y la comunidad</h4>
+<ul>
+  <li>🚦 Mira a <strong>ambos lados</strong> antes de cruzar la calle y respeta los <strong>semáforos</strong>.</li>
+  <li>⛑️ Usa <strong>casco</strong> y <strong>rodilleras</strong> cuando hagas deporte.</li>
+</ul>
+
+<h3>¿Cómo prevenir enfermedades?</h3>
+<p>A veces el cuerpo no funciona bien. Muchas veces pasa porque entran seres muy pequeños, como los <strong>virus</strong> o las <strong>bacterias</strong>. Cuando el cuerpo no funciona bien, decimos que tenemos una <strong>enfermedad</strong>. Podemos sentir malestar, <strong>dolor</strong>, <strong>cansancio</strong> o <strong>fiebre</strong>, o sentirnos mal emocionalmente. El cuerpo no está al 100 %.</p>
+<p><strong>Para evitar enfermedades:</strong></p>
+<ul>
+  <li>🧼 <strong>Hábitos de higiene:</strong> lavarse las manos, <strong>cepillarse los dientes</strong> (cuatro veces al día) y <strong>bañarse todos los días</strong>.</li>
+  <li>🥦 <strong>Comer sano.</strong></li>
+  <li>⚽ Hacer <strong>actividad física</strong>: jugar con amigos, hacer deporte o caminar todos los días.</li>
+  <li>💉 Tener las <strong>vacunas completas</strong>: protegen al cuerpo de enfermedades.</li>
+</ul>
+
+<h3>¿Qué debo hacer si estoy enfermo?</h3>
+<ul>
+  <li>👩‍⚕️ Ir al <strong>médico</strong>.</li>
+  <li>🧼 <strong>Lavarse las manos</strong> muchas veces.</li>
+  <li>🛌 Estar en <strong>reposo</strong> (descansar).</li>
+  <li>🥤 Tomar <strong>mucho líquido</strong>.</li>
+  <li>🤧 Usar <strong>pañuelos desechables</strong> y tirarlos a la basura.</li>
+  <li>💊 Tomar las <strong>medicinas de la receta</strong> que da el doctor.</li>
+</ul>
+
+<h3>Etapas del desarrollo humano</h3>
+<p>Desde que nacemos hasta que somos adultos, cambian nuestro cuerpo, nuestros gustos y nuestras actividades. Estos cambios se llaman <strong>etapas del desarrollo humano</strong>.</p>
+<table>
+  <tr><th>Etapa</th><th>Edad</th><th>¿Qué pasa?</th></tr>
+  <tr><td>🤰 <strong>Etapa prenatal</strong></td><td>Desde la <strong>fecundación</strong> hasta el <strong>nacimiento</strong>.</td><td>El bebé crece y se desarrolla en el <strong>útero</strong> (la panza) de la mamá.</td></tr>
+  <tr><td>👶 <strong>Infancia</strong></td><td>Desde que <strong>nacemos</strong> hasta los <strong>12 años</strong>.</td><td><strong>Aprendemos muy rápido.</strong> Desarrollamos el lenguaje, el pensamiento, los afectos y la forma de relacionarnos. Aprendemos a <strong>gatear, hablar, comer solos y escribir</strong>. Necesitamos el <strong>cuidado de los adultos</strong>.</td></tr>
+  <tr><td>🧑 <strong>Adolescencia</strong></td><td>De los <strong>12</strong> a los <strong>20 años</strong>.</td><td>Se desarrollan los <strong>gustos e intereses</strong> propios. Se va al <strong>colegio</strong>. Hay cambios en el cuerpo y en los órganos sexuales: a los hombres les <strong>cambia la voz</strong> y a las mujeres se les <strong>ensanchan las caderas</strong>.</td></tr>
+  <tr><td>🧑‍💼 <strong>Adultez</strong></td><td>De los <strong>20</strong> a los <strong>65 años</strong>.</td><td>La persona tiene retos de <strong>estudio y trabajo</strong>. Su personalidad y su carácter se vuelven <strong>firmes</strong>. Se divide en dos partes (ver abajo).</td></tr>
+  <tr><td>👴 <strong>Adultez mayor</strong> (vejez)</td><td>De los <strong>65 años</strong> en adelante.</td><td>Es la <strong>etapa final</strong>. Hay más <strong>tiempo libre</strong> y se pasa más tiempo en casa. Se pierden algunas capacidades, pero hay mucha <strong>experiencia, sabiduría y conocimientos</strong>.</td></tr>
+</table>
+<p><strong>La adultez se divide en:</strong></p>
+<ul>
+  <li><strong>Adultez temprana</strong> o <strong>juventud</strong>: de los <strong>20 a los 30 años</strong>. Las personas son <strong>totalmente independientes</strong> y buscan <strong>pareja</strong>.</li>
+  <li><strong>Adultez media</strong> o <strong>madurez</strong>: de los <strong>30 a los 65 años</strong>. Muchas personas <strong>tienen hijos</strong>.</li>
+</ul>
+<div class="recuerda"><b>📌 Recuerda</b>
+  <ul>
+    <li>Orden: <strong>prenatal → infancia → adolescencia → adultez → adultez mayor</strong>.</li>
+    <li>Los seres vivos <strong>nacen, crecen, se reproducen y mueren</strong>.</li>
+    <li>Las <strong>normas de convivencia</strong> son reglas para llevarnos bien con los demás.</li>
+  </ul>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="notas">
+<h2>📝 Notas para adultos (sobre el material original)</h2>
+<div class="nota">
+<ul>
+  <li><strong>Error en el apunte:</strong> el cuaderno dice “Los sapos y las mariposas son insectos.” Es falso: el sapo es un <strong>anfibio</strong>; la mariposa sí es insecto. Probablemente venía de un ejercicio de verdadero/falso junto a las otras frases de esa página (“Las ranas habitan en el agua como en la tierra”, “Los peces habitan únicamente en el agua”, etc.). En este documento se presenta el dato correcto. Es una buena pregunta de verdadero/falso para la app.</li>
+  <li><strong>Frase fuera de lugar:</strong> “No refrigerar alimentos como la carne, el pollo y la leche” aparecía bajo “¿Qué es el ambiente natural?”. Pertenece a “¿Qué afecta la calidad de los alimentos?” y se movió allí.</li>
+  <li><strong>Nombre del ministerio:</strong> el material dice “Ministerio del Ambiente, Energía y Telecomunicaciones” (nombre antiguo, MINAET). Hoy es el <strong>Ministerio de Ambiente y Energía (MINAE)</strong>. Si el examen usa el nombre del cuaderno, aceptar ambos.</li>
+  <li><strong>Edades que se solapan:</strong> el cuaderno da “Juventud: 20 a 30 años” y también “adultez temprana hasta los 30”. Aquí se presentan como la misma subetapa de la adultez.</li>
+  <li><strong>Título:</strong> la transcripción dice “¿Cómo se produce trabajo?”; el libro dice “¿Cuándo se produce trabajo?”. Se usó el del libro.</li>
+  <li><strong>Pie de foto incompleto:</strong> “Páramo parque Nacional …” está cortado en el original; se omitió el nombre del parque.</li>
+  <li><strong>Ejemplos añadidos:</strong> algunos ejemplos que no estaban en el material se añadieron para aclarar (carnívoro/herbívoro/omnívoro, ideas para ahorrar agua, la tabla de “gana o pierde calor”). Todo lo demás viene del material.</li>
+  <li><strong>Cepillado:</strong> el material dice “cepillarse los dientes (cuatro veces)”; se dejó tal cual.</li>
+</ul>
+</div>
+</section>
+
+</main>
+</body>
+</html>
