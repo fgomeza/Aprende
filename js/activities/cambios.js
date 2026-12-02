@@ -1,7 +1,9 @@
 // Triangle of states with six tappable arrows.
 window.ACTIVITIES = window.ACTIVITIES || {};
-window.ACTIVITIES.cambios = { title: 'Cambios', emoji: '🔄', render: function (root, topic) {
-  var el = UI.el;
+window.ACTIVITIES.cambios = { title: 'Cambios', emoji: '🔄',
+  has: function (t) { return (t.extras || []).indexOf('cambios') >= 0; },
+  render: function (root, topic) {
+  var el = UI.el, timer = 0;
   // Position of each state and each arrow button, in % of the board.
   var at = { gas: [50, 11], solido: [13, 88], liquido: [87, 88] };
   var spot = { sublimacion: [11, 45, -60], deposicion: [36, 60, 120], evaporacion: [64, 60, -120],
@@ -61,9 +63,9 @@ window.ACTIVITIES.cambios = { title: 'Cambios', emoji: '🔄', render: function 
       mover.textContent = f.emoji;
       mover.animate([Object.assign({ opacity: 1 }, pos(c.from)), Object.assign({ opacity: 1 }, pos(c.to))],
         { duration: 1100, easing: 'ease-in-out' });
-      var swap = setTimeout(function () { mover.textContent = t.emoji; }, 600);
-      clearTimeout(showChange.t); showChange.t = swap;
+      clearTimeout(timer);
+      timer = setTimeout(function () { mover.textContent = t.emoji; }, 600);
     }
   }
-  return function () { clearTimeout(showChange.t); };
+  return function () { clearTimeout(timer); };
 } };

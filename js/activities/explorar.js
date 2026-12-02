@@ -1,6 +1,8 @@
 // Water particles driven by temperature. Solid-gas changes are not possible here.
 window.ACTIVITIES = window.ACTIVITIES || {};
-window.ACTIVITIES.explorar = { title: 'Explorar', emoji: '🔬', render: function (root, topic) {
+window.ACTIVITIES.explorar = { title: 'Explorar', emoji: '🔬',
+  has: function (t) { return (t.extras || []).indexOf('explorar') >= 0; },
+  render: function (root, topic) {
   var el = UI.el, temp = -20, MIN = -20, MAX = 120, STEP = 20, N = 36;
   var cv = el('canvas', { width: 480, height: 280, 'aria-hidden': 'true' }), ctx = cv.getContext('2d');
   var info = el('div', { class: 'card info', 'aria-live': 'polite' });

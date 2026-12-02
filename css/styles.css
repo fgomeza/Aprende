@@ -50,9 +50,29 @@ input[type=range] { width:100%; height:56px; margin:0; accent-color:var(--warm);
 .parents div { display:grid; gap:10px; } .parents .row { display:flex; }
 @media (min-width:760px) {
   .menu { grid-template-columns:repeat(3,1fr); }
-  .tile { flex-direction:column; justify-content:center; min-height:170px; }
+  .tile { flex-direction:column; justify-content:center; min-height:170px; text-align:center; }
   .split { display:grid; grid-template-columns:440px 1fr; gap:20px; align-items:start; }
 }
 .board svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
 .board polyline { fill:none; stroke-width:3; vector-effect:non-scaling-stroke; opacity:.6; }
 .link-gana { stroke:var(--warm); } .link-pierde { stroke:var(--cold); stroke-dasharray:6 5; }
+/* Topics and generic activities */
+button.tile { width:100%; color:inherit; }
+.screen > .line > h2 { text-align:left; margin-top:12px; }
+.count { text-align:center; font-size:.85em; }
+.lesson { gap:12px; font-size:1.1rem; }
+.item { justify-items:center; text-align:center; }
+.item .emoji { font-size:3.2rem; }
+.item .line { width:100%; } .item p { font-weight:bold; text-align:center; }
+.groups { display:grid; gap:10px; }
+.group { width:100%; min-height:96px; padding:10px; border:3px solid var(--line); border-radius:20px; background:var(--card); font-weight:bold; display:grid; gap:4px; justify-items:center; align-content:center; text-align:center; }
+.group:disabled { cursor:default; color:inherit; opacity:.6; }
+.group.right { border-color:#23823f; background:#e0f5e3; opacity:1; }
+.group.picked { border-style:dashed; border-color:var(--ink); opacity:1; }
+.placed { font-size:1.4rem; min-height:1.7rem; letter-spacing:2px; }
+.steps { margin:0; padding-left:2.2rem; display:grid; gap:8px; }
+.steps:empty { display:none; }
+.steps li { padding:8px 12px; border:2px solid #23823f; border-radius:16px; background:#e0f5e3; font-weight:bold; }
+.steps li .emoji { font-size:1.6rem; margin-right:8px; vertical-align:middle; }
+.choice.picked { border-style:dashed; border-color:var(--ink); }
+@media (min-width:560px) { .groups { grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); } }

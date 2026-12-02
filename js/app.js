@@ -1,16 +1,43 @@
-// Home screen and hash navigation (#/ or #/actividad), so the Back button works.
+// Screens and hash navigation, so the Back button works:
+// #/ (topics), #/<topic> (its activities), #/<topic>/<activity>.
 (function () {
-  var app = document.getElementById('app'), topic = window.TOPICS.materia, cleanup = null;
-  var el = UI.el, order = ['cambios', 'explorar', 'recordar'];
+  var app = document.getElementById('app'), cleanup = null, el = UI.el;
+  var ORDER = ['conocer', 'clasificar', 'ordenar', 'recordar', 'cambios', 'explorar'];
+  var LEGACY = ['cambios', 'explorar', 'recordar']; // routes from before topics existed
 
-  function home(root) {
-    var nav = el('nav', { class: 'menu' });
-    order.forEach(function (id) {
-      var a = ACTIVITIES[id];
-      nav.append(el('div', { class: 'line' },
-        el('a', { class: 'tile', href: '#/' + id }, UI.emoji(a.emoji), el('span', { text: a.title })), UI.speak(a.title)));
+  // Grade and subject headings only appear once there is more than one of them.
+  function groups() {
+    var out = [];
+    CURRICULUM.forEach(function (g) {
+      g.subjects.forEach(function (s) {
+        out.push({ label: s.name + ' · ' + g.name, topics: s.topics.map(function (id) { return TOPICS[id]; }) });
+      });
     });
-    root.append(UI.line('h1', topic.title), nav, parents());
+    return out;
+  }
+  var listed = Object.create(null), own = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
+  groups().forEach(function (g) { g.topics.forEach(function (t) { listed[t.id] = t; }); });
+
+  function activitiesFor(t) {
+    return ORDER.filter(function (id) { return ACTIVITIES[id] && ACTIVITIES[id].has(t); });
+  }
+  function home(root) {
+    var gs = groups();
+    root.append(UI.line('h1', '¿Qué quieres aprender?'));
+    gs.forEach(function (g) {
+      if (gs.length > 1) root.append(UI.line('h2', g.label));
+      var nav = el('nav', { class: 'menu' });
+      g.topics.forEach(function (t) { nav.append(UI.tile('#/' + t.id, t.emoji, t.title)); });
+      root.append(nav);
+    });
+    root.append(parents());
+  }
+  function topicHome(root, t) {
+    var nav = el('nav', { class: 'menu' });
+    activitiesFor(t).forEach(function (id) {
+      nav.append(UI.tile('#/' + t.id + '/' + id, ACTIVITIES[id].emoji, ACTIVITIES[id].title));
+    });
+    root.append(UI.emoji(t.emoji), UI.line('h1', t.title), nav);
   }
   function parents() {
     var box = el('details', { class: 'parents' }, el('summary', { text: 'Para adultos' }));
@@ -30,14 +57,25 @@
   }
   function route() {
     if (cleanup) cleanup();
+    cleanup = null;
     Speech.stop();
-    var id = location.hash.replace(/^#\//, ''), known = order.indexOf(id) >= 0;
-    var a = known ? ACTIVITIES[id] : null, root = el('section', { class: 'screen ' + (known ? id : 'home') });
+    var parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+    if (parts.length === 1 && !listed[parts[0]] && LEGACY.indexOf(parts[0]) >= 0) {
+      return location.replace('#/materia/' + parts[0]);
+    }
+    var t = listed[parts[0]] || null, id = parts[1], a = t && id && own(ACTIVITIES, id) ? ACTIVITIES[id] : null;
+    var bad = parts.length > 2 || (parts.length && !t) || (id && !(a && a.has(t)));
+    if (bad) return location.replace('#/');
+
+    var root = el('section', { class: 'screen ' + (a ? id : t ? 'topic' : 'home') });
     app.replaceChildren();
-    if (a) app.append(el('a', { class: 'back', href: '#/', text: '⬅ Inicio' }));
+    if (a) app.append(el('a', { class: 'back', href: '#/' + t.id, text: '⬅ ' + t.title }));
+    else if (t) app.append(el('a', { class: 'back', href: '#/', text: '⬅ Inicio' }));
     app.append(root);
-    document.title = (a ? a.title + ' · ' : '') + topic.title;
-    cleanup = (a ? a.render(root, topic) : home(root)) || null;
+    document.title = [a && a.title, t && t.title, 'Aprende'].filter(Boolean).join(' · ');
+    if (a) cleanup = a.render(root, t) || null;
+    else if (t) topicHome(root, t);
+    else home(root);
     scrollTo(0, 0);
     var h = root.querySelector('h1');
     if (h) h.focus({ preventScroll: true });
