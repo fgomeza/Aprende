@@ -24,7 +24,7 @@ Content is organized as grade → subject → topic in `js/curriculum.js`. With 
 
 ### Topic file shape
 
-Each topic is one file, `js/topics/<id>.js`, that sets `TOPICS[id]`. `Q.mc`, `Q.cat` and `Q.vf` (in `js/content.js`) build quiz items. Choices and groups are `[id, text]`, with no emoji: answers are text only. Sort examples are `[id, text, emoji, groupId, why?]`; the emoji is the picture of the thing being sorted.
+Each topic is one file, `js/topics/<id>.js`, that sets `TOPICS[id]`. `Q.mc`, `Q.cat` and `Q.vf` (in `js/content.js`) build quiz items. Choices and groups are `[id, text]`, with no emoji: answers are text only. Sort examples are `[id, text, groupId, why?]`, also with no emoji: a picture can contradict the answer (an olive for *el aceite*, a crane for *la polea*).
 
 ```js
 TOPICS.piel = {
@@ -34,7 +34,7 @@ TOPICS.piel = {
          Q.cat(id, q, answer, categories, why),     // closed set (sólido/líquido/gaseoso…): all shown
          Q.vf(id, [[sentence, true], [sentence, false]], why)],  // one wording picked each time
   sort: [{ id, title, emoji, groups: [[id, name], …],
-           items: [[id, text, emoji, groupId, why?], …] }],      // Clasificar
+           items: [[id, text, groupId, why?], …] }],             // Clasificar
   order: [{ id, title, emoji, steps: ['First step', …] }],        // Ordenar, steps in the right order
   extras: ['cambios', 'explorar']                                  // topic-specific activities
 };
@@ -50,7 +50,7 @@ Progress ids: quiz `<topic>.<id>`, sort `<topic>.sort.<set>.<item>`, order `<top
 
 The child should remember facts, not where an answer was or what picture it had:
 
-- **Answers are text only** in Recordar, Clasificar's groups and Ordenar's steps, and there is no picture above quiz questions. Pictures stay on lesson cards, menus, and the example being sorted.
+- **Questions and answers are text only** in Recordar, Clasificar (the example and its groups) and Ordenar, also in Examen. Pictures stay only on lesson cards, menus, end screens, and Cambios/Explorar.
 - **Every option list is shuffled** each time, including Verdadero/Falso and the heat choices. Clasificar shuffles its groups once per round.
 - **`Q.mc` needs at least 4 choices**, so the three shown change. Use `Q.cat` only for a closed set of categories.
 - **Ask key facts both ways**, e.g. "¿Qué transmite el Aedes aegypti?" and "¿Qué animal transmite el dengue?".
@@ -94,10 +94,10 @@ Routes: `#/` (topics, then Examen and Mis resultados), `#/<topic>` (its activiti
 ## Behavior to preserve
 
 - **Conocer:** one card at a time, with Anterior and Siguiente. The last screen links to the topic's practice activities. Nothing is recorded.
-- **Clasificar:** 6 examples per round, one at a time; the child taps the group it belongs in. Group order is shuffled each round. Placed examples stay visible in their group. A miss returns later in the round. Only the first try is recorded. With several sets, the child picks one first.
+- **Clasificar:** 6 examples per round, one at a time; the child taps the group it belongs in. Group order is shuffled each round. Examples already sorted stay in their group as words ("La polea"). A miss returns later in the round. Only the first try is recorded. With several sets, the child picks one first.
 - **Ordenar:** the steps appear shuffled; the child taps them in order. A wrong tap shows a hint and costs nothing. The set is recorded once, as right only if there were no wrong taps.
 - **Recordar:** 6 questions per round, 2 or 3 text-only choices each, shuffled. A missed question returns in the same round, after at least two other questions, until answered correctly. If fewer than two are left, extra questions from the topic are added first; they are recorded but earn no stars. Only the first answer in a round is recorded. Up to 3 places in each round go to the items with the highest miss rate. Clasificar uses the same round rules.
-- **Examen:** the child picks at least 2 topics and 20 to 50 questions (steps of 5, up to what the topics have). Questions come from the same pools as Recordar, Clasificar and Ordenar, split evenly across the topics, favoring items missed before, shuffled. Each is asked once, with instant feedback; a column of circles (a row on phones) turns green ✓, red ✗ or amber ½. Ordenar is worth 2 points (2 with no wrong taps, 1 with one, 0 with more); everything else 1. Untimed. Leaving keeps the unfinished exam in memory while the page is open ("Continuar mi examen").
+- **Examen:** the child picks at least 2 topics and 20 to 50 questions (steps of 5, up to what the topics have). Questions come from the same pools as Recordar, Clasificar and Ordenar, split evenly across the topics, favoring items missed before, shuffled. Each is asked once, with instant feedback; circles in as many rows as fit the screen height and as many columns as needed, so they don't scroll (columns use at most 40 % of the width; a wrapped row on phones) turns green ✓, red ✗ or amber ½. Ordenar is worth 2 points (2 with no wrong taps, 1 with one, 0 with more); everything else 1. Untimed. Leaving keeps the unfinished exam in memory while the page is open ("Continuar mi examen").
 - **Exam report:** nota = round(100 × points / max), **pass at 65**; points, a kind message, points per topic, and a review accordion (green / red / amber with ✅ ❌ 🟡, only one open at a time) showing the question, the child's answer, the right answer and why. "Practicar mis errores" runs the missed questions as a practice round. Exam answers also count as practice for round picking.
 - **Mis resultados:** filter "Todo" / "Últimas 2 semanas". For the child: stars per topic (★★★ ≥ 90 %, ★★ ≥ 65 %, ★ ≥ 40 %), "Practica esto" (up to 3 subtopics under 65 % with at least 3 answers) and "¡Ya sabes!". Then exams: a bar chart of each nota with the 65 line, and a list that reopens each report. Then "Detalle para adultos": by activity, and per topic by subtopic (practice vs exam) with the most-missed questions.
 - **Cambios:** tapping an arrow shows its name, direction, heat and example. Gaining heat is 🔥 with a solid line, and losing it is ❄️ with a dashed line.

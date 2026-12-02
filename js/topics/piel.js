@@ -77,12 +77,12 @@ window.TOPICS.piel = {
   sort: [
     { id: 'cuidar', title: '¿Cuida o daña la piel?', emoji: '🧴', groups: [['cuida', 'Cuida la piel'], ['dana', 'Daña la piel']],
       items: [
-        ['banar', 'Bañarse con agua y jabón', '🛁', 'cuida'], ['protector', 'Usar protector solar', '🧴', 'cuida'],
-        ['gorra', 'Usar gorra en días de sol', '🧢', 'cuida'], ['agua', 'Tomar suficiente agua', '💧', 'cuida'],
-        ['frutas', 'Comer frutas y verduras', '🥕', 'cuida'], ['manos', 'Lavarse las manos antes de comer', '🧼', 'cuida'],
-        ['fosforos', 'Jugar con fósforos', '🔥', 'dana'], ['cloro', 'Jugar con cloro', '🧪', 'dana'],
-        ['mediodia', 'Estar mucho tiempo al sol del mediodía', '☀️', 'dana'], ['cuchillo', 'Usar cuchillos sin un adulto', '🔪', 'dana'],
-        ['sucia', 'No asear la piel', '🤢', 'dana']] }
+        ['banar', 'Bañarse con agua y jabón', 'cuida'], ['protector', 'Usar protector solar', 'cuida'],
+        ['gorra', 'Usar gorra en días de sol', 'cuida'], ['agua', 'Tomar suficiente agua', 'cuida'],
+        ['frutas', 'Comer frutas y verduras', 'cuida'], ['manos', 'Lavarse las manos antes de comer', 'cuida'],
+        ['fosforos', 'Jugar con fósforos', 'dana'], ['cloro', 'Jugar con cloro', 'dana'],
+        ['mediodia', 'Estar mucho tiempo al sol del mediodía', 'dana'], ['cuchillo', 'Usar cuchillos sin un adulto', 'dana'],
+        ['sucia', 'No asear la piel', 'dana']] }
   ]
 };
 Q.subs(window.TOPICS.piel, [

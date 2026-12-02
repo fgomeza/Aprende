@@ -49,20 +49,28 @@ window.Ask = (function () {
     },
 
     // A Clasificar example: `it` from Quiz.sortItems, `groups` in display order, `placed`
-    // maps group id → pictures already sorted this round (updated here on a right answer).
+    // maps group id → examples already sorted this round, shown as words inside each group
+    // (updated here on a right answer). No pictures: a drawing could contradict the answer.
     sort: function (host, set, it, groups, placed, opts) {
       var answered = false, names = Object.create(null);
+      // Group ids like 'constructor' must not hit Object.prototype, so only own keys count.
+      var own = function (k) { return Object.prototype.hasOwnProperty.call(placed, k) ? placed[k] : []; };
+      var chips = function (k) {
+        var box = el('span', { class: 'placed', 'aria-hidden': 'true' });
+        own(k).forEach(function (t) { box.append(el('span', { class: 'chip', text: t })); });
+        return box;
+      };
       set.groups.forEach(function (g) { names[g[0]] = g[1]; });
       var feedback = el('div', { class: 'feedback', 'aria-live': 'polite' });
       var boxes = el('div', { class: 'groups' });
       groups.forEach(function (g) {
         var b = el('button', { type: 'button', class: 'group', 'data-id': g[0], onclick: function () { pick(g, b); } },
           el('span', { text: g[1] }),
-          el('span', { class: 'placed', 'aria-hidden': 'true', text: (placed[g[0]] || []).join(' ') }));
+          chips(g[0]));
         boxes.append(el('div', { class: 'line' }, b, UI.speak(g[1])));
       });
       var h = UI.line('h1', set.title);
-      host.append(h, el('div', { class: 'card item' }, UI.emoji(it.emoji), UI.line('p', it.text)), boxes, feedback);
+      host.append(h, el('div', { class: 'card item' }, UI.line('p', it.text)), boxes, feedback);
       h.firstChild.focus();
 
       function pick(g, b) {
@@ -70,8 +78,8 @@ window.Ask = (function () {
         answered = true;
         var right = g[0] === it.group;
         if (right) {
-          (placed[g[0]] = placed[g[0]] || []).push(it.emoji);
-          b.querySelector('.placed').textContent = placed[g[0]].join(' ');
+          placed[g[0]] = own(g[0]).concat(it.text);
+          b.querySelector('.placed').replaceWith(chips(g[0]));
         }
         mark(boxes.querySelectorAll('.group'), it.group, right ? null : b);
         respond(feedback, (right ? '¡Muy bien! ' : 'Casi. ') + it.text + ': ' + names[it.group] + '. ' + it.why, opts,

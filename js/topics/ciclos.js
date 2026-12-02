@@ -90,19 +90,19 @@
     sort: [
       { id: 'nacimiento', title: '¿Cómo nace?', emoji: '🥚',
         groups: [['huevo', 'Nace de un huevo'], ['vientre', 'Crece en el vientre de su madre']],
-        items: [['serpiente', 'La serpiente', '🐍', 'huevo'], ['tortuga', 'La tortuga', '🐢', 'huevo'],
-          ['lagartija', 'La lagartija', '🦎', 'huevo'], ['pajaro', 'El pájaro', '🐦', 'huevo'],
-          ['rana', 'La rana', '🐸', 'huevo'], ['pez', 'El pez', '🐟', 'huevo'], ['mariquita', 'La mariquita', '🐞', 'huevo'],
-          ['venado', 'El venado', '🦌', 'vientre'], ['zorro', 'El zorro', '🦊', 'vientre'],
-          ['jaguar', 'El jaguar', '🐆', 'vientre'], ['ballena', 'La ballena', '🐋', 'vientre']] },
+        items: [['serpiente', 'La serpiente', 'huevo'], ['tortuga', 'La tortuga', 'huevo'],
+          ['lagartija', 'La lagartija', 'huevo'], ['pajaro', 'El pájaro', 'huevo'],
+          ['rana', 'La rana', 'huevo'], ['pez', 'El pez', 'huevo'], ['mariquita', 'La mariquita', 'huevo'],
+          ['venado', 'El venado', 'vientre'], ['zorro', 'El zorro', 'vientre'],
+          ['jaguar', 'El jaguar', 'vientre'], ['ballena', 'La ballena', 'vientre']] },
       { id: 'grupos', title: '¿Qué tipo de animal es?', emoji: '🐾', groups: GRUPO,
-        items: [['mariquita', 'La mariquita', '🐞', 'insecto'], ['mariposa', 'La mariposa', '🦋', 'insecto'],
-          ['escarabajo', 'El escarabajo', '🪲', 'insecto'], ['rana', 'La rana', '🐸', 'anfibio'],
-          ['sapo', 'El sapo', '🐸', 'anfibio'], ['serpiente', 'La serpiente', '🐍', 'reptil'],
-          ['tortuga', 'La tortuga', '🐢', 'reptil'], ['lagartija', 'La lagartija', '🦎', 'reptil'],
-          ['pajaro', 'El pájaro', '🐦', 'ave'], ['gallina', 'La gallina', '🐔', 'ave'],
-          ['venado', 'El venado', '🦌', 'mamifero'], ['zorro', 'El zorro', '🦊', 'mamifero'],
-          ['ballena', 'La ballena', '🐋', 'mamifero']] }
+        items: [['mariquita', 'La mariquita', 'insecto'], ['mariposa', 'La mariposa', 'insecto'],
+          ['escarabajo', 'El escarabajo', 'insecto'], ['rana', 'La rana', 'anfibio'],
+          ['sapo', 'El sapo', 'anfibio'], ['serpiente', 'La serpiente', 'reptil'],
+          ['tortuga', 'La tortuga', 'reptil'], ['lagartija', 'La lagartija', 'reptil'],
+          ['pajaro', 'El pájaro', 'ave'], ['gallina', 'La gallina', 'ave'],
+          ['venado', 'El venado', 'mamifero'], ['zorro', 'El zorro', 'mamifero'],
+          ['ballena', 'La ballena', 'mamifero']] }
     ],
     order: [
       { id: 'planta', title: 'La planta con flor', emoji: '🌸', steps: [

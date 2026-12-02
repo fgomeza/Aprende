@@ -44,7 +44,7 @@ window.Quiz = (function () {
     sortItems: function (topic, set) {
       var prefix = topic.id + '.' + (set.prefix || 'sort.' + set.id) + '.';
       return set.items.map(function (i) {
-        return { pid: prefix + i[0], text: i[1], emoji: i[2], group: i[3], why: i[4] || '' };
+        return { pid: prefix + i[0], text: i[1], group: i[2], why: i[3] || '' };
       });
     },
     orderId: function (topic, set) { return topic.id + '.orden.' + set.id; },

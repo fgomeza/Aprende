@@ -23,7 +23,7 @@
       { emoji: '✂️', title: 'Ejemplos de máquinas', lines: ['La tijera corta papel y tela.', 'La bicicleta nos lleva a lugares cercanos.', 'La retroexcavadora usa gasolina y mueve tierra.'] },
       { emoji: '⚖️', title: 'Máquinas simples', lines: ['Tienen pocas piezas.', 'Funcionan con la energía de nuestro cuerpo.', 'Palanca, plano inclinado, polea, rueda y cuña.'] },
       { emoji: '📐', title: 'Palanca y plano inclinado', lines: ['La palanca es una barra apoyada en un punto.', 'El plano inclinado es como una rampa.', 'Con ellos movemos cosas con menos esfuerzo.'] },
-      { emoji: '🏗️', title: 'Polea, rueda y cuña', lines: ['La polea es una rueda con una cuerda.', 'La rueda gira sobre un eje.', 'La cuña sirve para apretar o partir.'] },
+      { emoji: '🛞', title: 'Polea, rueda y cuña', lines: ['La polea es una rueda con una cuerda.', 'La rueda gira sobre un eje.', 'La cuña sirve para apretar o partir.'] },
       { emoji: '🚜', title: 'Máquinas compuestas', lines: ['Unen dos o más máquinas simples.', 'Tractor, carro, lavadora y bicicleta.'] },
       { emoji: '🌳', title: 'Las máquinas y el ambiente', lines: ['Nos ayudan a cultivar y a hacer carreteras.', 'Pero algunas cortan árboles y secan ríos.', 'También dañan el suelo.'] }
     ],
@@ -87,19 +87,19 @@
     ],
     sort: [
       { id: 'materiales', title: '¿Elástico, plástico o rígido?', emoji: '🌈', groups: MAT,
-        items: [['liga', 'Una liga', '➰', 'elastico'], ['resorte', 'Un resorte', '🌀', 'elastico'],
-          ['plasticina', 'La plasticina', '🟡', 'plastico'], ['arcilla', 'La arcilla para modelar', '🏺', 'plastico'],
-          ['acero', 'El acero', '🔩', 'rigido'], ['hierro', 'El hierro', '⛓️', 'rigido']] },
+        items: [['liga', 'Una liga', 'elastico'], ['resorte', 'Un resorte', 'elastico'],
+          ['plasticina', 'La plasticina', 'plastico'], ['arcilla', 'La arcilla para modelar', 'plastico'],
+          ['acero', 'El acero', 'rigido'], ['hierro', 'El hierro', 'rigido']] },
       { id: 'trabajo', title: '¿Hay trabajo?', emoji: '📦', groups: [['si', 'Hay trabajo'], ['no', 'No hay trabajo']],
-        items: [['caja', 'Empujo una caja y se mueve', '📦', 'si'], ['jalar', 'Jalo una caja y se mueve', '🧺', 'si'],
-          ['bola', 'Pateo una bola y rueda', '⚽', 'si'], ['roca', 'Empujo una roca y no se mueve', '🪨', 'no'],
-          ['pared', 'Empujo la pared y no se mueve', '🧱', 'no'], ['carro', 'Empujo un carro pesado y no se mueve', '🚗', 'no']] },
+        items: [['caja', 'Empujo una caja y se mueve', 'si'], ['jalar', 'Jalo una caja y se mueve', 'si'],
+          ['bola', 'Pateo una bola y rueda', 'si'], ['roca', 'Empujo una roca y no se mueve', 'no'],
+          ['pared', 'Empujo la pared y no se mueve', 'no'], ['carro', 'Empujo un carro pesado y no se mueve', 'no']] },
       { id: 'maquinas', title: '¿Máquina simple o compuesta?', emoji: '⚙️',
         groups: [['simple', 'Máquina simple'], ['compuesta', 'Máquina compuesta']],
-        items: [['palanca', 'La palanca', '⚖️', 'simple'], ['plano', 'El plano inclinado', '📐', 'simple'],
-          ['polea', 'La polea', '🏗️', 'simple'], ['rueda', 'La rueda', '🛞', 'simple'], ['cuna', 'La cuña', '🪓', 'simple'],
-          ['tractor', 'El tractor', '🚜', 'compuesta'], ['carro', 'El carro', '🚗', 'compuesta'],
-          ['lavadora', 'La lavadora', '🫧', 'compuesta'], ['bicicleta', 'La bicicleta', '🚲', 'compuesta']] }
+        items: [['palanca', 'La palanca', 'simple'], ['plano', 'El plano inclinado', 'simple'],
+          ['polea', 'La polea', 'simple'], ['rueda', 'La rueda', 'simple'], ['cuna', 'La cuña', 'simple'],
+          ['tractor', 'El tractor', 'compuesta'], ['carro', 'El carro', 'compuesta'],
+          ['lavadora', 'La lavadora', 'compuesta'], ['bicicleta', 'La bicicleta', 'compuesta']] }
     ]
   };
   Q.subs(window.TOPICS.fuerza, [

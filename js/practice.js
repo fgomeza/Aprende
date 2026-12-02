@@ -46,7 +46,7 @@ window.Practice = {
   // Renders any Quiz.pool entry (quiz, sort or order) with the matching Ask renderer.
   showEntry: function (host, e, opts) {
     if (e.kind === 'quiz') Ask.quiz(host, e.item, opts);
-    else if (e.kind === 'sort') Ask.sort(host, e.set, e.item, UI.shuffle(e.set.groups), {}, opts);
+    else if (e.kind === 'sort') Ask.sort(host, e.set, e.item, UI.shuffle(e.set.groups), Object.create(null), opts);
     else Ask.order(host, e.set, opts);
   }
 };

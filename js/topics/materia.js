@@ -8,14 +8,14 @@
     extras: ['cambios', 'explorar'],
     states: {
       solido: { name: 'Sólido', emoji: '🧊', rule: 'Tiene forma propia.',
-        examples: [['hielo', 'El hielo', '🧊'], ['piedra', 'La piedra', '🪨'], ['lapiz', 'El lápiz', '✏️'],
-          ['cubeta', 'La cubeta de plástico', '🪣'], ['oso', 'El oso de peluche', '🧸']] },
+        examples: [['hielo', 'El hielo'], ['piedra', 'La piedra'], ['lapiz', 'El lápiz'],
+          ['cubeta', 'La cubeta de plástico'], ['oso', 'El oso de peluche']] },
       liquido: { name: 'Líquido', emoji: '💧', rule: 'Toma la forma del recipiente.',
-        examples: [['agua', 'El agua', '💧'], ['leche', 'La leche', '🥛'], ['jugo', 'El jugo', '🧃'],
-          ['aceite', 'El aceite', '🫗'], ['miel', 'La miel', '🍯']] },
+        examples: [['agua', 'El agua'], ['leche', 'La leche'], ['jugo', 'El jugo'],
+          ['aceite', 'El aceite'], ['miel', 'La miel']] },
       gas: { name: 'Gaseoso', emoji: '💨', rule: 'Llena todo el espacio.',
-        examples: [['aire', 'El aire', '🌬️'], ['vapor', 'El vapor de agua', '♨️'], ['helio', 'El helio de un globo', '🎈'],
-          ['humo', 'El humo de las fábricas', '🏭']] }
+        examples: [['aire', 'El aire'], ['vapor', 'El vapor de agua'], ['helio', 'El helio de un globo'],
+          ['humo', 'El humo de las fábricas']] }
     },
     changes: [
       { id: 'fusion', name: 'Fusión', aliases: [], from: 'solido', to: 'liquido', heat: 'gana',
@@ -115,7 +115,7 @@
   t.sort = [{ id: 'estados', prefix: 'estado', title: '¿En qué estado está?', emoji: '🧊', groups: ESTADOS, items: [] }];
   Object.keys(t.states).forEach(function (k) {
     t.states[k].examples.forEach(function (e) {
-      t.sort[0].items.push([e[0], e[1], e[2], k, t.states[k].rule]);
+      t.sort[0].items.push([e[0], e[1], k, t.states[k].rule]);
     });
   });
 

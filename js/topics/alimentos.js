@@ -64,15 +64,15 @@
     ],
     sort: [
       { id: 'origen', title: '¿De dónde viene?', emoji: '🥕', groups: ORIGEN,
-        items: [['fruta', 'Las frutas', '🍎', 'vegetal'], ['verdura', 'Las verduras', '🥦', 'vegetal'], ['granos', 'Los granos', '🌾', 'vegetal'],
-          ['huevo', 'Los huevos', '🥚', 'animal'], ['leche', 'La leche', '🥛', 'animal'], ['pescado', 'El pescado', '🐟', 'animal'],
-          ['carne', 'La carne', '🥩', 'animal'], ['agua', 'El agua', '💧', 'mineral'], ['sal', 'La sal', '🧂', 'mineral']] },
+        items: [['fruta', 'Las frutas', 'vegetal'], ['verdura', 'Las verduras', 'vegetal'], ['granos', 'Los granos', 'vegetal'],
+          ['huevo', 'Los huevos', 'animal'], ['leche', 'La leche', 'animal'], ['pescado', 'El pescado', 'animal'],
+          ['carne', 'La carne', 'animal'], ['agua', 'El agua', 'mineral'], ['sal', 'La sal', 'mineral']] },
       { id: 'funcion', title: '¿Constructor, energético o regulador?', emoji: '🍽️', groups: FUNCION,
-        items: [['pollo', 'El pollo', '🍗', 'constructor'], ['queso', 'El queso', '🧀', 'constructor'],
-          ['frijoles', 'Los frijoles', '🫘', 'constructor'], ['pescado', 'El pescado', '🐟', 'constructor'],
-          ['arroz', 'El arroz', '🍚', 'energetico'], ['papa', 'La papa', '🥔', 'energetico'], ['avena', 'La avena', '🥣', 'energetico'],
-          ['aguacate', 'El aguacate', '🥑', 'energetico'], ['platano', 'El plátano', '🍌', 'energetico'],
-          ['fresa', 'Las frutas', '🍓', 'regulador'], ['lechuga', 'Las verduras', '🥬', 'regulador']] }
+        items: [['pollo', 'El pollo', 'constructor'], ['queso', 'El queso', 'constructor'],
+          ['frijoles', 'Los frijoles', 'constructor'], ['pescado', 'El pescado', 'constructor'],
+          ['arroz', 'El arroz', 'energetico'], ['papa', 'La papa', 'energetico'], ['avena', 'La avena', 'energetico'],
+          ['aguacate', 'El aguacate', 'energetico'], ['platano', 'El plátano', 'energetico'],
+          ['fresa', 'Las frutas', 'regulador'], ['lechuga', 'Las verduras', 'regulador']] }
     ]
   };
   Q.subs(window.TOPICS.alimentos, [

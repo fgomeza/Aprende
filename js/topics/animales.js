@@ -63,11 +63,11 @@
     sort: [
       { id: 'evitar', title: '¿Los evita o los atrae?', emoji: '🦟',
         groups: [['evita', 'Evita animales dañinos'], ['atrae', 'Atrae animales dañinos']],
-        items: [['tapa', 'Basurero con tapa', '🗑️', 'evita'], ['limpiar', 'Limpiar la casa', '🧹', 'evita'],
-          ['vacunar', 'Vacunar a la mascota', '💉', 'evita'], ['lavar', 'Lavar frutas y verduras', '🥦', 'evita'],
-          ['congelar', 'Guardar la carne en el congelador', '🧊', 'evita'],
-          ['llantas', 'Llantas viejas con agua', '🛞', 'atrae'], ['balde', 'Un balde con agua sin tapa', '🪣', 'atrae'],
-          ['basura', 'Basura tirada en el suelo', '🚯', 'atrae'], ['desperdicio', 'Frutas tiradas que se pudren', '🍌', 'atrae']] }
+        items: [['tapa', 'Basurero con tapa', 'evita'], ['limpiar', 'Limpiar la casa', 'evita'],
+          ['vacunar', 'Vacunar a la mascota', 'evita'], ['lavar', 'Lavar frutas y verduras', 'evita'],
+          ['congelar', 'Guardar la carne en el congelador', 'evita'],
+          ['llantas', 'Llantas viejas con agua', 'atrae'], ['balde', 'Un balde con agua sin tapa', 'atrae'],
+          ['basura', 'Basura tirada en el suelo', 'atrae'], ['desperdicio', 'Frutas tiradas que se pudren', 'atrae']] }
     ]
   };
   Q.subs(window.TOPICS.animales, [

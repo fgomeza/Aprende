@@ -71,13 +71,16 @@
       set.groups.forEach(function (g) { check(n + '.' + set.id + ': grupo con nombre', typeof g[1] === 'string'); });
       check(n + '.' + set.id + ': título, emoji y 2+ grupos', set.title && set.emoji && groups.length >= 2);
       groups.forEach(function (g) {
-        var count = set.items.filter(function (i) { return i[3] === g; }).length;
+        var count = set.items.filter(function (i) { return i[2] === g; }).length;
         check(n + '.' + set.id + ': el grupo ' + g + ' tiene 2+ ejemplos', count >= 2, count);
       });
       Quiz.sortItems(t, set).forEach(function (it) {
         pid(it.pid, 'sort');
         check(it.pid + ': su grupo existe', groups.indexOf(it.group) >= 0, it.group);
-        check(it.pid + ': texto y emoji', it.text && it.emoji);
+        check(it.pid + ': texto, sin dibujo', it.text && !('emoji' in it) && typeof it.group === 'string');
+      });
+      set.items.forEach(function (i) {
+        check(n + '.' + set.id + '.' + i[0] + ': forma [id, texto, grupo, porqué?]', (i.length === 3 || i.length === 4) && groups.indexOf(i[2]) >= 0, i.join('|'));
       });
     });
     (t.order || []).forEach(function (set) {
@@ -98,6 +101,24 @@
   check('Se muestra "Sublimación inversa"', m.changes.filter(function (c) { return c.id === 'deposicion'; })[0].name === 'Sublimación inversa');
   ['materia.nombre.fusion', 'materia.calor.deposicion', 'materia.estado.hielo', 'materia.estado.helio', 'materia.estado.jugo']
     .forEach(function (id) { check('Se conserva el id de progreso ' + id, pids[id]); });
+
+  // ---- Clasificar: sorted examples stay in their group as words, never pictures
+  (function () {
+    var t = TOPICS.fuerza, set = t.sort.filter(function (x) { return x.id === 'maquinas'; })[0];
+    var items = Quiz.sortItems(t, set), polea = items.filter(function (i) { return i.pid === 'fuerza.sort.maquinas.polea'; })[0];
+    var host = document.createElement('div'), placed = Object.create(null);
+    Ask.sort(host, set, polea, set.groups, placed, {});
+    check('Clasificar: el ejemplo no tiene dibujo', !host.querySelector('.emoji'));
+    host.querySelector('.group[data-id="simple"]').click();
+    var chips = host.querySelectorAll('.group[data-id="simple"] .chip');
+    check('Clasificar: la palabra queda en su grupo', chips.length === 1 && chips[0].textContent === 'La polea', chips.length);
+    var host2 = document.createElement('div'), tractor = items.filter(function (i) { return i.pid === 'fuerza.sort.maquinas.tractor'; })[0];
+    Ask.sort(host2, set, tractor, set.groups, placed, {});
+    check('Clasificar: las palabras siguen en la ronda', host2.querySelectorAll('.group[data-id="simple"] .chip').length === 1);
+    host2.querySelector('.group[data-id="simple"]').click();
+    check('Clasificar: un error no agrega palabras', host2.querySelectorAll('.chip').length === 1);
+    Speech.stop();
+  })();
 
   // ---- Closed lists and V/F are shuffled too
   [TOPICS.materia.quiz.filter(function (q) { return q.cat; })[0], TOPICS.piel.quiz.filter(function (q) { return q.vf; })[0]]
@@ -140,6 +161,15 @@
     Quiz.pool(t).forEach(function (e) { check(e.pid + ': tiene subtema y etiqueta', e.sub && e.label); });
   });
   var idx = Quiz.index();
+  // Every question, as Examen and "Practicar mis errores" show it, draws its answers.
+  Object.keys(idx).forEach(function (pid) {
+    var host = document.createElement('div');
+    try {
+      Practice.showEntry(host, idx[pid], { onAnswer: function () {}, onNext: function () {} });
+      check(pid + ': se muestra con respuestas', host.querySelector('.choice, .group'));
+    } catch (e) { check(pid + ': se muestra sin errores', false, e.message); }
+  });
+  Speech.stop();
   check('Índice con todas las preguntas', Object.keys(idx).length === Object.keys(pids).length, Object.keys(idx).length + ' / ' + Object.keys(pids).length);
 
   // ---- Exam building and scoring
@@ -162,6 +192,20 @@
   check('Nota: 4 de 6 = 67, aprobado', sc.points === 4 && sc.max === 6 && sc.nota === 67 && sc.pass);
   check('Nota: 64 no aprueba, 65 sí', !Exam.score([{ pts: 64, max: 100 }]).pass && Exam.score([{ pts: 65, max: 100 }]).pass);
   check('Nota: sin preguntas es 0', Exam.score([]).nota === 0);
+
+  // ---- Exam circles layout
+  [[50, 1000, 1000, 25, 2], [50, 600, 1000, 13, 4], [50, 380, 1000, 9, 6], [20, 1000, 1000, 20, 1], [45, 700, 1000, 15, 3],
+    [50, 100, 1000, 5, 10], [50, 100, 600, 9, 6], [5, 10, 1000, 1, 5]].forEach(function (c) {
+    var l = Exam.trackLayout(c[0], c[1], c[2]);
+    check('Círculos: ' + c[0] + ' en ' + c[1] + 'px de alto y ' + c[2] + ' de ancho → ' + c[3] + ' filas × ' + c[4],
+      l.rows === c[3] && l.cols === c[4], l.rows + ' × ' + l.cols);
+    check('Círculos: caben todos', l.rows * l.cols >= c[0]);
+  });
+  for (var hh = 50; hh <= 1400; hh += 37) {
+    var l2 = Exam.trackLayout(50, hh, 1200), fitRows = Math.max(1, Math.floor((hh + 6) / 40));
+    check('Círculos: no pasan de la altura con ' + hh + 'px', l2.rows <= fitRows || l2.cols * 40 - 6 > 0.4 * 1200 - 40, l2.rows + ' > ' + fitRows);
+    check('Círculos: columnas balanceadas con ' + hh + 'px', l2.rows * l2.cols - 50 < l2.cols);
+  }
 
   // ---- Stats
   var fakeIdx = {
@@ -224,6 +268,7 @@
       if (/Terminaste/.test(h1())) return true;
       if (box.querySelector('.choice .emoji, .group .emoji')) return 'emoji';
       if (box.querySelector('.choice') && box.querySelector('.emoji')) return 'emoji';
+      if (box.querySelector('.ask .emoji')) return 'emoji';
       var opts = box.querySelectorAll('.choice:not(:disabled), .group:not(:disabled)');
       if (opts.length) opts[Math.floor(Math.random() * opts.length)].click();
       else if (!click('.feedback .big')) return false;
@@ -292,6 +337,11 @@
     startBtn.click();
     var total = box.querySelectorAll('.track li').length, sawAll = false, kinds = {};
     check('Examen: un círculo por pregunta', total === 20, total);
+    var trk = box.querySelector('.track');
+    if (matchMedia('(min-width:560px)').matches) {
+      check('Examen 20: los círculos caben en la altura', trk.getBoundingClientRect().bottom <= innerHeight && trk.scrollHeight <= trk.clientHeight,
+        Math.round(trk.getBoundingClientRect().bottom) + ' / ' + innerHeight);
+    }
     for (var k2 = 0; k2 < 3000; k2++) {
       if (/Tu nota/.test(h1())) break;
       var goB = box.querySelector('.feedback .big');
@@ -331,6 +381,25 @@
       }
       check('Practicar mis errores: termina', /Repasaste/.test(h1()), h1());
     }
+    // 45 questions: two columns, 23 + 22, no scrolling
+    Examen.reset(); box.replaceChildren(); SCREENS.examen.render(box);
+    Array.prototype.forEach.call(box.querySelectorAll('.toggle'), function (b) { b.click(); });
+    for (k2 = 0; k2 < 5; k2++) box.querySelector('[aria-label="Más preguntas"]').click();
+    Array.prototype.filter.call(box.querySelectorAll('button'), function (b) { return /Empezar/.test(b.textContent); })[0].click();
+    var t45 = box.querySelector('.track'), lis = t45.children, lefts = {};
+    Array.prototype.forEach.call(lis, function (li) { lefts[li.offsetLeft] = true; });
+    check('Examen 45: 45 círculos', lis.length === 45, lis.length);
+    if (matchMedia('(min-width:560px)').matches) {
+      var rowsSet = +t45.style.getPropertyValue('--rows');
+      check('Examen 45: caben en la altura, sin desplazamiento', t45.getBoundingClientRect().bottom <= innerHeight && t45.scrollHeight <= t45.clientHeight,
+        Math.round(t45.getBoundingClientRect().bottom) + ' / ' + innerHeight);
+      check('Examen 45: columnas según las filas', Object.keys(lefts).length === Math.ceil(45 / rowsSet), Object.keys(lefts).length + ' cols, ' + rowsSet + ' filas');
+      check('Examen 45: el círculo siguiente a la primera columna abre la segunda',
+        lis[rowsSet - 1].offsetLeft === lis[0].offsetLeft && lis[rowsSet].offsetLeft > lis[0].offsetLeft && lis[rowsSet].offsetTop === lis[0].offsetTop);
+    } else {
+      check('Examen 45: pantalla angosta, los círculos van en filas', Object.keys(lefts).length > 2 && !t45.style.getPropertyValue('--rows'));
+    }
+    Examen.reset();
     // Mis resultados with that exam and some practice events
     Object.keys(idx).slice(0, 40).forEach(function (pid, k) { Historial.log(pid, k % 3 !== 0, k % 2 ? 'p' : 'e'); });
     box.replaceChildren();

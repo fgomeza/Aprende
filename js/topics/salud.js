@@ -88,18 +88,18 @@
     sort: [
       { id: 'convivencia', title: '¿Es una buena norma?', emoji: '🤝',
         groups: [['buena', 'Buena norma'], ['mala', 'No es buena']],
-        items: [['mano', 'Levantar la mano para hablar', '✋', 'buena'], ['turno', 'Esperar mi turno', '⏳', 'buena'],
-          ['limpio', 'Mantener el aula limpia', '🧹', 'buena'], ['amable', 'Usar palabras amables', '💬', 'buena'],
-          ['celular', 'Celular en silencio en clase', '📵', 'buena'], ['gritar', 'Hablar gritando', '📢', 'mala'],
-          ['apodos', 'Poner apodos ofensivos', '😠', 'mala'], ['tarde', 'Llegar tarde a clase', '⏰', 'mala'],
-          ['excluir', 'Dejar a un compañero fuera', '🚫', 'mala'], ['rayar', 'Rayar los pupitres', '✏️', 'mala']] },
+        items: [['mano', 'Levantar la mano para hablar', 'buena'], ['turno', 'Esperar mi turno', 'buena'],
+          ['limpio', 'Mantener el aula limpia', 'buena'], ['amable', 'Usar palabras amables', 'buena'],
+          ['celular', 'Celular en silencio en clase', 'buena'], ['gritar', 'Hablar gritando', 'mala'],
+          ['apodos', 'Poner apodos ofensivos', 'mala'], ['tarde', 'Llegar tarde a clase', 'mala'],
+          ['excluir', 'Dejar a un compañero fuera', 'mala'], ['rayar', 'Rayar los pupitres', 'mala']] },
       { id: 'accidentes', title: '¿Previene o causa accidentes?', emoji: '🚦',
         groups: [['previene', 'Previene accidentes'], ['causa', 'Puede causar accidentes']],
-        items: [['secas', 'Usar aparatos con las manos secas', '🙌', 'previene'], ['mirar', 'Mirar antes de cruzar', '👀', 'previene'],
-          ['casco', 'Usar casco al hacer deporte', '⛑️', 'previene'], ['masticar', 'Masticar bien la comida', '🍽️', 'previene'],
-          ['semaforo', 'Respetar el semáforo', '🚦', 'previene'], ['mojadas', 'Tocar el enchufe con las manos mojadas', '🔌', 'causa'],
-          ['cuchillo', 'Usar un cuchillo sin un adulto', '🔪', 'causa'], ['insecticida', 'Jugar con insecticidas', '🧪', 'causa'],
-          ['correr', 'Cruzar la calle sin mirar', '🚗', 'causa']] }
+        items: [['secas', 'Usar aparatos con las manos secas', 'previene'], ['mirar', 'Mirar antes de cruzar', 'previene'],
+          ['casco', 'Usar casco al hacer deporte', 'previene'], ['masticar', 'Masticar bien la comida', 'previene'],
+          ['semaforo', 'Respetar el semáforo', 'previene'], ['mojadas', 'Tocar el enchufe con las manos mojadas', 'causa'],
+          ['cuchillo', 'Usar un cuchillo sin un adulto', 'causa'], ['insecticida', 'Jugar con insecticidas', 'causa'],
+          ['correr', 'Cruzar la calle sin mirar', 'causa']] }
     ],
     order: [
       { id: 'etapas', title: 'Las etapas de la vida', emoji: '👶', steps: ETAPAS.map(function (e) { return e[1]; }) }

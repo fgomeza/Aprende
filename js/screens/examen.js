@@ -74,6 +74,7 @@ window.Examen = (function () {
     var track = el('ol', { class: 'track', 'aria-label': 'Preguntas del examen' }), qa = el('div', { class: 'qa' });
     x.items.forEach(function (e, k) { track.append(el('li', {})); paint(track, k); });
     root.replaceChildren(el('div', { class: 'exam' }, track, qa));
+    fit(track);
     show();
 
     function show() {
@@ -103,6 +104,19 @@ window.Examen = (function () {
       if (k === x.i && !a) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
     }
   }
+
+  // From 560px wide the circles fill as many rows as fit the window height, then more
+  // columns (Exam.trackLayout), so they don't scroll. Below that they wrap as a row on top.
+  function fit(track) {
+    if (!track.isConnected || !matchMedia('(min-width:560px)').matches) { track.style.removeProperty('--rows'); return; }
+    var top = track.getBoundingClientRect().top + scrollY, padding = 8, bottom = 16;
+    var size = Exam.trackLayout(track.children.length, innerHeight - top - padding - bottom, track.parentNode.clientWidth);
+    track.style.setProperty('--rows', size.rows);
+  }
+  addEventListener('resize', function () {
+    var t = document.querySelector('.exam .track');
+    if (t) fit(t);
+  });
 
   function finish(root) {
     var x = current, s = Exam.score(x.answers);

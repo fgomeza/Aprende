@@ -62,14 +62,15 @@ button.tile { width:100%; color:inherit; }
 .count { text-align:center; font-size:.85em; }
 .lesson { gap:12px; font-size:1.1rem; }
 .item { justify-items:center; text-align:center; }
-.item .emoji { font-size:3.2rem; }
-.item .line { width:100%; } .item p { font-weight:bold; text-align:center; }
+.item { min-height:96px; align-content:center; }
+.item .line { width:100%; } .item p { font-weight:bold; text-align:center; font-size:1.3rem; }
 .groups { display:grid; gap:10px; }
 .group { width:100%; min-height:80px; padding:10px; border:3px solid var(--line); border-radius:20px; background:var(--card); font-weight:bold; display:grid; gap:4px; justify-items:center; align-content:center; text-align:center; }
 .group:disabled { cursor:default; color:inherit; opacity:.6; }
 .group.right { border-color:#23823f; background:#e0f5e3; opacity:1; }
 .group.picked { border-style:dashed; border-color:var(--ink); opacity:1; }
-.placed { font-size:1.4rem; min-height:1.7rem; letter-spacing:2px; }
+.placed { display:flex; flex-wrap:wrap; justify-content:center; gap:4px; min-height:1.6rem; }
+.chip { padding:2px 8px; border-radius:999px; background:var(--bg); border:1px solid var(--line); font-size:.75em; font-weight:normal; }
 .steps { margin:0; padding-left:2.2rem; display:grid; gap:8px; }
 .steps:empty { display:none; }
 .steps li { padding:8px 12px; border:2px solid #23823f; border-radius:16px; background:#e0f5e3; font-weight:bold; }
@@ -101,7 +102,7 @@ button.tile { width:100%; color:inherit; }
 .qa > .count { text-align:center; font-size:.9em; }
 @media (min-width:560px) {
   .exam { display:grid; grid-template-columns:auto 1fr; align-items:start; gap:20px; }
-  .track { flex-direction:column; flex-wrap:nowrap; max-height:calc(100vh - 120px); overflow-y:auto; padding:4px; position:sticky; top:8px; }
+  .track { display:grid; grid-auto-flow:column; grid-template-rows:repeat(var(--rows,25), 34px); grid-auto-columns:34px; gap:6px; align-content:start; padding:4px; position:sticky; top:8px; }
 }
 .grade { text-align:center; font-weight:bold; font-size:1.2rem; padding:8px; border-radius:14px; }
 .grade.pass { background:var(--ok-bg); color:var(--ok); } .grade.fail { background:var(--bad-bg); color:var(--bad); }
