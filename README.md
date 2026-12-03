@@ -71,7 +71,7 @@ Netlify builds and deploys from GitHub (`fgomeza/Aprende`), configured by [netli
 | `src/components/ask/` | One question on screen (`AskQuiz`, `AskSort`, `AskOrder`, `AskRecall` "Piensa y revela", `EntryQuestion`), `ReadingPanel` (a reading question's text), `DoubtButton` ("No entendí"), `PracticeRounds`, `Chooser` |
 | `src/components/activities/` | Conocer (micro-lessons; `?leccion=<sub>` opens one), Lectura ("Lecturas"; `?lectura=<id>` opens one), Clasificar, Ordenar, Recordar, Mezclado, Cambios, Explorar, Hoja; `ActivityView` picks one |
 | `src/components/screens/` | `HomeMenu` (subject switch + topics), `HoySection` (home), `Repaso`, `Mision`, `Palabras`, `Examen`, `ExamReport` (also "Practicar mis errores", "Borrar este examen"), `Resultados` |
-| `src/components/ui/` | `Line` (text + 🔊, can take focus), `SubjectTag`, `Tile`, `Emoji`, `Back`, `Screen`, `ClientOnly` |
+| `src/components/ui/` | `Line` (text + 🔊, can take focus), `SubjectTag`, `Tile`, `TopicRows` (the shared topic list: stars and colored %), `Emoji`, `Back`, `Screen`, `ClientOnly` |
 | `src/lib/speech.ts` | Read-aloud; `SpeechRoot` finds a voice and stops speech on every route change |
 | `src/app/(app)/` | Routes: `/`, `/[topic]`, `/[topic]/[activity]`, `/examen`, `/resultados`, `/repaso`, `/mision`, `/palabras` |
 | `src/app/globals.css` | Base styles (including the print layout for Hoja de repaso); newer rules go at the end |

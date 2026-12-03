@@ -1,6 +1,7 @@
 // Aggregation for Mis resultados. No DOM. Events come from the history store; `index` is
 // quiz.index() (pid → { topic, sub, kind, label }). Unknown pids are skipped.
 import { isoDay } from './dates';
+import { PASS } from './exam';
 import type { PoolEntry } from './quiz';
 import type { AnswerEvent, SavedExam } from './types';
 
@@ -92,6 +93,18 @@ export function pct(t: Tally | undefined | null): number | null {
 
 export function stars(p: number | null): 0 | 1 | 2 | 3 {
   return p === null ? 0 : p >= 90 ? 3 : p >= 65 ? 2 : p >= 40 ? 1 : 0;
+}
+
+export type Grade = 'ok' | 'half' | 'bad';
+
+/** Color band of a % right: ≥ 90 ok (green), ≥ PASS half (yellow), else bad (red); null without data. */
+export function grade(p: number | null): Grade | null {
+  return p === null ? null : p >= 90 ? 'ok' : p >= PASS ? 'half' : 'bad';
+}
+
+/** % right per topic id (null when it has no answers), for TopicRows. */
+export function topicPcts(summary: Summary, topicIds: readonly string[]): Record<string, number | null> {
+  return Object.fromEntries(topicIds.map((id) => [id, pct(summary.topics[id])]));
 }
 
 /** Subtopics with at least `min` answers, weakest first. */

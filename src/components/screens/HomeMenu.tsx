@@ -2,9 +2,12 @@
 
 import type { ReactNode } from 'react';
 import { SCREENS } from '@/content/activities';
-import { useSubjectId } from '@/state/StoresContext';
+import { index } from '@/domain/quiz';
+import { summarize, topicPcts } from '@/domain/stats';
+import { useStores, useSubjectId } from '@/state/StoresContext';
 import { Emoji } from '../ui/Emoji';
 import { Tile } from '../ui/Tile';
+import { TopicRows } from '../ui/TopicRows';
 
 export type HomeSubject = {
   id: string;
@@ -14,12 +17,20 @@ export type HomeSubject = {
 };
 
 // The home screen below its heading: the subject switch (only with more than one subject), then
-// `children` (Hoy), the current subject's topics, and Examen, Mis resultados and Mis palabras,
+// `children` (Hoy), the current subject's topics (a list with stars and % right over all answers,
+// as in Mis resultados), and Examen, Mis resultados and Mis palabras,
 // which also follow the current subject. The choice is saved, so the app reopens on it.
 export function HomeMenu({ subjects, children }: { subjects: HomeSubject[]; children?: ReactNode }) {
   const [id, setId] = useSubjectId();
+  const { history } = useStores();
   const current = subjects.find((s) => s.id === id) ?? subjects[0];
   if (!current) return null;
+  const idx = index();
+  const mine = new Set(current.topics.map((t) => t.id));
+  const sum = summarize(
+    history.events().filter((e) => mine.has(idx.get(e[1])?.topic ?? '')),
+    idx,
+  );
   return (
     <>
       {subjects.length > 1 && (
@@ -45,11 +56,11 @@ export function HomeMenu({ subjects, children }: { subjects: HomeSubject[]; chil
         </div>
       )}
       {children}
-      <nav className="menu" aria-label={subjects.length > 1 ? `Temas de ${current.label}` : 'Temas'}>
-        {current.topics.map((t) => (
-          <Tile key={t.id} href={`/${t.id}`} emoji={t.emoji} text={t.title} />
-        ))}
-      </nav>
+      <TopicRows
+        topics={current.topics}
+        pcts={topicPcts(sum, [...mine])}
+        label={subjects.length > 1 ? `Temas de ${current.label}` : 'Temas'}
+      />
       <nav className="menu more" aria-label="Examen, resultados y palabras">
         {(['examen', 'resultados', 'palabras'] as const).map((s) => (
           <Tile key={s} href={`/${s}`} emoji={SCREENS[s].emoji} text={SCREENS[s].title} />

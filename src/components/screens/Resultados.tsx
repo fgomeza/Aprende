@@ -16,10 +16,10 @@ import {
   pct,
   since,
   sizes,
-  stars,
   status,
   strongest,
   summarize,
+  topicPcts,
   weakest,
   type Tally,
 } from '@/domain/stats';
@@ -32,6 +32,7 @@ import { Line } from '../ui/Line';
 import { StatusChip } from '../ui/StatusChip';
 import { SubjectTag } from '../ui/SubjectTag';
 import { Tile } from '../ui/Tile';
+import { TopicRows } from '../ui/TopicRows';
 import { ExamReport } from './ExamReport';
 
 type Range = 'todo' | '2s';
@@ -44,7 +45,6 @@ function rememberRange(r: Range) {
 function subName(topicId: string, subId: string | undefined) {
   return getTopic(topicId)?.subs?.find((x) => x.id === subId)?.name ?? 'Otros';
 }
-const starText = (n: number) => '★'.repeat(n) + '☆'.repeat(3 - n);
 const pctText = (t: Tally | undefined) => {
   const p = pct(t);
   return p === null ? '—' : `${p} %`;
@@ -173,26 +173,11 @@ export function Resultados() {
 
       {/* 1. For the child */}
       <Line as="h2" text="¿Cómo voy?" />
-      <div className="how">
-        {topics.map((t) => {
-          const p = pct(sum.topics[t.id]);
-          const n = stars(p);
-          return (
-            <Link key={t.id} className="how-row" href={`/${t.id}`}>
-              <Emoji>{t.emoji}</Emoji>
-              <span className="how-title">{t.title}</span>
-              <span
-                className="stars"
-                role="img"
-                aria-label={p === null ? 'Sin datos' : `${n} de 3 estrellas`}
-              >
-                {p === null ? '' : starText(n)}
-              </span>
-              <span className="how-pct">{p === null ? 'Sin datos' : `${p} %`}</span>
-            </Link>
-          );
-        })}
-      </div>
+      <TopicRows
+        topics={topics}
+        pcts={topicPcts(sum, [...mine])}
+        label="Temas"
+      />
 
       <Line as="h2" text="Practica esto" />
       {weak.length ? (

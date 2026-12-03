@@ -716,6 +716,10 @@ button.tile {
   background: var(--card);
   text-decoration: none;
 }
+.home .how-row {
+  min-height: 64px;
+  border-width: 3px;
+}
 .how-row .emoji {
   font-size: 1.6rem;
 }
@@ -730,8 +734,27 @@ button.tile {
 }
 .how-pct {
   min-width: 72px;
-  text-align: right;
+  padding: 2px 8px;
+  border-radius: 999px;
+  text-align: center;
   font-size: 0.9em;
+}
+.how-pct.ok,
+.how-pct.half,
+.how-pct.bad {
+  font-weight: bold;
+}
+.how-pct.ok {
+  color: var(--ok);
+  background: var(--ok-bg);
+}
+.how-pct.half {
+  color: var(--half);
+  background: var(--half-bg);
+}
+.how-pct.bad {
+  color: var(--bad);
+  background: var(--bad-bg);
 }
 .know {
   margin: 0;

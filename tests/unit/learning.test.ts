@@ -2,7 +2,7 @@
 import { dueList, facts } from '@/domain/hoy';
 import { next, type PlanFacts } from '@/domain/plan';
 import { index, type PoolEntry } from '@/domain/quiz';
-import { confusions, mastery, sizes, status } from '@/domain/stats';
+import { confusions, grade, mastery, sizes, status } from '@/domain/stats';
 import type { AnswerEvent } from '@/domain/types';
 
 describe('mastery', () => {
@@ -55,6 +55,18 @@ describe('mastery', () => {
       ),
     ).toBe('dominado'));
   it('sizes per subtopic', () => expect(sizes(idx).get('a/s')).toBe(4));
+});
+
+describe('grade', () => {
+  it('colors a % right: green from 90, yellow from 65, red below, nothing without data', () => {
+    expect(grade(null)).toBeNull();
+    expect(grade(0)).toBe('bad');
+    expect(grade(64)).toBe('bad');
+    expect(grade(65)).toBe('half');
+    expect(grade(89)).toBe('half');
+    expect(grade(90)).toBe('ok');
+    expect(grade(100)).toBe('ok');
+  });
 });
 
 describe('confusions', () => {
