@@ -103,6 +103,27 @@ function Report({
       <Line text={message(exam.nota)} />
       {back && <p className="small">Examen del {fmtDate(exam.date)}</p>}
 
+      <div className="row wrap">
+        {missed && (
+          <button type="button" className="big" onClick={onPractice}>
+            Practicar mis errores
+          </button>
+        )}
+        {onRepeat && (
+          <button type="button" className={missed ? 'big plain' : 'big'} onClick={onRepeat}>
+            Repetir este examen
+          </button>
+        )}
+        <button type="button" className="big plain" onClick={onAnother}>
+          Otro examen
+        </button>
+        {back && (
+          <button type="button" className="big plain" onClick={back.onClick}>
+            {back.label}
+          </button>
+        )}
+      </div>
+
       <Line as="h2" text="Por tema" />
       <ul className="topic-sum">
         {[...byTopic].map(([id, b]) => {
@@ -167,26 +188,6 @@ function Report({
         })}
       </div>
 
-      <div className="row wrap">
-        {missed && (
-          <button type="button" className="big" onClick={onPractice}>
-            Practicar mis errores
-          </button>
-        )}
-        {onRepeat && (
-          <button type="button" className={missed ? 'big plain' : 'big'} onClick={onRepeat}>
-            Repetir este examen
-          </button>
-        )}
-        <button type="button" className="big plain" onClick={onAnother}>
-          Otro examen
-        </button>
-        {back && (
-          <button type="button" className="big plain" onClick={back.onClick}>
-            {back.label}
-          </button>
-        )}
-      </div>
       {onDelete && <DeleteExam exam={exam} onDeleted={onDelete} />}
     </>
   );
