@@ -3,7 +3,7 @@
 import { useReducer, useState } from 'react';
 import { build, MAX_QUESTIONS, maxFor, MIN_QUESTIONS, MIN_TOPICS, score, STEP } from '@/domain/exam';
 import { index } from '@/domain/quiz';
-import { subjectEvents, summarize, topicPcts } from '@/domain/stats';
+import { subjectEvents, topicScores } from '@/domain/stats';
 import type { SavedExam } from '@/domain/types';
 import { stopSpeech } from '@/lib/speech';
 import {
@@ -123,10 +123,10 @@ function Setup({
   }
 
   const enough = ids.length >= MIN_TOPICS;
-  // Each topic's % right over all answers, as on Home, to help choose.
+  // Each topic's expected grade over all answers, as on Home, to help choose.
   const idx = index();
   const all = topics.map((t) => t.id);
-  const pcts = topicPcts(summarize(subjectEvents(history.events(), idx, new Set(all)), idx), all);
+  const scores = topicScores(subjectEvents(history.events(), idx, new Set(all)), idx, all, history.today());
   return (
     <>
       <Emoji>📝</Emoji>
@@ -140,7 +140,7 @@ function Setup({
       <Line as="h2" text="1. Elige los temas (al menos 2)" />
       <TopicRows
         topics={topics}
-        pcts={pcts}
+        scores={scores}
         label="Temas del examen"
         selected={chosen}
         onToggle={toggle}

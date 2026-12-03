@@ -9,18 +9,15 @@ import { PASS } from '@/domain/exam';
 import { index, type PoolEntry } from '@/domain/quiz';
 import {
   confusions,
-  filterEvents,
-  filterExams,
   mastery,
   mostMissed,
   pct,
-  since,
   sizes,
   status,
   strongest,
   subjectEvents,
   summarize,
-  topicPcts,
+  topicScores,
   weakest,
   type Tally,
 } from '@/domain/stats';
@@ -37,13 +34,6 @@ import { TopicRows } from '../ui/TopicRows';
 import { ExamReport } from './ExamReport';
 import { RunList } from './Racha';
 
-type Range = 'todo' | '2s';
-// Kept while the page is open.
-const remembered: { range: Range } = { range: 'todo' };
-function rememberRange(r: Range) {
-  remembered.range = r;
-}
-
 function subName(topicId: string, subId: string | undefined) {
   return getTopic(topicId)?.subs?.find((x) => x.id === subId)?.name ?? 'Otros';
 }
@@ -59,16 +49,11 @@ export function Resultados() {
   const router = useRouter();
   const { history, racha } = useStores();
   const [subject] = useSubject();
-  const [range, setRangeState] = useState<Range>(remembered.range);
   const [report, setReport] = useState<SavedExam | null>(null);
   // A short round on the questions behind one confusion.
   const [practice, setPractice] = useState<PoolEntry[] | null>(null);
   // A status line under the title, e.g. after deleting an exam.
   const [notice, setNotice] = useState<string | null>(null);
-  const setRange = (r: Range) => {
-    rememberRange(r);
-    setRangeState(r);
-  };
 
   if (report) {
     return (
@@ -100,43 +85,22 @@ export function Resultados() {
     );
   }
 
-  const from = range === '2s' ? since(14, history.today()) : null;
   const idx = index();
   const topics = subject.topics;
   const mine = new Set(topics.map((t) => t.id));
   // Only this subject's answers and exams.
-  const all = subjectEvents(history.events(), idx, mine);
-  const events = filterEvents(all, from);
-  const exams = filterExams(history.exams(), from).filter((x) => x.topics.some((id) => mine.has(id)));
+  const events = subjectEvents(history.events(), idx, mine);
+  const exams = history.exams().filter((x) => x.topics.some((id) => mine.has(id)));
   const sum = summarize(events, idx);
-  // Mastery is a state, so it always uses every answer, whatever the period filter says.
-  const m = mastery(all, idx);
+  const m = mastery(events, idx);
   const sz = sizes(idx);
+  const scores = topicScores(events, idx, [...mine], history.today());
 
   const header = (
     <>
       <Emoji>📊</Emoji>
       <Line as="h1" text="Mis resultados" focus />
       <SubjectTag />
-      <div className="row filter" role="group" aria-label="Periodo">
-        {(
-          [
-            ['todo', 'Todo'],
-            ['2s', 'Últimas 2 semanas'],
-          ] as const
-        ).map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            className="big plain toggle-f"
-            aria-pressed={range === id}
-            onClick={() => setRange(id)}
-          >
-            {range === id ? '✓ ' : ''}
-            {label}
-          </button>
-        ))}
-      </div>
       {notice && (
         <p role="status" className="notice">
           {notice}
@@ -149,13 +113,7 @@ export function Resultados() {
     return (
       <>
         {header}
-        <Line
-          text={
-            range === '2s'
-              ? 'No hay resultados en las últimas 2 semanas.'
-              : 'Todavía no hay resultados. ¡Juega o haz un examen!'
-          }
-        />
+        <Line text="Todavía no hay resultados. ¡Juega o haz un examen!" />
       </>
     );
   }
@@ -165,9 +123,9 @@ export function Resultados() {
     .slice(0, 3);
   // Confusions: pairs the child mixes up, each with a short practice round.
   const conf = confusions(events, idx, 2).slice(0, 4);
-  // "Aprende y practica": the runs in this period; the record is all-time.
+  // "Aprende y practica": every run and the record.
   const best = racha.best(subject.id);
-  const runs = racha.runs(subject.id).filter((r) => !from || r.date >= from);
+  const runs = racha.runs(subject.id);
   const strong = strongest(sum, 3)
     .filter((s) => pct(s)! >= PASS)
     .slice(0, 3);
@@ -178,7 +136,7 @@ export function Resultados() {
 
       {/* 1. For the child */}
       <Line as="h2" text="¿Cómo voy?" />
-      <TopicRows topics={topics} pcts={topicPcts(sum, [...mine])} label="Temas" />
+      <TopicRows topics={topics} scores={scores} label="Temas" />
 
       <Line as="h2" text="Practica esto" />
       {weak.length ? (
@@ -247,7 +205,7 @@ export function Resultados() {
       <Line as="h2" text="Exámenes" />
       {!exams.length ? (
         <p>
-          <span>Todavía no hay exámenes en este periodo. </span>
+          <span>Todavía no hay exámenes. </span>
           <Link href="/examen">Hacer un examen</Link>
         </p>
       ) : (
@@ -306,7 +264,7 @@ export function Resultados() {
             ))}
           </tbody>
         </table>
-        <Doubts since={from} index={idx} topics={mine} />
+        <Doubts index={idx} topics={mine} />
         {topics.map((t) => {
           const ts = sum.topics[t.id];
           if (!ts) return null;
@@ -314,7 +272,8 @@ export function Resultados() {
           return (
             <details key={t.id} className="adult-topic">
               <summary>
-                {t.emoji} {t.title} · {pctText(ts)} · {ts.total} respuestas
+                {t.emoji} {t.title} · Nota estimada {scores[t.id]?.pct ?? 0} % · Aciertos {pctText(ts)} ·{' '}
+                {ts.total} respuestas
               </summary>
               <table className="tbl">
                 <tbody>
@@ -324,10 +283,12 @@ export function Resultados() {
                     <th>Práctica</th>
                     <th>Examen</th>
                     <th>Total</th>
+                    <th>Última vez</th>
                   </tr>
                   {(t.subs ?? []).map((s) => {
                     const ss = sum.subs[`${t.id}/${s.id}`];
                     if (!ss) return null;
+                    const last = m.get(`${t.id}/${s.id}`)?.last;
                     return (
                       <tr key={s.id}>
                         <td>{s.name}</td>
@@ -342,6 +303,7 @@ export function Resultados() {
                           </span>
                           <span> {pctText(ss)}</span>
                         </td>
+                        <td>{last ? fmtDate(last) : '—'}</td>
                       </tr>
                     );
                   })}
@@ -371,20 +333,18 @@ export function Resultados() {
   );
 }
 
-// "No entendí": recent doubts, grouped by subtopic, newest first (follows the period filter).
+// "No entendí": recent doubts, grouped by subtopic, newest first.
 function Doubts({
-  since: from,
   index: idx,
   topics,
 }: {
-  since: string | null;
   index: ReadonlyMap<string, PoolEntry>;
   topics: ReadonlySet<string>;
 }) {
   const { history } = useStores();
   const groups = new Map<string, { topic: string; sub: string; n: number; last: string; qs: Set<string> }>();
   for (const d of history.doubts()) {
-    if ((from && d[0] < from) || !getTopic(d[1]) || !topics.has(d[1])) continue;
+    if (!getTopic(d[1]) || !topics.has(d[1])) continue;
     const k = `${d[1]}/${d[2]}`;
     let g = groups.get(k);
     if (!g) groups.set(k, (g = { topic: d[1], sub: d[2], n: 0, last: '', qs: new Set() }));

@@ -2,7 +2,7 @@
 import { getTopic } from '@/content';
 import type { PlanFacts } from './plan';
 import type { PoolEntry } from './quiz';
-import { mastery, pct, sizes, status, summarize } from './stats';
+import { mastery, sizes, status, topicScores } from './stats';
 import type { AnswerEvent, SavedExam } from './types';
 
 type Index = ReadonlyMap<string, PoolEntry>;
@@ -52,13 +52,13 @@ export function facts(o: {
       );
     }
   }
-  const sum = summarize(o.events, o.index);
+  // The lowest expected grade (no answers counts as 0); ties keep topic order.
+  const scores = topicScores(o.events, o.index, topics, o.today);
   let weakest: string | null = null;
-  let low = 101;
+  let low = Infinity;
   for (const id of topics) {
-    const t = sum.topics[id];
-    const p = t && t.total >= 3 ? pct(t) : null;
-    if (p !== null && p < low) {
+    const p = scores[id]!.pct ?? 0;
+    if (p < low) {
       low = p;
       weakest = id;
     }

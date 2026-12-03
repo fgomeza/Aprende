@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { SCREENS } from '@/content/activities';
 import { fmtDate } from '@/domain/dates';
 import { index } from '@/domain/quiz';
-import { subjectEvents, summarize, topicPcts } from '@/domain/stats';
+import { subjectEvents, topicScores } from '@/domain/stats';
 import { useStores, useSubjectId } from '@/state/StoresContext';
 import { Emoji } from '../ui/Emoji';
 import { Tile } from '../ui/Tile';
@@ -18,8 +18,8 @@ export type HomeSubject = {
 };
 
 // The home screen below its heading: the subject switch (only with more than one subject), then
-// `children` (Hoy), "Aprende y practica" with this subject's record, the current subject's topics (a list with stars and % right over all answers,
-// as in Mis resultados), and Examen, Mis resultados and Mis palabras,
+// `children` (Hoy), "Aprende y practica" with this subject's record, the current subject's topics (a list with stars and the
+// expected exam grade over all answers, as in Mis resultados), and Examen, Mis resultados and Mis palabras,
 // which also follow the current subject. The choice is saved, so the app reopens on it.
 export function HomeMenu({ subjects, children }: { subjects: HomeSubject[]; children?: ReactNode }) {
   const [id, setId] = useSubjectId();
@@ -28,7 +28,7 @@ export function HomeMenu({ subjects, children }: { subjects: HomeSubject[]; chil
   if (!current) return null;
   const idx = index();
   const mine = new Set(current.topics.map((t) => t.id));
-  const sum = summarize(subjectEvents(history.events(), idx, mine), idx);
+  const scores = topicScores(subjectEvents(history.events(), idx, mine), idx, [...mine], history.today());
   const best = racha.best(current.id);
   return (
     <>
@@ -63,7 +63,7 @@ export function HomeMenu({ subjects, children }: { subjects: HomeSubject[]; chil
       </div>
       <TopicRows
         topics={current.topics}
-        pcts={topicPcts(sum, [...mine])}
+        scores={scores}
         label={subjects.length > 1 ? `Temas de ${current.label}` : 'Temas'}
       />
       <nav className="menu more" aria-label="Examen, resultados y palabras">

@@ -1,8 +1,11 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { HomeMenu, type HomeSubject } from '@/components/screens/HomeMenu';
+import { addDays, isoDay } from '@/domain/dates';
 import { index } from '@/domain/quiz';
+import { grade, stars, topicScores } from '@/domain/stats';
 import { StoresProvider } from '@/state/StoresContext';
 import { createStores } from '@/state/stores';
+import { fakeStore } from '../unit/helpers';
 
 const two: HomeSubject[] = [
   { id: 'ciencias', label: 'Ciencias', emoji: '🔬', topics: [{ id: 'piel', title: 'La piel', emoji: '🖐️' }] },
@@ -14,8 +17,12 @@ const two: HomeSubject[] = [
   },
 ];
 
-function renderMenu(subjects: HomeSubject[], before?: (stores: ReturnType<typeof createStores>) => void) {
-  const stores = createStores(null, { subjects: subjects.map((s) => s.id), topicsOf: () => null });
+function renderMenu(
+  subjects: HomeSubject[],
+  before?: (stores: ReturnType<typeof createStores>) => void,
+  store: Parameters<typeof createStores>[0] = null,
+) {
+  const stores = createStores(store, { subjects: subjects.map((s) => s.id), topicsOf: () => null });
   before?.(stores);
   render(
     <StoresProvider stores={stores}>
@@ -51,12 +58,27 @@ describe('<HomeMenu>', () => {
     expect(row.querySelector('.how-pct')).toHaveClass('how-pct', { exact: true });
   });
 
-  it('a topic with answers shows its % right and stars', () => {
+  it('a topic with one right answer shows its expected grade, not 100 %', () => {
     const pid = [...index().values()].find((e) => e.topic === 'piel')!.pid;
-    renderMenu(two.slice(0, 1), (stores) => stores.progress.record(pid, true));
+    const stores = renderMenu(two.slice(0, 1), (st) => st.progress.record(pid, true));
+    const p = topicScores(stores.history.events(), index(), ['piel'], stores.history.today()).piel!.pct!;
+    expect(p).toBeGreaterThan(0);
+    expect(p).toBeLessThan(65);
     const row = screen.getByRole('link', { name: /La piel/ });
-    expect(row).toHaveTextContent('100 %');
-    expect(row.querySelector('.how-pct')).toHaveClass('ok');
-    expect(screen.getByRole('img', { name: '3 de 3 estrellas' })).toBeInTheDocument();
+    expect(row).toHaveTextContent(`${p} %`);
+    expect(row.querySelector('.how-pct')).toHaveClass(grade(p)!);
+    expect(screen.getByRole('img', { name: `${stars(p)} de 3 estrellas` })).toBeInTheDocument();
+    expect(row).not.toHaveTextContent('Repasar');
+  });
+
+  it('a topic not practiced for 14 days says "Repasar"', () => {
+    const pid = [...index().values()].find((e) => e.topic === 'piel')!.pid;
+    const old = addDays(isoDay(), -14);
+    renderMenu(
+      two.slice(0, 1),
+      undefined,
+      fakeStore({ 'aprende.log.v1': JSON.stringify({ v: 1, e: [[old, pid, 1, 'p']] }) }),
+    );
+    expect(screen.getByRole('link', { name: /La piel/ })).toHaveTextContent('🕒 Repasar');
   });
 });

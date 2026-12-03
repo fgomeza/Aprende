@@ -1,9 +1,10 @@
 // Aggregation for Mis resultados. No DOM. Events come from the history store; `index` is
 // quiz.index() (pid → { topic, sub, kind, label }). Unknown pids are skipped.
-import { isoDay } from './dates';
+import { STALE_DAYS } from '@/config';
+import { daysBetween } from './dates';
 import { PASS } from './exam';
 import type { PoolEntry } from './quiz';
-import type { AnswerEvent, SavedExam } from './types';
+import type { AnswerEvent } from './types';
 
 export type Tally = { right: number; total: number };
 export type TopicSummary = Tally & { id: string; activities: Record<string, Tally> };
@@ -30,13 +31,6 @@ function add(t: Tally, ok: boolean) {
   if (ok) t.right++;
 }
 
-/** Date string `days` days before `today` (YYYY-MM-DD), for the "Últimas 2 semanas" filter. */
-export function since(days: number, today?: string): string {
-  const d = today ? new Date(`${today}T12:00:00`) : new Date();
-  d.setDate(d.getDate() - days);
-  return isoDay(d);
-}
-
 /** The answers whose question belongs to one of `topicIds` (e.g. the current subject's topics). */
 export function subjectEvents(
   events: AnswerEvent[],
@@ -44,14 +38,6 @@ export function subjectEvents(
   topicIds: ReadonlySet<string>,
 ): AnswerEvent[] {
   return events.filter((e) => topicIds.has(index.get(e[1])?.topic ?? ''));
-}
-
-export function filterEvents(events: AnswerEvent[], from: string | null): AnswerEvent[] {
-  return from ? events.filter((e) => e[0] >= from) : events;
-}
-
-export function filterExams(exams: SavedExam[], from: string | null): SavedExam[] {
-  return from ? exams.filter((x) => x.date >= from) : exams;
 }
 
 /** Where an answer came from: 'examen' or the practice activity. */
@@ -111,11 +97,6 @@ export function grade(p: number | null): Grade | null {
   return p === null ? null : p >= 90 ? 'ok' : p >= PASS ? 'half' : 'bad';
 }
 
-/** % right per topic id (null when it has no answers), for TopicRows. */
-export function topicPcts(summary: Summary, topicIds: readonly string[]): Record<string, number | null> {
-  return Object.fromEntries(topicIds.map((id) => [id, pct(summary.topics[id])]));
-}
-
 /** Subtopics with at least `min` answers, weakest first. */
 export function weakest(summary: Summary, min = 3): SubSummary[] {
   return Object.values(summary.subs)
@@ -136,7 +117,7 @@ export function mostMissed(summary: Summary, topicId: string): ItemSummary[] {
 
 // ---- Mastery: has the child really learned a subtopic?
 
-export type MasteryEntry = { seen: number; lastRight: number; days: Set<string> };
+export type MasteryEntry = { seen: number; lastRight: number; days: Set<string>; last: string };
 export type Status = 'nuevo' | 'aprendiendo' | 'dominado';
 export const STATUS: Record<Status, readonly [mark: string, name: string]> = {
   nuevo: ['○', 'Nuevo'],
@@ -146,26 +127,29 @@ export const STATUS: Record<Status, readonly [mark: string, name: string]> = {
 
 /**
  * Per subtopic ("topic/sub"), from all events in order: questions seen, how many were right the
- * last time, and the dates with a right answer. Each question counts once, by its latest answer.
+ * last time, the dates with a right answer, and the date of the latest answer. Each question counts
+ * once, by its latest answer.
  */
 export function mastery(
   events: AnswerEvent[],
   index: ReadonlyMap<string, PoolEntry>,
 ): Map<string, MasteryEntry> {
-  const per = new Map<string, { key: string; last: number; days: Set<string> }>();
+  const per = new Map<string, { key: string; last: number; date: string; days: Set<string> }>();
   for (const e of events) {
     const x = index.get(e[1]);
     if (!x) continue;
     let p = per.get(e[1]);
-    if (!p) per.set(e[1], (p = { key: `${x.topic}/${x.sub}`, last: 0, days: new Set() }));
+    if (!p) per.set(e[1], (p = { key: `${x.topic}/${x.sub}`, last: 0, date: '', days: new Set() }));
     p.last = e[2];
+    if (e[0] > p.date) p.date = e[0];
     if (e[2] === 1) p.days.add(e[0]);
   }
   const out = new Map<string, MasteryEntry>();
   for (const p of per.values()) {
     let s = out.get(p.key);
-    if (!s) out.set(p.key, (s = { seen: 0, lastRight: 0, days: new Set() }));
+    if (!s) out.set(p.key, (s = { seen: 0, lastRight: 0, days: new Set(), last: '' }));
     s.seen++;
+    if (p.date > s.last) s.last = p.date;
     if (p.last === 1) s.lastRight++;
     for (const d of p.days) s.days.add(d);
   }
@@ -191,6 +175,58 @@ export function sizes(index: ReadonlyMap<string, PoolEntry>): Map<string, number
   for (const x of index.values()) {
     const k = `${x.topic}/${x.sub}`;
     out.set(k, (out.get(k) ?? 0) + 1);
+  }
+  return out;
+}
+
+// ---- Topic score: "if the exam were today, what grade would it be?"
+
+/** Questions a subtopic needs answered before its % counts in full (the same bar as Dominado). */
+export const EVIDENCE = 3;
+
+export type TopicScore = { pct: number | null; stale: boolean };
+
+/**
+ * A subtopic's share of what it can ask, 0-1: right the last time ÷ seen, scaled down until
+ * min(EVIDENCE, its questions) were seen. 0 when nothing was answered.
+ */
+export function subScore(s: MasteryEntry | undefined, size: number): number {
+  if (!s?.seen) return 0;
+  return (s.lastRight / s.seen) * Math.min(1, s.seen / Math.min(EVIDENCE, size || EVIDENCE));
+}
+
+/**
+ * Per topic id: `pct`, the expected exam grade today (0-100), the mean of its subtopics' `subScore`
+ * weighted by their number of questions, so material never practiced counts as 0; null when the
+ * topic has no answers. `stale`: a subtopic with answers was last answered `staleDays` or more days
+ * before `today`.
+ */
+export function topicScores(
+  events: AnswerEvent[],
+  index: ReadonlyMap<string, PoolEntry>,
+  topicIds: readonly string[],
+  today: string,
+  staleDays: number = STALE_DAYS,
+): Record<string, TopicScore> {
+  const m = mastery(events, index);
+  const sz = sizes(index);
+  const out: Record<string, TopicScore> = {};
+  for (const id of topicIds) {
+    let total = 0;
+    let got = 0;
+    let answered = false;
+    let stale = false;
+    for (const [k, size] of sz) {
+      if (!k.startsWith(`${id}/`)) continue;
+      const s = m.get(k);
+      total += size;
+      got += size * subScore(s, size);
+      if (s?.seen) {
+        answered = true;
+        if (daysBetween(s.last, today) >= staleDays) stale = true;
+      }
+    }
+    out[id] = { pct: answered && total ? Math.round((100 * got) / total) : null, stale };
   }
   return out;
 }

@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { Examen } from '@/components/screens/Examen';
 import { index } from '@/domain/quiz';
+import { grade, topicScores } from '@/domain/stats';
 import { StoresProvider } from '@/state/StoresContext';
 import { createStores } from '@/state/stores';
 
@@ -19,8 +20,9 @@ describe('<Examen> setup', () => {
       .getAllByRole('button')
       .find((b) => b.hasAttribute('aria-pressed') && b.textContent?.includes('La piel'))!;
     expect(piel).toBeDefined();
-    expect(piel).toHaveTextContent('100 %');
-    expect(piel.querySelector('.how-pct')).toHaveClass('ok');
+    const p = topicScores(stores.history.events(), index(), ['piel'], stores.history.today()).piel!.pct!;
+    expect(piel).toHaveTextContent(`${p} %`);
+    expect(piel.querySelector('.how-pct')).toHaveClass(grade(p)!);
     expect(piel).toHaveAttribute('aria-pressed', 'false');
     fireEvent.click(piel);
     expect(piel).toHaveAttribute('aria-pressed', 'true');

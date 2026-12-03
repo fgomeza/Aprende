@@ -1,8 +1,8 @@
-// Learning rules: mastery, confusions, Hoy's plan.
+// Learning rules: mastery, topic score, confusions, Hoy's plan.
 import { dueList, facts } from '@/domain/hoy';
 import { next, type PlanFacts } from '@/domain/plan';
 import { index, type PoolEntry } from '@/domain/quiz';
-import { confusions, grade, mastery, sizes, status } from '@/domain/stats';
+import { confusions, grade, mastery, sizes, status, topicScores } from '@/domain/stats';
 import type { AnswerEvent } from '@/domain/types';
 
 describe('mastery', () => {
@@ -55,6 +55,41 @@ describe('mastery', () => {
       ),
     ).toBe('dominado'));
   it('sizes per subtopic', () => expect(sizes(idx).get('a/s')).toBe(4));
+});
+
+describe('topicScores', () => {
+  // Topic 'a': subtopics s (a.1-a.3), t (a.4-a.6) and u (a.7-a.12): 12 questions.
+  const sub = (n: number) => (n <= 3 ? 's' : n <= 6 ? 't' : 'u');
+  const idx = new Map(
+    Array.from({ length: 12 }, (_, i) => {
+      const pid = `a.${i + 1}`;
+      return [pid, { pid, topic: 'a', sub: sub(i + 1) } as unknown as PoolEntry] as const;
+    }),
+  );
+  const today = '2026-01-15';
+  const right = (nums: number[], date = today): AnswerEvent[] => nums.map((n) => [date, `a.${n}`, 1, 'p']);
+  const score = (ev: AnswerEvent[], staleDays?: number) => topicScores(ev, idx, ['a'], today, staleDays).a!;
+
+  it('no answers is null (Sin datos)', () => expect(score([])).toEqual({ pct: null, stale: false }));
+  it('one right answer is not 100 %: its subtopic needs 3, the rest counts 0', () =>
+    expect(score(right([1])).pct).toBe(8));
+  it('a whole subtopic right counts its share of the topic', () =>
+    expect(score(right([1, 2, 3])).pct).toBe(25));
+  it('subtopics weigh by their number of questions', () =>
+    expect(score(right([7, 8, 9, 10, 11, 12])).pct).toBe(50));
+  it('counts the latest answer of each question', () => {
+    expect(score([['2026-01-14', 'a.1', 0, 'p'], ...right([1, 2, 3])]).pct).toBe(25);
+    expect(score([...right([1, 2, 3]), [today, 'a.1', 0, 'e']]).pct).toBe(17);
+  });
+  it('everything right is 100 %', () =>
+    expect(score(right([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])).pct).toBe(100));
+  it('stale when a practiced subtopic was last answered 14+ days ago', () => {
+    expect(score(right([1], '2026-01-01')).stale).toBe(true);
+    expect(score(right([1], '2026-01-02')).stale).toBe(false);
+    expect(score([...right([1], '2026-01-01'), ...right([4])]).stale).toBe(true);
+    expect(score([...right([1], '2026-01-01'), ...right([2])]).stale).toBe(false);
+    expect(score(right([1], '2026-01-01'), 30).stale).toBe(false);
+  });
 });
 
 describe('grade', () => {
@@ -142,6 +177,21 @@ describe('Hoy: facts stay within the subject', () => {
     expect(f.topics).toEqual(['piel']);
     expect(f.due).toBe(1);
     expect(new Set(f.lessons.map((l) => l.topic))).toEqual(new Set(['piel']));
+  });
+  it('weakest is the lowest expected grade; a topic never practiced counts as 0', () => {
+    const piel = [...idx.values()].filter((e) => e.topic === 'piel').map((e) => e.pid);
+    const run = (events: AnswerEvent[]) =>
+      facts({
+        today: '2026-03-10',
+        topics: ['piel', 'salud'],
+        index: idx,
+        events,
+        exams: [],
+        due,
+        mission: { topics: [], daysLeft: null },
+      }).weakest;
+    expect(run([])).toBe('piel');
+    expect(run(piel.map((p): AnswerEvent => ['2026-03-10', p, 1, 'p']))).toBe('salud');
   });
   it("the mission's topics come first, then the rest of the subject, never other subjects", () => {
     expect(dueList('2026-03-10', idx, due, ['salud'], ['piel', 'salud'])).toEqual(['salud.x', 'piel.organo']);
