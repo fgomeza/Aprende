@@ -173,6 +173,8 @@ Then run the checks below in a browser, with `npm run dev` or a deployed build. 
 
 **Full screen:** `/manifest.webmanifest` loads, and DevTools › Application › Manifest shows no errors. On desktop Chrome, the corner button enters full screen and its icon flips. Esc leaves full screen and the icon flips back. The button covers nothing at 360px. Android Chrome: the button works, and "Añadir a pantalla de inicio" opens the app with no browser bar. iPad Safari: the button works, and "Añadir a pantalla de inicio" opens without the URL bar. iPhone: no button, and the home-screen app has no URL bar. Installed, the button is hidden, and in landscape the content stays clear of the notch.
 
+**Updates:** with the app open inside a topic, deploy a change (locally: rebuild with another `DEPLOY_ID` and restart `next start`), then switch away and back. Nothing happens. Tap "⬅ Inicio": the page reloads into the new version, with progress intact. With no new deploy, coming back never reloads.
+
 **Read-aloud:** on a device with a Spanish voice, each 🔊 reads its own text and leaving the screen stops it. Without one, the buttons are hidden and no text is lost.
 
 **When adding a feature:** test it against every requirement above, rerun the checks for existing activities, and add its own checks to this section. If stored data changes shape, also test loading `aprende.v1` data saved by the previous version.
@@ -187,3 +189,4 @@ Remove each line once checked:
 - "Borrar progreso"
 - Browsers other than desktop Chrome
 - Full screen and installing to the home screen, on Android, iPad and iPhone
+- Silent updates in the installed app after a real Netlify deploy

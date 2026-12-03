@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { FullscreenToggle } from '@/components/FullscreenToggle';
 import { SpeechRoot } from '@/components/SpeechRoot';
+import { UpdateRoot } from '@/components/UpdateRoot';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="es">
       <body>
         <SpeechRoot />
+        <UpdateRoot />
         <FullscreenToggle />
         <main id="app" tabIndex={-1}>
           {children}
