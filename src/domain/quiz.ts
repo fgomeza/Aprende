@@ -171,3 +171,15 @@ export function requeue<T>(queue: QueueEntry<T>[], entry: QueueEntry<T>, spare: 
   while (queue.length < 2 && spare.length) queue.push({ item: spare.shift()!, retry: false, spacer: true });
   queue.splice(Math.min(2, queue.length), 0, entry);
 }
+
+/** The items regrouped by `key`, groups in order of first appearance, each keeping its own order. */
+export function groupBy<T>(items: readonly T[], key: (x: T) => string): T[] {
+  const groups = new Map<string, T[]>();
+  for (const x of items) {
+    const k = key(x);
+    const g = groups.get(k);
+    if (g) g.push(x);
+    else groups.set(k, [x]);
+  }
+  return [...groups.values()].flat();
+}

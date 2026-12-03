@@ -1,7 +1,7 @@
 // Learning rules: mastery, topic score, confusions, Hoy's plan.
 import { dueList, facts } from '@/domain/hoy';
 import { next, type PlanFacts } from '@/domain/plan';
-import { index, type PoolEntry } from '@/domain/quiz';
+import { groupBy, index, type PoolEntry } from '@/domain/quiz';
 import { confusions, grade, mastery, sizes, status, topicScores } from '@/domain/stats';
 import type { AnswerEvent } from '@/domain/types';
 
@@ -196,5 +196,12 @@ describe('Hoy: facts stay within the subject', () => {
   it("the mission's topics come first, then the rest of the subject, never other subjects", () => {
     expect(dueList('2026-03-10', idx, due, ['salud'], ['piel', 'salud'])).toEqual(['salud.x', 'piel.organo']);
     expect(dueList('2026-03-10', idx, due, ['fuerza'], ['piel'])).toEqual(['piel.organo']);
+  });
+});
+
+describe('groupBy', () => {
+  it('groups in order of first appearance, each group keeping its order', () => {
+    const items = ['a1', 'b1', 'a2', 'c1', 'b2', 'a3'];
+    expect(groupBy(items, (x) => x[0]!)).toEqual(['a1', 'a2', 'a3', 'b1', 'b2', 'c1']);
   });
 });

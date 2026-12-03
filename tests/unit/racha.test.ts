@@ -12,6 +12,7 @@ import {
   startUnit,
   takeNext,
   unitKey,
+  unitOf,
   unitQuestions,
   units,
   weightedSample,
@@ -52,6 +53,17 @@ describe('units', () => {
   it('a subtopic with a reading is read as that reading', () => {
     const luly = units(['lectura'], idx).find((u) => u.sub === 'luly');
     expect(luly?.reading).toBe('luly');
+  });
+});
+
+describe('unitOf', () => {
+  it('a subtopic with a reading is that reading; one with lesson cards, its cards', () => {
+    expect(unitOf('lectura', 'luly')).toEqual({ topic: 'lectura', sub: 'luly', reading: 'luly' });
+    expect(unitOf('piel', 'que-es')).toEqual({ topic: 'piel', sub: 'que-es' });
+  });
+  it('null for an unknown topic or subtopic', () => {
+    expect(unitOf('nope', 'que-es')).toBeNull();
+    expect(unitOf('piel', 'nope')).toBeNull();
   });
 });
 

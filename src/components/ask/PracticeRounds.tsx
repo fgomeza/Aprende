@@ -1,7 +1,8 @@
 'use client';
 
 import { useReducer, useState, type ReactNode } from 'react';
-import { index, pickRound, requeue, type QueueEntry } from '@/domain/quiz';
+import { groupBy, index, pickRound, requeue, type QueueEntry } from '@/domain/quiz';
+import { unitKey, type Unit } from '@/domain/racha';
 import { shuffle } from '@/domain/random';
 import { focusFirstInside } from '@/lib/focus';
 import { stopSpeech } from '@/lib/speech';
@@ -9,6 +10,7 @@ import { useStores } from '@/state/StoresContext';
 import { Emoji } from '../ui/Emoji';
 import { Line } from '../ui/Line';
 import type { AskProps, AskResult } from './types';
+import { BackToMaterial, UnitMaterial } from './UnitMaterial';
 
 type Opts = Required<Pick<AskProps, 'onAnswer' | 'onNext'>> & Pick<AskProps, 'doubt'>;
 
@@ -29,6 +31,12 @@ type Props<T, R> = {
   rowClassName?: string;
   /** More buttons for the end screen's row ("Elegir otro", "Ver mi examen"). */
   extra?: ReactNode;
+  /**
+   * What to read before an item ("Practicar mis errores"). Then the round goes subtopic by subtopic:
+   * its material, then its questions; a retry shows its material again first. Until a question is
+   * answered, "Volver a leer" goes back to the material, which then returns to that question.
+   */
+  material?: (item: T) => Unit | null;
 };
 
 type Round<T, R> = {
@@ -42,10 +50,17 @@ type Round<T, R> = {
   done: number;
   first: number;
   data: R;
+  /** With `material`: reading it, or on the question. */
+  phase: 'read' | 'ask';
+  answered: boolean;
 };
 
 type Action<T, R> =
-  { type: 'answer'; ok: boolean } | { type: 'next' } | { type: 'restart'; round: Round<T, R> };
+  | { type: 'answer'; ok: boolean }
+  | { type: 'next'; read: (q: QueueEntry<T>, prev: QueueEntry<T>) => boolean }
+  | { type: 'restart'; round: Round<T, R> }
+  | { type: 'read' }
+  | { type: 'ask' };
 
 function reduce<T, R>(r: Round<T, R>, a: Action<T, R>): Round<T, R> {
   switch (a.type) {
@@ -53,22 +68,27 @@ function reduce<T, R>(r: Round<T, R>, a: Action<T, R>): Round<T, R> {
       return a.round;
     case 'next': {
       const [cur = null, ...queue] = r.queue;
-      return { ...r, cur, queue, step: r.step + 1, shown: r.done };
+      const phase = cur && r.cur && a.read(cur, r.cur) ? 'read' : 'ask';
+      return { ...r, cur, queue, step: r.step + 1, shown: r.done, phase, answered: false };
     }
+    case 'read':
+      return r.answered ? r : { ...r, phase: 'read', step: r.step + 1 };
+    case 'ask':
+      return { ...r, phase: 'ask', step: r.step + 1 };
     case 'answer': {
       const cur = r.cur;
       if (!cur) return r;
       const counts = cur.spacer ? 0 : 1;
       if (a.ok) {
-        return { ...r, done: r.done + counts, first: r.first + (cur.retry ? 0 : counts) };
+        return { ...r, answered: true, done: r.done + counts, first: r.first + (cur.retry ? 0 : counts) };
       }
       // A missed question comes back until right; an Ordenar sequence only once (the child already
       // finished it and saw the right order; repeating it more would just tire them).
-      if (isOrder(cur.item) && cur.retry) return r;
+      if (isOrder(cur.item) && cur.retry) return { ...r, answered: true };
       const queue = r.queue.slice();
       const spare = r.spare.slice();
       requeue(queue, { item: cur.item, retry: true, spacer: cur.spacer }, spare);
-      return { ...r, queue, spare };
+      return { ...r, answered: true, queue, spare };
     }
   }
 }
@@ -79,18 +99,28 @@ function isOrder(item: unknown): boolean {
   return !!item && typeof item === 'object' && 'kind' in item && item.kind === 'order';
 }
 
-// Practice rounds shared by Recordar, Clasificar and "Practicar mis errores".
+// Practice rounds shared by Recordar, Clasificar and "Practicar mis errores" (with `material`).
 // Up to `size` items picked by pickRound; only the first answer to each is recorded; a miss
 // comes back after at least two others (requeue) until answered right; stars count the round.
 export function PracticeRounds<T extends { pid: string }, R = undefined>(p: Props<T, R>) {
   const { progress } = useStores();
   const SIZE = Math.min(p.size ?? 6, p.items.length);
+  const unitOfItem = (item: T) => p.material?.(item) ?? null;
+  const keyOf = (item: T) => {
+    const u = unitOfItem(item);
+    return u ? unitKey(u) : '';
+  };
+  // A question needs its material first when it has some and it is a retry or from another subtopic.
+  const needsRead = (q: QueueEntry<T>, prev: QueueEntry<T>) =>
+    !!unitOfItem(q.item) && (q.retry || keyOf(q.item) !== keyOf(prev.item));
+
   const [round, dispatch] = useReducer(reduce<T, R>, undefined, newRound);
   // pid → topic and subtopic, for each question's "No entendí".
   const [idx] = useState(index);
 
   function newRound(): Round<T, R> {
-    const picked = pickRound(p.items, SIZE, progress);
+    let picked = pickRound(p.items, SIZE, progress);
+    if (p.material) picked = groupBy(picked, keyOf);
     const [cur = null, ...queue] = picked.map((item) => ({ item, retry: false }));
     return {
       id: ++rounds,
@@ -102,6 +132,8 @@ export function PracticeRounds<T extends { pid: string }, R = undefined>(p: Prop
       done: 0,
       first: 0,
       data: p.prepare?.() as R,
+      phase: cur && unitOfItem(cur.item) ? 'read' : 'ask',
+      answered: false,
     };
   }
 
@@ -137,9 +169,15 @@ export function PracticeRounds<T extends { pid: string }, R = undefined>(p: Prop
     },
     onNext: () => {
       stopSpeech();
-      dispatch({ type: 'next' });
+      dispatch({ type: 'next', read: needsRead });
     },
-    doubt: entry && { topic: entry.topic, sub: entry.sub, pid: cur.item.pid, lesson: true },
+    // With material on hand, "No entendí" doesn't offer to leave for the lesson.
+    doubt: entry && { topic: entry.topic, sub: entry.sub, pid: cur.item.pid, lesson: !p.material },
+  };
+  const unit = unitOfItem(cur.item);
+  const go = (type: 'read' | 'ask') => {
+    stopSpeech();
+    dispatch({ type });
   };
 
   return (
@@ -148,7 +186,14 @@ export function PracticeRounds<T extends { pid: string }, R = undefined>(p: Prop
         {'⭐'.repeat(round.shown) + '⚪'.repeat(SIZE - round.shown)}
       </p>
       <div className="ask" key={`${round.id}-${round.step}`}>
-        {p.show(cur.item, opts, round.data)}
+        {round.phase === 'read' && unit ? (
+          <UnitMaterial unit={unit} onDone={() => go('ask')} />
+        ) : (
+          <>
+            {p.show(cur.item, opts, round.data)}
+            {unit && !round.answered && <BackToMaterial onClick={() => go('read')} />}
+          </>
+        )}
       </div>
     </>
   );

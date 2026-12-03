@@ -123,6 +123,23 @@ describe('<Racha>', () => {
     expect(streak()).toBe('🔥 Racha: 1');
   });
 
+  it('"Volver a leer" shows the material from the start, then the same question; not once answered', () => {
+    setup();
+    const back = () => screen.queryByRole('button', { name: /Volver a leer/ });
+    readToEnd();
+    answer(true);
+    const q = heading();
+    fireEvent.click(back()!);
+    expect(screen.getByText(/^.* · 1 de \d+$/)).toBeInTheDocument();
+    expect(crumbs()).toContain(subName('piel', 'que-es'));
+    readToEnd();
+    expect(heading()).toBe(q);
+    expect(streak()).toBe('🔥 Racha: 1');
+    const ok = answers().get(q)!;
+    fireEvent.click(screen.getAllByRole('button').find((b) => b.textContent === ok)!);
+    expect(back()).toBeNull();
+  });
+
   it('every answer is saved as practice', () => {
     const stores = setup();
     readToEnd();

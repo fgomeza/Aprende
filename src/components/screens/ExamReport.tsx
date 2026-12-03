@@ -5,6 +5,7 @@ import { getTopic } from '@/content';
 import { fmtDate } from '@/domain/dates';
 import { message, PASS } from '@/domain/exam';
 import { index, type PoolEntry } from '@/domain/quiz';
+import { unitOf } from '@/domain/racha';
 import type { SavedExam } from '@/domain/types';
 import { focusOnMount } from '@/lib/focus';
 import { useStores } from '@/state/StoresContext';
@@ -241,13 +242,18 @@ function DeleteExam({ exam, onDeleted }: { exam: SavedExam; onDeleted: () => voi
   );
 }
 
-// The missed questions of an exam as one practice round.
+const materialOf = (e: PoolEntry) => (e.sub ? unitOf(e.topic, e.sub) : null);
+
+// The missed questions of an exam as one practice round, subtopic by subtopic: its material
+// (reading or lesson cards), then its questions, as in Aprende y practica.
 function MistakesPractice({ entries, onReport }: { entries: PoolEntry[]; onReport: () => void }) {
   return (
     <PracticeRounds
       items={entries}
       size={entries.length}
-      show={(e, opts) => <EntryQuestion entry={e} {...opts} />}
+      material={materialOf}
+      // The material was just read: a reading question shows its text collapsed.
+      show={(e, opts) => <EntryQuestion entry={e} readingClosed={!!materialOf(e)?.reading} {...opts} />}
       doneTitle="¡Repasaste tus errores!"
       againLabel="Repasar otra vez"
       end={(first, size) => `Acertaste ${first} de ${size} a la primera.`}

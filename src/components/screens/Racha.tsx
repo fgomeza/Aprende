@@ -13,6 +13,7 @@ import {
   startUnit,
   takeNext,
   unitQuestions,
+  unitOf,
   units,
   type Run,
   type Unit,
@@ -21,20 +22,19 @@ import { stopSpeech } from '@/lib/speech';
 import { useLeaveGuard } from '@/state/leave-guard';
 import { useStores, useSubject } from '@/state/StoresContext';
 import type { RachaRun } from '@/state/stores';
-import { AskQuiz } from '../ask/AskQuiz';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { EntryQuestion } from '../ask/EntryQuestion';
 import type { AskResult } from '../ask/types';
+import { BackToMaterial, UnitMaterial } from '../ask/UnitMaterial';
 import { Emoji } from '../ui/Emoji';
-import { LessonCards } from '../ui/LessonCards';
 import { Line } from '../ui/Line';
-import { ReadingView } from '../ui/ReadingView';
 
 // "Aprende y practica": read a subtopic (its reading or lesson cards), then answer its questions
 // one at a time. Every right answer adds 1 to the streak. After its questions (up to 5), right or
 // wrong, a new subtopic comes (domain/racha.ts picks it). A wrong answer never lowers the streak; a
 // missed question comes back later in the run. Only leaving ends the run, which is saved as it grows;
-// "Terminar" and "Inicio" ask first, so a stray tap doesn't end it.
+// "Terminar" and "Inicio" ask first, so a stray tap doesn't end it. Until a question is answered,
+// "Volver a leer" shows its subtopic's material again, from the start; "¡A responder!" returns to it.
 // A breadcrumb (subject › topic › subtopic) names where the reading or question on screen comes from.
 export function Racha() {
   const [runKey, setRunKey] = useState(0);
@@ -42,7 +42,8 @@ export function Racha() {
 }
 
 type View = 'read' | 'ask' | 'end';
-type State = { view: View; run: Run; step: number };
+/** `answered`: the question on screen was answered. `material`: what "Volver a leer" shows. */
+type State = { view: View; run: Run; step: number; answered: boolean; material?: Unit };
 
 const newRunId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
@@ -76,7 +77,7 @@ function RunScreen({ onRestart }: { onRestart: () => void }) {
 
   const [state, setState] = useState<State | null>(() => {
     const p = pick([], []);
-    return p && { view: 'read', run: newRun(p.unit, p.queue), step: 0 };
+    return p && { view: 'read', run: newRun(p.unit, p.queue), step: 0, answered: false };
   });
   const [confirming, setConfirming] = useState(false);
 
@@ -111,19 +112,24 @@ function RunScreen({ onRestart }: { onRestart: () => void }) {
       r.recent,
       r.comeback.map((c) => c.pid),
     );
-    go({ view: 'read', run: p ? startUnit(r, p.unit, p.queue) : r, step: step + 1 });
+    go({ view: 'read', run: p ? startUnit(r, p.unit, p.queue) : r, step: step + 1, answered: false });
   };
   const toQuestion = (r: Run) => {
     const t = takeNext(r);
-    if (t) go({ view: 'ask', run: t, step: step + 1 });
+    if (t) go({ view: 'ask', run: t, step: step + 1, answered: false });
     else toNewUnit(r);
+  };
+  // From the material: back to the question left unanswered, or on to the next one.
+  const fromMaterial = () => {
+    if (run.cur && !state.answered) go({ ...state, view: 'ask', step: step + 1, material: undefined });
+    else toQuestion(run);
   };
   const onAnswer = (res: AskResult) => {
     if (!run.cur) return;
     progress.record(run.cur, res.ok, 'p', res.givenId);
     const next = answerRun(run, res.ok);
     if (res.ok) racha.save(subject.id, runId, next.streak);
-    setState({ ...state, run: next });
+    setState({ ...state, run: next, answered: true });
   };
   const onNext = () => toQuestion(run);
 
@@ -139,30 +145,15 @@ function RunScreen({ onRestart }: { onRestart: () => void }) {
     );
   }
 
-  const topic = getTopic(run.unit.topic)!;
-  const sub = topic.subs?.find((s) => s.id === run.unit.sub);
-  const reading = run.unit.reading ? topic.readings?.find((r) => r.id === run.unit.reading) : undefined;
+  const material = state.material ?? run.unit;
   const entry = run.cur ? idx.get(run.cur) : undefined;
+  // A question's own material: a comeback may be from another subtopic than the one just read.
+  const entryUnit = entry?.sub ? unitOf(entry.topic, entry.sub) : null;
   const newRecord = !!bestBefore && run.streak > bestBefore.n;
 
   let body;
   if (view === 'read') {
-    body = reading ? (
-      <ReadingView topic={topic} reading={reading}>
-        <button type="button" className="big" onClick={() => toQuestion(run)}>
-          ¡A responder! ➜
-        </button>
-      </ReadingView>
-    ) : (
-      <LessonCards
-        topic={topic}
-        list={topic.lessons.filter((l) => l.sub === run.unit.sub)}
-        title={sub?.name}
-        source={sub?.source}
-        lastLabel="¡A responder! ➜"
-        onDone={() => toQuestion(run)}
-      />
-    );
+    body = <UnitMaterial unit={material} onDone={fromMaterial} />;
   } else if (entry) {
     const opts = {
       onAnswer,
@@ -170,12 +161,16 @@ function RunScreen({ onRestart }: { onRestart: () => void }) {
       doubt: { topic: entry.topic, sub: entry.sub, pid: entry.pid, lesson: false },
     };
     // Right after reading a text, its questions show it collapsed (as in Lecturas); a comeback shows it open.
-    body =
-      entry.kind === 'quiz' && reading && !run.curComeback ? (
-        <AskQuiz item={entry.item} readingClosed {...opts} />
-      ) : (
-        <EntryQuestion entry={entry} {...opts} />
-      );
+    body = (
+      <>
+        <EntryQuestion entry={entry} readingClosed={!!run.unit.reading && !run.curComeback} {...opts} />
+        {!state.answered && (
+          <BackToMaterial
+            onClick={() => go({ ...state, view: 'read', step: step + 1, material: entryUnit ?? run.unit })}
+          />
+        )}
+      </>
+    );
   }
 
   return (
@@ -206,8 +201,8 @@ function RunScreen({ onRestart }: { onRestart: () => void }) {
       )}
       <Crumbs
         subject={`${subject.emoji} ${subject.label}`}
-        topicId={view === 'ask' && entry ? entry.topic : run.unit.topic}
-        subId={view === 'ask' && entry ? entry.sub : run.unit.sub}
+        topicId={view === 'ask' && entry ? entry.topic : material.topic}
+        subId={view === 'ask' && entry ? entry.sub : material.sub}
       />
       <div className="ask" key={`${view}-${step}`}>
         {body}

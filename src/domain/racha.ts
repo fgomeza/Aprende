@@ -46,15 +46,22 @@ export function units(topicIds: readonly string[], index: Index): Unit[] {
   for (const e of index.values()) if (e.sub) asked.add(unitKey({ topic: e.topic, sub: e.sub }));
   const out: Unit[] = [];
   for (const id of topicIds) {
-    const t = getTopic(id);
-    for (const s of t?.subs ?? []) {
+    for (const s of getTopic(id)?.subs ?? []) {
       if (!asked.has(unitKey({ topic: id, sub: s.id }))) continue;
-      const reading = t!.readings?.find((r) => r.sub === s.id);
-      if (reading) out.push({ topic: id, sub: s.id, reading: reading.id });
-      else if (t!.lessons.some((l) => l.sub === s.id)) out.push({ topic: id, sub: s.id });
+      const u = unitOf(id, s.id);
+      if (u) out.push(u);
     }
   }
   return out;
+}
+
+/** What to read for a subtopic: its reading if it has one, else its lesson cards; null if neither. */
+export function unitOf(topic: string, sub: string): Unit | null {
+  const t = getTopic(topic);
+  if (!t?.subs?.some((s) => s.id === sub)) return null;
+  const reading = t.readings?.find((r) => r.sub === sub);
+  if (reading) return { topic, sub, reading: reading.id };
+  return t.lessons.some((l) => l.sub === sub) ? { topic, sub } : null;
 }
 
 /** The pool entries of one subtopic. */
