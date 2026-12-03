@@ -1,5 +1,5 @@
-import { Q } from '../q';
-import type { Choice, Topic } from '../types';
+import { Q } from '../../q';
+import type { Choice, Topic } from '../../types';
 
 // Animales que nos pueden hacer daño (contenido/ciencias.html#u5).
 const ENF: Choice[] = [['dengue', 'Dengue, zika y chikungunya'], ['malaria', 'La malaria'], ['chagas', 'El mal de Chagas'],

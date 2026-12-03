@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { subjectOf } from '@/content';
 import { ACTIVITIES } from '@/content/activities';
 import type { Lesson, Subtopic, Topic } from '@/content/types';
 import { index, pool } from '@/domain/quiz';
@@ -200,7 +201,12 @@ function Cards({
         ))}
       </div>
       {last && source && (
-        <a className="source" href={`/contenido/ciencias.html#${source}`} target="_blank" rel="noopener">
+        <a
+          className="source"
+          href={`/${subjectOf(topic.id)?.source}#${source}`}
+          target="_blank"
+          rel="noopener"
+        >
           📄 Ver esto en el material
         </a>
       )}

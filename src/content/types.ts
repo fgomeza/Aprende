@@ -6,8 +6,18 @@ export type Choice = readonly [id: string, text: string];
 /** A lesson card. `sub` is its subtopic: a subtopic's cards form one micro-lesson in Conocer. */
 export type Lesson = { sub: string; emoji: string; title: string; lines: string[] };
 
+/** Set by `Q.read` and `Q.spell`, on any kind of question. */
+export type QuestionExtras = {
+  /** Id of the topic's reading the question is about: its text is shown with the question. */
+  reading?: string;
+  /** What 🔊 reads instead of the question (spelling: saying the word would give the answer). */
+  say?: string;
+  /** No 🔊 on the options (bare letters and syllables, which voices misread or give away). */
+  silentChoices?: boolean;
+};
+
 /** Multiple choice (`Q.mc`, 4+ choices, 3 shown) or a closed set of categories (`Q.cat`, all shown). */
-export type ChoiceQuestion = {
+export type ChoiceQuestion = QuestionExtras & {
   id: string;
   q: string;
   answer: string;
@@ -17,7 +27,7 @@ export type ChoiceQuestion = {
 };
 
 /** Verdadero / falso: one wording is picked each time; at least one true and one false. */
-export type TrueFalseQuestion = {
+export type TrueFalseQuestion = QuestionExtras & {
   id: string;
   vf: (readonly [sentence: string, isTrue: boolean])[];
   why?: string;
@@ -42,11 +52,14 @@ export type SortSet = {
 
 export type OrderSet = { id: string; title: string; emoji: string; steps: string[]; sub?: string };
 
-/** `source` is the id of its section in contenido/ciencias.html ("Ver esto en el material"). */
+/** `source` is the id of its section in the subject's material ("Ver esto en el material"). */
 export type Subtopic = { id: string; name: string; quiz: string[]; source: string };
 
 /** A key word for "Mis palabras". It unlocks when one of its `quiz` questions is answered right. */
 export type Term = { id: string; word: string; def: string; quiz: string[]; alias: string };
+
+/** A short text to read (Lecturas). Its questions are tagged with `Q.read` and belong to `sub`. */
+export type Reading = { id: string; title: string; emoji: string; sub: string; text: string[] };
 
 export type Extra = 'cambios' | 'explorar';
 
@@ -54,7 +67,7 @@ export type Topic = {
   id: string;
   title: string;
   emoji: string;
-  /** Anchor in contenido/ciencias.html. */
+  /** Anchor in the subject's material (public/contenido/<subject>.html). */
   source: string;
   lessons: Lesson[];
   quiz: Question[];
@@ -63,6 +76,7 @@ export type Topic = {
   extras?: Extra[];
   subs?: Subtopic[];
   terms?: Term[];
+  readings?: Reading[];
 };
 
 // ---- La materia: the data behind Cambios and Explorar.
@@ -96,4 +110,5 @@ export function isMatterTopic(t: Topic): t is MatterTopic {
 }
 
 export type Grade = { id: string; name: string; subjects: Subject[] };
-export type Subject = { id: string; name: string; source: string; topics: string[] };
+/** `source` is the subject's material, served from public/ (e.g. 'contenido/ciencias.html'). */
+export type Subject = { id: string; name: string; emoji: string; source: string; topics: Topic[] };

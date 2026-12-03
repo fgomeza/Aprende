@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
+import { SubjectSync } from '@/components/SubjectSync';
 import { Back } from '@/components/ui/Back';
 import { Emoji } from '@/components/ui/Emoji';
 import { Line } from '@/components/ui/Line';
@@ -24,6 +25,7 @@ export default async function TopicPage({ params }: Props) {
   return (
     <>
       <Back href="/" label="Inicio" />
+      <SubjectSync topic={t.id} />
       <Screen kind="topic">
         <Emoji>{t.emoji}</Emoji>
         <Line as="h1" text={t.title} focus />

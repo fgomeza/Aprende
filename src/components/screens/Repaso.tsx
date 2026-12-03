@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { dueList } from '@/domain/hoy';
 import { index, type PoolEntry } from '@/domain/quiz';
-import { useStores } from '@/state/StoresContext';
+import { useMission, useStores, useSubject } from '@/state/StoresContext';
 import { AskRecall } from '../ask/AskRecall';
 import { EntryQuestion } from '../ask/EntryQuestion';
 import { PracticeRounds } from '../ask/PracticeRounds';
@@ -14,13 +14,16 @@ import { Line } from '../ui/Line';
 
 const REVIEW_SIZE = 10;
 
-// "Repaso de hoy": up to 10 questions due today (the exam's topics first), mixed, with the usual
+// "Repaso de hoy": up to 10 questions of the current subject due today (the exam's topics first), mixed, with the usual
 // round rules and no "play again" (they're no longer due). Some come as "Piensa y revela".
 export function Repaso() {
-  const { history, review, mission } = useStores();
+  const { history, review } = useStores();
+  const [subject] = useSubject();
+  const mission = useMission();
   const [list] = useState(() => {
     const idx = index();
-    return dueList(history.today(), idx, review.due, mission.get().topics)
+    const topics = subject.topics.map((t) => t.id);
+    return dueList(history.today(), idx, review.due, mission.get().topics, topics)
       .slice(0, REVIEW_SIZE)
       .map((p) => idx.get(p)!);
   });

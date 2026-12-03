@@ -1,5 +1,5 @@
-import { Q } from '../q';
-import type { Choice, Topic } from '../types';
+import { Q } from '../../q';
+import type { Choice, Topic } from '../../types';
 
 // Salud, convivencia y desarrollo humano (contenido/ciencias.html#u8).
 const ETAPAS: Choice[] = [['prenatal', 'Etapa prenatal'], ['infancia', 'Infancia'], ['adolescencia', 'Adolescencia'],

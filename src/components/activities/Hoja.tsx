@@ -4,8 +4,8 @@ import type { Topic } from '@/content/types';
 import { focusOnMount } from '@/lib/focus';
 
 // Hoja de repaso: one printable page per topic, built from its data (the same as the lessons,
-// which come from contenido/ciencias.html): key ideas per subtopic, the sorting tables, the
-// sequences in order and the topic's words. "Imprimir" uses the browser's print dialog; the
+// which come from the subject's material): key ideas per subtopic, the readings, the sorting
+// tables, the sequences in order and the topic's words. "Imprimir" uses the browser's print dialog; the
 // print stylesheet fits it on one A4 page.
 export function Hoja({ topic }: { topic: Topic }) {
   return (
@@ -39,6 +39,15 @@ export function Hoja({ topic }: { topic: Topic }) {
             );
           })}
         </section>
+
+        {(topic.readings ?? []).map((r) => (
+          <div className="sheet-block" key={r.id}>
+            <h2>
+              {r.emoji} {r.title}
+            </h2>
+            <p>{r.text.join(' ')}</p>
+          </div>
+        ))}
 
         {(topic.sort ?? []).map((set) => (
           <div className="sheet-block" key={set.id}>

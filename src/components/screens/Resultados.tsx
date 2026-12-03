@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { allTopics, getTopic } from '@/content';
+import { getTopic } from '@/content';
 import { fmtDate } from '@/domain/dates';
 import { PASS } from '@/domain/exam';
 import { index, type PoolEntry } from '@/domain/quiz';
@@ -24,12 +24,13 @@ import {
   type Tally,
 } from '@/domain/stats';
 import type { SavedExam } from '@/domain/types';
-import { useStores } from '@/state/StoresContext';
+import { useStores, useSubject } from '@/state/StoresContext';
 import { EntryQuestion } from '../ask/EntryQuestion';
 import { PracticeRounds } from '../ask/PracticeRounds';
 import { Emoji } from '../ui/Emoji';
 import { Line } from '../ui/Line';
 import { StatusChip } from '../ui/StatusChip';
+import { SubjectTag } from '../ui/SubjectTag';
 import { Tile } from '../ui/Tile';
 import { ExamReport } from './ExamReport';
 
@@ -50,11 +51,12 @@ const pctText = (t: Tally | undefined) => {
 };
 const ratio = (t: Tally | undefined) => (t && t.total ? `${t.right} de ${t.total} (${pct(t)} %)` : '—');
 
-// Mis resultados: the top is for the child (stars per topic, what to practice, what they know);
+// Mis resultados, for the current subject only: the top is for the child (stars per topic, what to practice, what they know);
 // then exams (chart + list, each opens its report); then a collapsed detail for adults.
 export function Resultados() {
   const router = useRouter();
   const { history } = useStores();
+  const [subject] = useSubject();
   const [range, setRangeState] = useState<Range>(remembered.range);
   const [report, setReport] = useState<SavedExam | null>(null);
   // A short round on the questions behind one confusion.
@@ -97,19 +99,23 @@ export function Resultados() {
   }
 
   const from = range === '2s' ? since(14, history.today()) : null;
-  const events = filterEvents(history.events(), from);
-  const exams = filterExams(history.exams(), from);
   const idx = index();
+  const topics = subject.topics;
+  const mine = new Set(topics.map((t) => t.id));
+  // Only this subject's answers and exams.
+  const all = history.events().filter((e) => mine.has(idx.get(e[1])?.topic ?? ''));
+  const events = filterEvents(all, from);
+  const exams = filterExams(history.exams(), from).filter((x) => x.topics.some((id) => mine.has(id)));
   const sum = summarize(events, idx);
-  const topics = allTopics();
   // Mastery is a state, so it always uses every answer, whatever the period filter says.
-  const m = mastery(history.events(), idx);
+  const m = mastery(all, idx);
   const sz = sizes(idx);
 
   const header = (
     <>
       <Emoji>📊</Emoji>
       <Line as="h1" text="Mis resultados" focus />
+      <SubjectTag />
       <div className="row filter" role="group" aria-label="Periodo">
         {(
           [
@@ -306,7 +312,7 @@ export function Resultados() {
             ))}
           </tbody>
         </table>
-        <Doubts since={from} index={idx} />
+        <Doubts since={from} index={idx} topics={mine} />
         {topics.map((t) => {
           const ts = sum.topics[t.id];
           if (!ts) return null;
@@ -375,14 +381,16 @@ export function Resultados() {
 function Doubts({
   since: from,
   index: idx,
+  topics,
 }: {
   since: string | null;
   index: ReadonlyMap<string, PoolEntry>;
+  topics: ReadonlySet<string>;
 }) {
   const { history } = useStores();
   const groups = new Map<string, { topic: string; sub: string; n: number; last: string; qs: Set<string> }>();
   for (const d of history.doubts()) {
-    if ((from && d[0] < from) || !getTopic(d[1])) continue;
+    if ((from && d[0] < from) || !getTopic(d[1]) || !topics.has(d[1])) continue;
     const k = `${d[1]}/${d[2]}`;
     let g = groups.get(k);
     if (!g) groups.set(k, (g = { topic: d[1], sub: d[2], n: 0, last: '', qs: new Set() }));

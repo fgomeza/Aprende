@@ -1,7 +1,6 @@
 'use client';
 
 import { useReducer, useState } from 'react';
-import { allTopics } from '@/content';
 import { build, MAX_QUESTIONS, maxFor, MIN_QUESTIONS, MIN_TOPICS, score, STEP } from '@/domain/exam';
 import type { SavedExam } from '@/domain/types';
 import { stopSpeech } from '@/lib/speech';
@@ -13,7 +12,8 @@ import {
   rememberChoice,
   startSession,
 } from '@/state/exam-session';
-import { useStores } from '@/state/StoresContext';
+import { useMission, useStores, useSubject } from '@/state/StoresContext';
+import { SubjectTag } from '../ui/SubjectTag';
 import { EntryQuestion } from '../ask/EntryQuestion';
 import { Emoji } from '../ui/Emoji';
 import { Line } from '../ui/Line';
@@ -21,11 +21,13 @@ import { ExamReport } from './ExamReport';
 
 type View = { kind: 'setup' } | { kind: 'take' } | { kind: 'report'; exam: SavedExam };
 
-// Examen: choose topics (2+) and how many questions (20+), answer each once with instant
-// feedback, then see the nota and review every answer. Untimed, like the rest of the app.
+// Examen: choose topics (2+) of the current subject and how many questions (20+), answer each
+// once with instant feedback, then see the nota and review every answer. Untimed, like the rest
+// of the app.
 // An unfinished exam stays in memory while the page is open, so it can be continued.
 export function Examen() {
   const { progress, history } = useStores();
+  const [subject] = useSubject();
   const [view, setView] = useState<View>({ kind: 'setup' });
 
   function take() {
@@ -67,6 +69,7 @@ export function Examen() {
       onStart={(ids, count) => {
         startSession({
           id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          subject: subject.id,
           topics: ids,
           items: build(ids, count, progress),
           answers: [],
@@ -86,16 +89,18 @@ function Setup({
   onStart: (ids: string[], count: number) => void;
   onContinue: () => void;
 }) {
-  const topics = allTopics();
-  const { mission } = useStores();
-  // Start from the exam goal's topics ("Mi examen"), if nothing was chosen yet.
-  const [chosen, setChosen] = useState(
-    () => new Set(examSession.chosen.size ? examSession.chosen : mission.get().topics),
-  );
+  const [subject] = useSubject();
+  const topics = subject.topics;
+  const mission = useMission();
+  // Start from the last choice in this subject, else the exam goal's topics ("Mi examen").
+  const [chosen, setChosen] = useState(() => {
+    const mine = [...examSession.chosen].filter((id) => topics.some((t) => t.id === id));
+    return new Set(mine.length ? mine : mission.get().topics);
+  });
   const [count, setCount] = useState(examSession.count);
   const ids = topics.filter((t) => chosen.has(t.id)).map((t) => t.id);
   const max = Math.max(MIN_QUESTIONS, maxFor(ids));
-  const x = examSession.current;
+  const x = examSession.current?.subject === subject.id ? examSession.current : null;
 
   // Keeps the count within 20…max (steps of 5), and remembers the choices for next time.
   function update(nextChosen: Set<string>, nextCount: number) {
@@ -118,6 +123,7 @@ function Setup({
     <>
       <Emoji>📝</Emoji>
       <Line as="h1" text="Examen" focus />
+      <SubjectTag />
       {x && (
         <button type="button" className="big" onClick={onContinue}>
           Continuar mi examen (pregunta {x.i + 1} de {x.items.length})

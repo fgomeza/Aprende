@@ -10,7 +10,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Project rules
 
-- Read `README.md` (requirements, code map) and `docs/spec.md` (learning rules, manual checklist) before changing behavior. Content changes start in `public/contenido/ciencias.html`.
+- Read `README.md` (requirements, code map) and `docs/spec.md` (learning rules, manual checklist) before changing behavior. Content changes start in the subject's material, `public/contenido/<subject>.html`.
 - Progress ids (`<topic>.<id>`, `<topic>.sort.<set>.<item>`, `<topic>.orden.<set>`, materia's `estado.*`) are saved data: never rename or remove one. `tests/unit/progress-ids.test.ts` enforces it.
 - `src/domain/` stays pure: no DOM, no storage. Pass randomness (`Rng`) and progress in.
 - Activities read and write progress only through `useStores()` (`src/state/`), never `localStorage` directly.

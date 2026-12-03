@@ -1,4 +1,5 @@
 // Learning rules: mastery, confusions, Hoy's plan.
+import { dueList, facts } from '@/domain/hoy';
 import { next, type PlanFacts } from '@/domain/plan';
 import { index, type PoolEntry } from '@/domain/quiz';
 import { confusions, mastery, sizes, status } from '@/domain/stats';
@@ -110,4 +111,28 @@ describe('Hoy: plan.next', () => {
   it('all mastered → exam', () => expect(nx({ lessons: allDone })).toEqual({ kind: 'examen', soon: false }));
   it('all mastered and exam done → mezclado on the weakest', () =>
     expect(nx({ lessons: allDone, examToday: true })).toEqual({ kind: 'mezclado', topic: 'salud' }));
+});
+
+describe('Hoy: facts stay within the subject', () => {
+  const idx = index();
+  const due = (_today: string, _i: unknown, topics?: string[] | null) =>
+    ['piel.organo', 'salud.x', 'fuerza.y'].filter((p) => !topics || topics.includes(p.split('.')[0]!));
+  it('counts only due questions and lessons of the given topics', () => {
+    const f = facts({
+      today: '2026-03-10',
+      topics: ['piel'],
+      index: idx,
+      events: [],
+      exams: [],
+      due,
+      mission: { topics: [], daysLeft: null },
+    });
+    expect(f.topics).toEqual(['piel']);
+    expect(f.due).toBe(1);
+    expect(new Set(f.lessons.map((l) => l.topic))).toEqual(new Set(['piel']));
+  });
+  it("the mission's topics come first, then the rest of the subject, never other subjects", () => {
+    expect(dueList('2026-03-10', idx, due, ['salud'], ['piel', 'salud'])).toEqual(['salud.x', 'piel.organo']);
+    expect(dueList('2026-03-10', idx, due, ['fuerza'], ['piel'])).toEqual(['piel.organo']);
+  });
 });

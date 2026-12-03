@@ -1,5 +1,5 @@
-import { Q } from '../q';
-import type { Topic } from '../types';
+import { Q } from '../../q';
+import type { Topic } from '../../types';
 
 // La piel (contenido/ciencias.html#u1).
 export const piel: Topic = {

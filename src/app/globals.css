@@ -1250,3 +1250,31 @@ input.date {
   color: var(--bad);
   font-weight: bold;
 }
+/* Subject switch on the home screen, and the subject under other screens' headings. */
+.pick.subjects {
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  margin-bottom: 8px;
+}
+.subject-tag {
+  margin: -4px 0 8px;
+  font-weight: bold;
+  color: var(--main);
+}
+/* Lecturas: the text of a reading, with its questions. */
+.reading-panel {
+  margin: 4px 0 12px;
+}
+.reading-panel > summary {
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  padding: 8px 14px;
+  border: 3px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  font-weight: bold;
+  cursor: pointer;
+}
+.reading-panel[open] > summary {
+  margin-bottom: 8px;
+}

@@ -2,9 +2,11 @@
 
 import { say } from '@/lib/speech';
 
-export function SpeakButton({ text }: { text: string }) {
+/** 🔊 for `text`. `speak` replaces what is read aloud (spelling questions read an instruction). */
+export function SpeakButton({ text, speak }: { text: string; speak?: string }) {
+  const t = speak ?? text;
   return (
-    <button className="speak" type="button" aria-label={`Escuchar: ${text}`} onClick={() => say(text)}>
+    <button className="speak" type="button" aria-label={`Escuchar: ${t}`} onClick={() => say(t)}>
       🔊
     </button>
   );

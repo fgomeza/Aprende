@@ -1,45 +1,48 @@
-// The content registry: every topic by id, in curriculum order.
+// The content registry: subjects and every topic by id, in curriculum order.
 import { CURRICULUM } from './curriculum';
-import { alimentos } from './topics/alimentos';
-import { ambientes } from './topics/ambientes';
-import { animales } from './topics/animales';
-import { ciclos } from './topics/ciclos';
-import { fuerza } from './topics/fuerza';
-import { materia } from './topics/materia';
-import { piel } from './topics/piel';
-import { salud } from './topics/salud';
-import type { Topic } from './types';
+import type { Subject, Topic } from './types';
 
 export { CURRICULUM };
 
-const ALL: Topic[] = [piel, fuerza, materia, ciclos, animales, ambientes, alimentos, salud];
+/** A subject as screens use it. With more than one grade, the label also names the grade. */
+export type SubjectInfo = Subject & { label: string };
+
+const SUBJECTS: SubjectInfo[] = CURRICULUM.flatMap((g) =>
+  g.subjects.map((s) => ({ ...s, label: CURRICULUM.length > 1 ? `${s.name} · ${g.name}` : s.name })),
+);
+const ALL: Topic[] = SUBJECTS.flatMap((s) => s.topics);
 
 /** Topic by id. A plain-object lookup would also find 'constructor' etc., so use a Map. */
 export const TOPICS: ReadonlyMap<string, Topic> = new Map(ALL.map((t) => [t.id, t]));
+const SUBJECT_BY_ID: ReadonlyMap<string, SubjectInfo> = new Map(SUBJECTS.map((s) => [s.id, s]));
+const SUBJECT_OF: ReadonlyMap<string, SubjectInfo> = new Map(
+  SUBJECTS.flatMap((s) => s.topics.map((t) => [t.id, s] as const)),
+);
 
 export function getTopic(id: string): Topic | undefined {
   return TOPICS.get(id);
 }
 
-/** Topics in curriculum order (what the home screen, Examen and Mis resultados list). */
+/** Every topic of every subject, in curriculum order (progress ids, the question index, routes). */
 export function allTopics(): Topic[] {
-  return CURRICULUM.flatMap((g) =>
-    g.subjects.flatMap((s) =>
-      s.topics.map((id) => {
-        const t = TOPICS.get(id);
-        if (!t) throw new Error(`Curriculum lists unknown topic "${id}"`);
-        return t;
-      }),
-    ),
-  );
+  return ALL.slice();
 }
 
-/** Home-screen groups. Grade and subject headings only appear once there is more than one. */
-export function topicGroups(): { label: string; topics: Topic[] }[] {
-  return CURRICULUM.flatMap((g) =>
-    g.subjects.map((s) => ({
-      label: `${s.name} · ${g.name}`,
-      topics: s.topics.map((id) => TOPICS.get(id)).filter((t): t is Topic => !!t),
-    })),
-  );
+/** Subjects in curriculum order. */
+export function subjects(): SubjectInfo[] {
+  return SUBJECTS.slice();
+}
+
+export function getSubject(id: string): SubjectInfo | undefined {
+  return SUBJECT_BY_ID.get(id);
+}
+
+/** The subject a topic belongs to. */
+export function subjectOf(topicId: string): SubjectInfo | undefined {
+  return SUBJECT_OF.get(topicId);
+}
+
+/** A subject's topics in order; none for an unknown subject. */
+export function topicsOf(subjectId: string): Topic[] {
+  return SUBJECT_BY_ID.get(subjectId)?.topics.slice() ?? [];
 }

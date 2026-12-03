@@ -1,4 +1,4 @@
-// Progress, history, spaced review and the exam goal. Today: the browser's localStorage (keys in
+// Progress, history, spaced review, the exam goals and the chosen subject. Today: the browser's localStorage (keys in
 // KEYS; never rename them, they hold saved progress). Later: a Supabase-backed implementation of the same
 // interfaces (docs/supabase.md). Each store is independent: missing, invalid or blocked storage
 // means it behaves as if there were no history, in memory for the visit.
@@ -50,6 +50,23 @@ export interface MissionStore {
   topics(all: string[]): string[];
 }
 
+/** The subject being studied ("¿Qué materia?" on the home screen). Every screen follows it. */
+export interface SubjectStore {
+  get(): string;
+  /** Unknown ids are ignored. Returns the current subject. */
+  set(id: string): string;
+  /** For useSyncExternalStore: called after every change. Returns the unsubscribe function. */
+  subscribe(cb: () => void): () => void;
+}
+
+/** Subjects and their topic ids, passed in so the stores stay independent of the content. */
+export type Catalog = {
+  /** In curriculum order; the first is the default. */
+  subjects: readonly string[];
+  /** A subject's topic ids, or null to accept any topic (tests). */
+  topicsOf(subject: string): readonly string[] | null;
+};
+
 /** Anything with getItem/setItem/removeItem (localStorage), or null for memory only. */
 export type KeyValue = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> | null;
 
@@ -60,7 +77,16 @@ export const KEYS = {
   doubts: 'aprende.dudas.v1',
   review: 'aprende.repaso.v1',
   mission: 'aprende.mision.v1',
+  subject: 'aprende.materia.v1',
 } as const;
+
+/** Ciencias was the only subject before subjects could be chosen, so its exam goal keeps KEYS.mission. */
+export const LEGACY_MISSION_SUBJECT = 'ciencias';
+
+/** Where a subject's exam goal is saved: `aprende.mision.v1` for Ciencias, `aprende.mision.<id>.v1` otherwise. */
+export function missionKey(subject: string): string {
+  return subject === LEGACY_MISSION_SUBJECT ? KEYS.mission : `aprende.mision.${subject}.v1`;
+}
 export const LIMITS = { events: 20000, exams: 50, doubts: 500 } as const;
 export const REVIEW_DAYS = [1, 3, 7, 14] as const;
 
@@ -244,7 +270,11 @@ export function createReview(store: KeyValue): ReviewStore {
 }
 
 /** `knownTopic` filters saved topic ids (unknown or duplicate ones are dropped). */
-export function createMission(store: KeyValue, knownTopic: (id: string) => boolean): MissionStore {
+export function createMission(
+  store: KeyValue,
+  knownTopic: (id: string) => boolean,
+  key: string = KEYS.mission,
+): MissionStore {
   const clean = (x: unknown): Mission => {
     const o = isObj(x) ? x : {};
     const date = typeof o.date === 'string' && DAY_RE.test(o.date) ? o.date : '';
@@ -256,9 +286,9 @@ export function createMission(store: KeyValue, knownTopic: (id: string) => boole
       : [];
     return { date, topics };
   };
-  const raw = read(store, KEYS.mission);
+  const raw = read(store, key);
   let m: Mission = isObj(raw) && raw.v === 1 ? clean(raw) : { date: '', topics: [] };
-  const save = () => write(store, KEYS.mission, { v: 1, date: m.date, topics: m.topics });
+  const save = () => write(store, key, { v: 1, date: m.date, topics: m.topics });
   const get = () => ({ date: m.date, topics: m.topics.slice() });
   return {
     get,
@@ -308,29 +338,67 @@ export function createProgress(store: KeyValue, history?: HistoryStore, review?:
   };
 }
 
+/** Saved as `{ v: 1, id }`. Missing, invalid or unknown → the first subject. */
+export function createSubject(store: KeyValue, subjects: readonly string[]): SubjectStore {
+  const first = subjects[0] ?? '';
+  const raw = read(store, KEYS.subject);
+  let id =
+    isObj(raw) && raw.v === 1 && typeof raw.id === 'string' && subjects.includes(raw.id) ? raw.id : first;
+  const listeners = new Set<() => void>();
+  return {
+    get: () => id,
+    set(next) {
+      if (!subjects.includes(next) || next === id) return id;
+      id = next;
+      write(store, KEYS.subject, { v: 1, id });
+      for (const cb of listeners) cb();
+      return id;
+    },
+    subscribe(cb) {
+      listeners.add(cb);
+      return () => listeners.delete(cb);
+    },
+  };
+}
+
 export type Stores = {
   progress: ProgressStore;
   history: HistoryStore;
   review: ReviewStore;
-  mission: MissionStore;
+  subject: SubjectStore;
+  /** Each subject's own exam goal. */
+  missions(subject: string): MissionStore;
 };
 
+/** Tests: one subject, any topic. */
+export const ANY_CATALOG: Catalog = { subjects: [LEGACY_MISSION_SUBJECT], topicsOf: () => null };
+
 /** All stores over one backing store (localStorage in the app, null in tests). */
-export function createStores(store: KeyValue, knownTopic: (id: string) => boolean = () => true): Stores {
+export function createStores(store: KeyValue, catalog: Catalog = ANY_CATALOG): Stores {
   const history = createHistory(store);
   const review = createReview(store);
+  const missions = new Map<string, MissionStore>();
   return {
     progress: createProgress(store, history, review),
     history,
     review,
-    mission: createMission(store, knownTopic),
+    subject: createSubject(store, catalog.subjects),
+    missions(subject) {
+      let m = missions.get(subject);
+      if (!m) {
+        const topics = catalog.topicsOf(subject);
+        m = createMission(store, (id) => !topics || topics.includes(id), missionKey(subject));
+        missions.set(subject, m);
+      }
+      return m;
+    },
   };
 }
 
 let browser: Stores | null = null;
 
 /** The app's stores, created on first use in the browser. */
-export function browserStores(knownTopic?: (id: string) => boolean): Stores {
+export function browserStores(catalog?: Catalog): Stores {
   if (!browser) {
     let ls: KeyValue = null;
     try {
@@ -340,7 +408,7 @@ export function browserStores(knownTopic?: (id: string) => boolean): Stores {
     } catch {
       ls = null;
     }
-    browser = createStores(ls, knownTopic);
+    browser = createStores(ls, catalog);
   }
   return browser;
 }

@@ -11,6 +11,7 @@ import { Clasificar } from './Clasificar';
 import { Conocer } from './Conocer';
 import { Explorar } from './Explorar';
 import { Hoja } from './Hoja';
+import { Lectura } from './Lectura';
 import { Mezclado } from './Mezclado';
 import { Ordenar } from './Ordenar';
 import { Recordar } from './Recordar';
@@ -31,6 +32,8 @@ function Activity({ topicId, activity }: { topicId: string; activity: ActivityId
   // ?leccion=<sub> opens that micro-lesson in Conocer ("Leer la lección", Hoy).
   const params = useSearchParams();
   const leccion = params.get('leccion');
+  // ?lectura=<id> opens that reading in Lecturas.
+  const lectura = params.get('lectura');
   // A new `r` reopens the lesson even if the same one is open ("Leer la lección" from its own practice).
   const reopen = params.get('r') ?? '';
   const topic = getTopic(topicId);
@@ -38,6 +41,8 @@ function Activity({ topicId, activity }: { topicId: string; activity: ActivityId
   switch (activity) {
     case 'conocer':
       return <Conocer key={`${leccion ?? ''}/${reopen}`} topic={topic} open={leccion} />;
+    case 'lectura':
+      return <Lectura key={`${lectura ?? ''}/${reopen}`} topic={topic} open={lectura} />;
     case 'clasificar':
       return <Clasificar topic={topic} />;
     case 'ordenar':

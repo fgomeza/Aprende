@@ -1,5 +1,5 @@
 // Gathers the facts "Hoy" decides from (plan.ts). Pure: stores pass their data in.
-import { allTopics, getTopic } from '@/content';
+import { getTopic } from '@/content';
 import type { PlanFacts } from './plan';
 import type { PoolEntry } from './quiz';
 import { mastery, pct, sizes, status, summarize } from './stats';
@@ -8,22 +8,31 @@ import type { AnswerEvent, SavedExam } from './types';
 type Index = ReadonlyMap<string, PoolEntry>;
 type DueFn = (today: string, index: Index, topics?: string[] | null) => string[];
 
-/** Today's review: due questions of the mission's topics first, then the rest. */
-export function dueList(today: string, index: Index, due: DueFn, missionTopics: string[]): string[] {
-  const list = due(today, index, missionTopics.length ? missionTopics : null);
-  if (!missionTopics.length) return list;
-  return list.concat(due(today, index).filter((p) => !list.includes(p)));
+/** Today's review within the subject's topics: the mission's topics first, then the rest. */
+export function dueList(
+  today: string,
+  index: Index,
+  due: DueFn,
+  missionTopics: string[],
+  subjectTopics: string[],
+): string[] {
+  const aimed = missionTopics.filter((id) => subjectTopics.includes(id));
+  const list = due(today, index, aimed.length ? aimed : subjectTopics);
+  if (!aimed.length) return list;
+  return list.concat(due(today, index, subjectTopics).filter((p) => !list.includes(p)));
 }
 
+/** `topics`: the current subject's topic ids, in order. Nothing outside them is considered. */
 export function facts(o: {
   today: string;
+  topics: string[];
   index: Index;
   events: AnswerEvent[];
   exams: SavedExam[];
   due: DueFn;
   mission: { topics: string[]; daysLeft: number | null };
 }): PlanFacts {
-  const all = allTopics().map((t) => t.id);
+  const all = o.topics;
   const topics = (o.mission.topics.length ? o.mission.topics : all)
     .filter((id) => all.includes(id))
     .sort((a, b) => all.indexOf(a) - all.indexOf(b));
@@ -33,8 +42,14 @@ export function facts(o: {
   for (const id of topics) {
     const t = getTopic(id)!;
     for (const s of t.subs ?? []) {
-      if (!t.lessons.some((l) => l.sub === s.id)) continue;
-      lessons.push({ topic: id, sub: s.id, status: status(m, id, s.id, sz.get(`${id}/${s.id}`)) });
+      const reading = t.readings?.find((r) => r.sub === s.id);
+      if (!reading && !t.lessons.some((l) => l.sub === s.id)) continue;
+      const st = status(m, id, s.id, sz.get(`${id}/${s.id}`));
+      lessons.push(
+        reading
+          ? { topic: id, sub: s.id, status: st, reading: reading.id }
+          : { topic: id, sub: s.id, status: st },
+      );
     }
   }
   const sum = summarize(o.events, o.index);
@@ -49,7 +64,7 @@ export function facts(o: {
     }
   }
   return {
-    due: dueList(o.today, o.index, o.due, o.mission.topics).length,
+    due: dueList(o.today, o.index, o.due, o.mission.topics, all).length,
     daysLeft: o.mission.daysLeft,
     lessons,
     weakest,

@@ -1,0 +1,742 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Español — Todo lo que vamos a aprender</title>
+<style>
+  :root {
+    --ink: #1f2933;
+    --muted: #52606d;
+    --bg: #fffdf7;
+    --card: #ffffff;
+    --line: #e4e7eb;
+    --accent: #2f6f4f;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 1.15rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 46rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+  h1 { font-size: 2.1rem; line-height: 1.2; margin: 0.5rem 0; }
+  h2 {
+    font-size: 1.7rem; margin: 3rem 0 1rem; padding: 0.6rem 0.9rem;
+    border-radius: 0.6rem; background: var(--accent); color: #fff;
+  }
+  h3 { font-size: 1.35rem; margin: 2rem 0 0.5rem; color: var(--accent); }
+  h4 { font-size: 1.1rem; margin: 1.2rem 0 0.3rem; }
+  p { margin: 0.5rem 0; }
+  ul, ol { padding-left: 1.5rem; }
+  li { margin: 0.25rem 0; }
+  strong { color: #102a43; }
+  a { color: var(--accent); }
+  .intro { color: var(--muted); }
+  nav.toc {
+    background: var(--card); border: 2px solid var(--line);
+    border-radius: 0.8rem; padding: 1rem 1.25rem;
+  }
+  nav.toc ol { margin: 0.25rem 0; }
+  .recuerda, .piensa, .palabra, .nota {
+    border-radius: 0.7rem; padding: 0.7rem 1rem; margin: 1rem 0;
+  }
+  .recuerda { background: #fff6d6; border-left: 6px solid #e0a800; }
+  .piensa   { background: #e6f4ff; border-left: 6px solid #2d7fc1; }
+  .palabra  { background: #f1ecff; border-left: 6px solid #7a5cc7; }
+  .nota     { background: #fdecec; border-left: 6px solid #c0392b; font-size: 1rem; }
+  .recuerda > b, .piensa > b, .palabra > b { display: block; margin-bottom: 0.2rem; }
+  table {
+    width: 100%; border-collapse: collapse; margin: 0.8rem 0;
+    background: var(--card); font-size: 1.02rem;
+  }
+  th, td { border: 1px solid var(--line); padding: 0.45rem 0.6rem; text-align: left; vertical-align: top; }
+  th { background: #f0f4f8; }
+  .pasos { counter-reset: paso; list-style: none; padding-left: 0; }
+  .pasos > li {
+    counter-increment: paso; position: relative;
+    padding: 0.5rem 0.8rem 0.5rem 3rem; margin: 0.5rem 0;
+    background: var(--card); border: 1px solid var(--line); border-radius: 0.6rem;
+  }
+  .pasos > li::before {
+    content: counter(paso); position: absolute; left: 0.7rem; top: 0.5rem;
+    width: 1.7rem; height: 1.7rem; border-radius: 50%;
+    background: var(--accent); color: #fff; font-weight: 700;
+    display: grid; place-items: center; font-size: 1rem;
+  }
+  section, h3 { scroll-margin-top: 1rem; }
+  #u1 { --accent: #b5562b; }
+  #u2 { --accent: #3d5a98; }
+  #u3 { --accent: #1f7a8c; }
+  #u4 { --accent: #4f7a28; }
+  #u5 { --accent: #8a3b12; }
+  #u6 { --accent: #2f6f4f; }
+  #u7 { --accent: #b0451f; }
+  #u8 { --accent: #7a3e8c; }
+  #u9 { --accent: #1f5fa8; }
+  #glosario { --accent: #52606d; }
+  @media print { h2 { break-before: page; } }
+</style>
+</head>
+<body>
+<main>
+
+<h1>📚 Español: todo lo que vamos a aprender</h1>
+<p class="intro">Este documento junta la materia de Español, explicada con palabras sencillas. Las palabras importantes están en <strong>negrita</strong>. Los cuadros amarillos 📌 dicen lo más importante de cada tema.</p>
+
+<nav class="toc" aria-label="Contenido">
+  <b>Contenido</b>
+  <ol>
+    <li><a href="#u1">🔤 El abecedario</a></li>
+    <li><a href="#u2">👏 La sílaba</a></li>
+    <li><a href="#u3">✏️ Normas ortográficas</a></li>
+    <li><a href="#u4">🔗 Sílabas trabadas</a></li>
+    <li><a href="#u5">📝 Las palabras y las oraciones</a></li>
+    <li><a href="#u6">📚 Los textos</a></li>
+    <li><a href="#u7">📰 Los textos informativos</a></li>
+    <li><a href="#u8">💬 La comunicación</a></li>
+    <li><a href="#u9">🔍 Leer y entender</a></li>
+    <li><a href="#glosario">📖 Palabras clave</a></li>
+  </ol>
+</nav>
+
+<!-- ============================================================ -->
+<section id="u1">
+<h2>🔤 1. El abecedario</h2>
+
+<h3 id="abc-letras">¿Qué es el abecedario?</h3>
+<p>El <strong>abecedario</strong> es el grupo de todas las letras de un idioma, en orden. También se llama <strong>alfabeto</strong>.</p>
+<p>Nuestro abecedario tiene <strong>27 letras</strong>.</p>
+<ul>
+  <li><strong>5 son vocales</strong>: a, e, i, o, u.</li>
+  <li><strong>22 son consonantes</strong>: todas las demás.</li>
+</ul>
+<p>Cada letra tiene un <strong>nombre</strong>, un <strong>sonido</strong> y una <strong>forma</strong>.</p>
+<table>
+  <tr><th>Letra</th><th>Nombre</th><th>Letra</th><th>Nombre</th><th>Letra</th><th>Nombre</th></tr>
+  <tr><td>A a</td><td>a</td><td>J j</td><td>jota</td><td>R r</td><td>erre</td></tr>
+  <tr><td>B b</td><td>be</td><td>K k</td><td>ka</td><td>S s</td><td>ese</td></tr>
+  <tr><td>C c</td><td>ce</td><td>L l</td><td>ele</td><td>T t</td><td>te</td></tr>
+  <tr><td>D d</td><td>de</td><td>M m</td><td>eme</td><td>U u</td><td>u</td></tr>
+  <tr><td>E e</td><td>e</td><td>N n</td><td>ene</td><td>V v</td><td>uve</td></tr>
+  <tr><td>F f</td><td>efe</td><td>Ñ ñ</td><td>eñe</td><td>W w</td><td>uve doble</td></tr>
+  <tr><td>G g</td><td>ge</td><td>O o</td><td>o</td><td>X x</td><td>equis</td></tr>
+  <tr><td>H h</td><td>hache</td><td>P p</td><td>pe</td><td>Y y</td><td>ye</td></tr>
+  <tr><td>I i</td><td>i</td><td>Q q</td><td>cu</td><td>Z z</td><td>zeta</td></tr>
+</table>
+<p>La <strong>ñ</strong> es una letra muy nuestra. Va justo <strong>después de la n</strong>.</p>
+
+<h3 id="abc-mayusculas">Mayúsculas y minúsculas</h3>
+<p>Cada letra tiene dos formas: <strong>mayúscula</strong> (grande) y <strong>minúscula</strong> (pequeña).</p>
+<p>Algunas parejas se parecen mucho: <strong>C c</strong>, <strong>O o</strong>, <strong>S s</strong>, <strong>W w</strong>, <strong>X x</strong>, <strong>Z z</strong>.</p>
+<p>Otras parejas son muy distintas. ¡Fíjate bien en estas!</p>
+<ul>
+  <li><strong>A a</strong> · <strong>B b</strong> · <strong>D d</strong> · <strong>E e</strong></li>
+  <li><strong>G g</strong> · <strong>H h</strong> · <strong>Q q</strong> · <strong>R r</strong></li>
+  <li><strong>Y y</strong> · <strong>N n</strong> · <strong>Ñ ñ</strong></li>
+</ul>
+<div class="piensa"><b>💬 Piensa</b>¿Cuál es la minúscula de <strong>G</strong>? ¿Y la de <strong>Q</strong>? (Respuestas: g, q)</div>
+
+<h3 id="abc-orden">Letras antes, después y entre</h3>
+<p>Las letras siempre van en el mismo orden. Por eso podemos decir qué letra va <strong>antes</strong> o <strong>después</strong> de otra.</p>
+<ul>
+  <li>Antes de la <strong>g</strong> va la <strong>f</strong>.</li>
+  <li>Después de la <strong>q</strong> va la <strong>r</strong>.</li>
+  <li>Entre la <strong>b</strong> y la <strong>d</strong> va la <strong>c</strong>.</li>
+  <li>Entre la <strong>m</strong> y la <strong>ñ</strong> va la <strong>n</strong>.</li>
+  <li>Entre la <strong>w</strong> y la <strong>y</strong> va la <strong>x</strong>.</li>
+</ul>
+<div class="recuerda"><b>📌 Truco</b>Si no te acuerdas, canta el abecedario despacito desde la <strong>a</strong> hasta llegar a la letra.</div>
+
+<h3 id="abc-palabras">Ordenar palabras alfabéticamente</h3>
+<p>Ordenar <strong>alfabéticamente</strong> es poner las palabras en el orden del abecedario.</p>
+<ol class="pasos">
+  <li>Mira la <strong>primera letra</strong> de cada palabra.</li>
+  <li>Pon primero la palabra cuya letra va antes en el abecedario.</li>
+  <li>Si dos palabras empiezan con la <strong>misma letra</strong>, mira la <strong>segunda letra</strong>.</li>
+</ol>
+<p><strong>Ejemplo:</strong> princesa, blusa, frasco, glaciar, esponja.</p>
+<p>Ordenadas: <strong>b</strong>lusa, <strong>e</strong>sponja, <strong>f</strong>rasco, <strong>g</strong>laciar, <strong>p</strong>rincesa.</p>
+<p><strong>Otro ejemplo:</strong> cristal, beso, árbol → <strong>árbol, beso, cristal</strong>.</p>
+<p><strong>Con la misma primera letra:</strong> cuna, casa, cielo → <strong>ca</strong>sa, <strong>ci</strong>elo, <strong>cu</strong>na. (La a va antes que la i, y la i antes que la u).</p>
+<p>La tilde no cambia el orden: <strong>ratón</strong> se ordena igual que “raton”.</p>
+<div class="recuerda"><b>📌 Recuerda</b>
+  <ul>
+    <li>El abecedario tiene <strong>27 letras</strong>: 5 vocales y 22 consonantes.</li>
+    <li>Para ordenar palabras, mira la primera letra. Si es igual, mira la segunda.</li>
+  </ul>
+</div>
+<div class="piensa"><b>💬 Piensa</b>¿Está en orden alfabético “feliz, madrugar, puntual, verde”? (Sí: f, m, p, v)</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="u2">
+<h2>👏 2. La sílaba</h2>
+
+<h3 id="silaba-que-es">¿Qué es una sílaba?</h3>
+<p>Una <strong>sílaba</strong> es cada golpe de voz que damos al decir una palabra.</p>
+<p>Prueba: di <strong>ca-mi-sa</strong> y da una palmada en cada golpe. ¡Son 3 palmadas!</p>
+<p>Muchas sílabas son una consonante y una vocal: <strong>ma</strong>, <strong>sa</strong>, <strong>lo</strong>.</p>
+<p>Pero hay sílabas de otras formas:</p>
+<ul>
+  <li>Solo una vocal: <strong>a</strong>-bri-go, <strong>e</strong>-le-fan-te, <strong>i</strong>-glú.</li>
+  <li>Con más letras: <strong>sol</strong>, <strong>bra</strong> (cu-le-<strong>bra</strong>), <strong>cas</strong>.</li>
+</ul>
+<div class="recuerda"><b>📌 Recuerda</b>Toda sílaba tiene <strong>por lo menos una vocal</strong>.</div>
+<p>También podemos fijarnos en el <strong>primer sonido</strong> y el <strong>último sonido</strong> de una palabra. En <strong>sol</strong>, el primer sonido es <strong>s</strong> y el último es <strong>l</strong>.</p>
+
+<h3 id="silaba-cantidad">Palabras según su número de sílabas</h3>
+<table>
+  <tr><th>Nombre</th><th>¿Cuántas sílabas?</th><th>Ejemplos</th></tr>
+  <tr><td><strong>Monosílabas</strong></td><td>1 sílaba</td><td>yo, él, mar, sol, pez, sal, cas</td></tr>
+  <tr><td><strong>Bisílabas</strong></td><td>2 sílabas</td><td>ma-má, ca-rro, bo-la, pe-rro, me-sa, bo-ta, i-glú</td></tr>
+  <tr><td><strong>Trisílabas</strong></td><td>3 sílabas</td><td>a-bri-go, go-te-ra, al-muer-zo, bo-te-lla, pá-ja-ro, cu-le-bra</td></tr>
+  <tr><td><strong>Polisílabas</strong></td><td>4 sílabas o más</td><td>ri-no-ce-ron-te, me-di-ci-na, mar-ga-ri-ta, e-le-fan-te, hi-po-pó-ta-mo</td></tr>
+</table>
+<div class="recuerda"><b>📌 Truco para recordar los nombres</b>
+  <ul>
+    <li><strong>mono</strong> = uno</li>
+    <li><strong>bi</strong> = dos (como la <strong>bi</strong>cicleta, que tiene 2 ruedas)</li>
+    <li><strong>tri</strong> = tres (como el <strong>tri</strong>ciclo, que tiene 3 ruedas)</li>
+    <li><strong>poli</strong> = muchas</li>
+  </ul>
+</div>
+<div class="piensa"><b>💬 Piensa</b>¿Cuántas palmadas tiene tu nombre? ¿Es monosílaba, bisílaba, trisílaba o polisílaba?</div>
+
+<h3 id="silaba-tonica">Sílaba tónica, sílaba átona y la tilde</h3>
+<p>En cada palabra hay una sílaba que decimos <strong>más fuerte</strong>. Se llama <strong>sílaba tónica</strong>.</p>
+<ul>
+  <li>es-ca-<strong>LE</strong>-ra</li>
+  <li>a-<strong>BRI</strong>-go</li>
+  <li>es-<strong>CUE</strong>-la</li>
+</ul>
+<p>Las otras sílabas, las que decimos más suave, se llaman <strong>sílabas átonas</strong>.</p>
+<p>A veces la sílaba tónica lleva una rayita inclinada sobre una vocal. Esa rayita se llama <strong>tilde</strong> (o <strong>acento ortográfico</strong>).</p>
+<ul>
+  <li><strong>TÚ</strong>-nel</li>
+  <li>co-ra-<strong>ZÓN</strong></li>
+  <li>e-<strong>XÁ</strong>-me-nes</li>
+</ul>
+<p>Pero <strong>no todas</strong> las sílabas tónicas llevan tilde. En <strong>es-cue-la</strong> la sílaba fuerte es <strong>cue</strong>, y no lleva tilde.</p>
+<table>
+  <tr><th>Sílaba tónica con tilde</th><th>Sílaba tónica sin tilde</th></tr>
+  <tr><td>sacó, acercó, llegó, cerró, también, maíz</td><td>granja, fiesta, perro, gato, galletas, gallina</td></tr>
+</table>
+<div class="recuerda"><b>📌 Recuerda</b>
+  <ul>
+    <li><strong>Tónica</strong> = la sílaba que suena más fuerte. Cada palabra tiene una.</li>
+    <li><strong>Átona</strong> = las sílabas que suenan más suave. Nunca llevan tilde.</li>
+    <li>La <strong>tilde</strong> se escribe <strong>sobre una vocal</strong>. No es lo mismo que la diéresis (¨).</li>
+    <li>La sílaba tónica <strong>no siempre</strong> lleva tilde.</li>
+  </ul>
+</div>
+<div class="piensa"><b>💬 Piensa</b>Di “ca-mi-<strong>SE</strong>-ta” y luego “ca-<strong>MI</strong>-se-ta”. ¿Cuál suena bien?</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="u3">
+<h2>✏️ 3. Normas ortográficas</h2>
+<p>Las <strong>normas ortográficas</strong> son las reglas que nos dicen cómo se escriben las palabras. Cada idioma tiene sus reglas. En Costa Rica hablamos español, y estas son algunas de sus reglas.</p>
+
+<h3 id="orto-mp-mb">La m antes de p y b</h3>
+<p>Antes de <strong>p</strong> y de <strong>b</strong> siempre se escribe <strong>m</strong>, nunca n.</p>
+<ul>
+  <li><strong>mp</strong>: ca<strong>mp</strong>ana, co<strong>mp</strong>rar, tro<strong>mp</strong>eta, ca<strong>mp</strong>o, va<strong>mp</strong>iro, colu<strong>mp</strong>io, tie<strong>mp</strong>o, sie<strong>mp</strong>re, i<strong>mp</strong>ortante</li>
+  <li><strong>mb</strong>: ho<strong>mb</strong>re, ta<strong>mb</strong>or, so<strong>mb</strong>ra, bo<strong>mb</strong>illa, ba<strong>mb</strong>ú, ala<strong>mb</strong>re</li>
+</ul>
+<p>Antes de las otras consonantes se escribe <strong>n</strong>: vie<strong>n</strong>to, pa<strong>n</strong>da, vei<strong>n</strong>te, le<strong>n</strong>gua, ca<strong>n</strong>ción, mu<strong>n</strong>do, ma<strong>n</strong>go, ca<strong>n</strong>tar.</p>
+<div class="recuerda"><b>📌 Truco</b>La <strong>m</strong> es amiga de la <strong>p</strong> y de la <strong>b</strong>. ¡Siempre van juntas! (m-p, m-b)</div>
+
+<h3 id="orto-aba">La b en las terminaciones -aba</h3>
+<p>Cuando contamos lo que <strong>pasaba antes</strong>, muchas acciones terminan en <strong>-aba</strong>. Esa terminación siempre se escribe con <strong>b</strong>.</p>
+<table>
+  <tr><th>Quién</th><th>Terminación</th><th>Ejemplo</th></tr>
+  <tr><td>yo / él / ella</td><td><strong>-aba</strong></td><td>yo jug<strong>aba</strong>, ella cant<strong>aba</strong></td></tr>
+  <tr><td>tú</td><td><strong>-abas</strong></td><td>tú jug<strong>abas</strong></td></tr>
+  <tr><td>nosotros</td><td><strong>-ábamos</strong> (con tilde)</td><td>nosotros jug<strong>ábamos</strong></td></tr>
+  <tr><td>ellos / ellas</td><td><strong>-aban</strong></td><td>ellos jug<strong>aban</strong></td></tr>
+</table>
+<p>Más ejemplos: camin<strong>aba</strong>, soñ<strong>aba</strong>, acarici<strong>aba</strong>, pele<strong>aba</strong>, estudi<strong>aba</strong>, bail<strong>aba</strong>, cocin<strong>aba</strong>, salt<strong>aba</strong>, mir<strong>aba</strong>, nad<strong>aba</strong>.</p>
+<p>Fíjate en quién hace la acción. “Mabel y su prima” son dos personas, entonces: “Mabel y su prima visit<strong>aban</strong> el parque todos los días”.</p>
+<p>¡Cuidado! Esta regla es solo para esas terminaciones. Otras palabras se escriben con <strong>v</strong>, y hay que aprenderlas: sua<strong>v</strong>e, nue<strong>v</strong>o, lla<strong>v</strong>e, cla<strong>v</strong>el, acti<strong>v</strong>o, octa<strong>v</strong>o, escla<strong>v</strong>o, reser<strong>v</strong>a.</p>
+
+<h3 id="orto-r-rr">La r y la rr</h3>
+<p>La letra <strong>r</strong> tiene dos sonidos: uno <strong>fuerte</strong> y uno <strong>suave</strong>.</p>
+<h4>Sonido fuerte</h4>
+<ul>
+  <li><strong>Entre dos vocales</strong>, el sonido fuerte se escribe con <strong>rr</strong> (dos erres juntas, la <strong>doble erre</strong>): ca<strong>rr</strong>o, pe<strong>rr</strong>o, co<strong>rr</strong>o, zo<strong>rr</strong>o, tie<strong>rr</strong>a, go<strong>rr</strong>a, piza<strong>rr</strong>a, sie<strong>rr</strong>a.</li>
+  <li><strong>Al inicio de una palabra</strong>, la r también suena fuerte, pero se escribe con <strong>una sola r</strong>: <strong>r</strong>osa, <strong>r</strong>atón, <strong>r</strong>ama, <strong>r</strong>ueda.</li>
+</ul>
+<h4>Sonido suave</h4>
+<ul>
+  <li>Entre vocales con una sola r: pe<strong>r</strong>a, co<strong>r</strong>o, ca<strong>r</strong>a, co<strong>r</strong>tina.</li>
+  <li>Al final de una palabra: canta<strong>r</strong>, flo<strong>r</strong>, ma<strong>r</strong>.</li>
+</ul>
+<p>Mira cómo cambia el significado: <strong>pero</strong> y <strong>perro</strong>, <strong>caro</strong> y <strong>carro</strong>, <strong>coro</strong> y <strong>corro</strong>, <strong>pera</strong> y <strong>perra</strong>.</p>
+<div class="recuerda"><b>📌 Recuerda</b>
+  <ul>
+    <li>La <strong>rr</strong> solo va <strong>entre dos vocales</strong>.</li>
+    <li><strong>Nunca</strong> se escribe rr al inicio ni al final de una palabra.</li>
+  </ul>
+</div>
+<div class="palabra"><b>🗣️ Trabalenguas</b>Erre con erre cigarro, erre con erre barril. Rápido ruedan los carros cargados de azúcar del ferrocarril.</div>
+
+<h3 id="orto-g">Los sonidos de la g: ga, gue, ge, güe</h3>
+<p>La letra <strong>g</strong> tiene dos sonidos: uno <strong>suave</strong> y uno <strong>fuerte</strong>.</p>
+<h4>Sonido suave (como en “gato”)</h4>
+<ul>
+  <li>Con <strong>a, o, u</strong>: <strong>ga</strong>to, <strong>go</strong>rra, <strong>gu</strong>sano, á<strong>gu</strong>ila.</li>
+  <li>Con <strong>e, i</strong>, ponemos una <strong>u</strong> en medio: <strong>gue</strong>, <strong>gui</strong>. ¡Esa u <strong>no suena</strong>! <strong>gui</strong>tarra, <strong>gue</strong>rra, ju<strong>gue</strong>te, man<strong>gue</strong>ra, Mi<strong>gue</strong>l, hambur<strong>gue</strong>sa, hormi<strong>gui</strong>tas, <strong>gui</strong>sante.</li>
+</ul>
+<h4>Sonido fuerte (suena como la j)</h4>
+<ul>
+  <li><strong>ge</strong> suena como <strong>je</strong>, y <strong>gi</strong> suena como <strong>ji</strong>: <strong>ge</strong>latina, <strong>ge</strong>melos, án<strong>ge</strong>l, <strong>gi</strong>gante, <strong>gi</strong>rasol, <strong>gi</strong>mnasia.</li>
+</ul>
+<h4>Cuando la u sí suena: güe, güi</h4>
+<p>A veces queremos que la <strong>u</strong> sí suene en <strong>gue</strong> o <strong>gui</strong>. Entonces le ponemos <strong>dos puntitos</strong> encima: <strong>ü</strong>. Esos dos puntitos se llaman <strong>diéresis</strong>.</p>
+<ul>
+  <li><strong>güe</strong>: ci<strong>güe</strong>ña, para<strong>güe</strong>ro, ver<strong>güe</strong>nza, un<strong>güe</strong>nto, desa<strong>güe</strong></li>
+  <li><strong>güi</strong>: pin<strong>güi</strong>no, yi<strong>güi</strong>rro, a<strong>güi</strong>ta, ye<strong>güi</strong>ta, zari<strong>güe</strong>ya</li>
+</ul>
+<table>
+  <tr><th>Escribo</th><th>Suena</th><th>Ejemplo</th></tr>
+  <tr><td>ga, go, gu</td><td>suave</td><td>gato, gorra, gusano</td></tr>
+  <tr><td>gue, gui</td><td>suave, la u no suena</td><td>guerra, guitarra</td></tr>
+  <tr><td>ge, gi</td><td>fuerte, como j</td><td>gelatina, girasol</td></tr>
+  <tr><td>güe, güi</td><td>la u sí suena</td><td>cigüeña, pingüino</td></tr>
+</table>
+<div class="recuerda"><b>📌 Truco</b>Di la palabra despacito. ¿Escuchas la <strong>u</strong>? Si la escuchas (pin-<strong>gü</strong>i-no), lleva diéresis. Si no la escuchas (<strong>gui</strong>-ta-rra), no lleva.</div>
+<div class="piensa"><b>💬 Piensa</b>¿Cómo se completa <strong>___rasol</strong>: con gi, gui o güi? (Con <strong>gi</strong>: girasol suena “ji”)</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="u4">
+<h2>🔗 4. Sílabas trabadas</h2>
+
+<h3 id="trabadas-que-son">¿Qué es una sílaba trabada?</h3>
+<p>Una <strong>sílaba trabada</strong> tiene <strong>dos consonantes juntas</strong> antes de la vocal. La segunda consonante es <strong>r</strong> o <strong>l</strong>.</p>
+<p>Ejemplos: <strong>bra</strong>zo, <strong>flor</strong>, <strong>cre</strong>ma, <strong>cla</strong>vo.</p>
+<p>Hay que decir las dos consonantes, una pegadita a la otra. Si no, la palabra cambia: <strong>fresa</strong> no es lo mismo que “fesa”.</p>
+
+<h3 id="trabadas-familias">Las familias br, bl, cr, cl, dr, fr, fl, gr</h3>
+<table>
+  <tr><th>Familia</th><th>Sílabas</th><th>Palabras</th></tr>
+  <tr><td><strong>br</strong></td><td>bra bre bri bro bru</td><td>brazo, brócoli, libro, abrazo, brocha, brujo, brújula, sombrero, sombrilla, abrigo, brillo, culebra, cabra, sobre, hombre</td></tr>
+  <tr><td><strong>bl</strong></td><td>bla ble bli blo blu</td><td>niebla, block, diablillo, blusa, cable, establo</td></tr>
+  <tr><td><strong>cr</strong></td><td>cra cre cri cro cru</td><td>crema, cresta, secreto, escribir, cristal, cruz, cruzar, crucero, cráneo, croquis, crayola, micrófono</td></tr>
+  <tr><td><strong>cl</strong></td><td>cla cle cli clo clu</td><td>clavo, clavel, clarinete, clima, chicle, bicicleta, ciclista, cloro, clínica, club, eclipse, ciclón, mezcla</td></tr>
+  <tr><td><strong>dr</strong></td><td>dra dre dri dro dru</td><td>dragón, drama, piedra, cuadro, ladrón, ladrillo, ladrar, cocodrilo, catedral, almendra, golondrina, edredón, dromedario, madrugar, padrino, ajedrez</td></tr>
+  <tr><td><strong>fr</strong></td><td>fra fre fri fro fru</td><td>fresa, frío, frutas, frasco, frijol, frambuesa, frenillos, frontera, fraile, freír, cofre, refresco, Francia, África</td></tr>
+  <tr><td><strong>fl</strong></td><td>fla fle fli flo flu</td><td>flor, florero, flan, flauta, flecha, flaco, flamenco, flotador, flequillo, coliflor, florista, pantufla, reflejo, inflador, fluorescente</td></tr>
+  <tr><td><strong>gr</strong></td><td>gra gre gri gro gru</td><td>grillo, grúa, granja, granjero, grito, gratis, ogro, negro, tigre, cangrejo, lágrima, alegre, gruñón, kilogramo, vinagre, peligro</td></tr>
+</table>
+<div class="recuerda"><b>📌 Recuerda</b>En una sílaba trabada hay dos consonantes pegadas. La segunda es <strong>r</strong> o <strong>l</strong>.</div>
+<div class="piensa"><b>💬 Piensa</b>Completa: <strong>___llo</strong> (el insecto que canta de noche). ¿Qué familia usaste? (gri: grillo, familia gr)</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="u5">
+<h2>📝 5. Las palabras y las oraciones</h2>
+
+<h3 id="oracion-sustantivos">El sustantivo: propio y común</h3>
+<p>Los <strong>sustantivos</strong> son las palabras que dicen el <strong>nombre</strong> de las personas, los animales, los lugares y las cosas.</p>
+<p>Hay dos tipos:</p>
+<table>
+  <tr><th>Sustantivo propio</th><th>Sustantivo común</th></tr>
+  <tr><td>Es el nombre <strong>de uno en especial</strong>: una persona, una mascota o un lugar.</td><td>Es el nombre de <strong>cualquiera</strong> de su tipo: objetos, animales, personas, lugares.</td></tr>
+  <tr><td>Siempre empieza con <strong>mayúscula</strong>.</td><td>Se escribe con <strong>minúscula</strong>.</td></tr>
+  <tr><td>Ana, Bruno, Daniel, Olivia, San José, Cartago, París, Costa Rica</td><td>mesa, pájaros, campanas, casa, árbol, perro, gato, carro, zapato, helado, país</td></tr>
+</table>
+<p>Fíjate: <strong>perro</strong> es común. Pero si tu perro se llama <strong>Firulais</strong>, ese nombre es propio.</p>
+
+<h3 id="oracion-numero">Singular y plural</h3>
+<ul>
+  <li><strong>Singular</strong> = <strong>uno</strong>: playa, piscina, lámpara, piso, lápiz, teléfono, pantalón.</li>
+  <li><strong>Plural</strong> = <strong>dos o más</strong>: personas, zapatos, perros, maletas, papeles, montañas, nubes.</li>
+</ul>
+<p>Casi siempre el plural termina en <strong>-s</strong> o <strong>-es</strong>: casa → casa<strong>s</strong>, papel → papel<strong>es</strong>.</p>
+<p>¡Cuidado! <strong>lápiz</strong> termina en z y es singular. Su plural es <strong>lápices</strong>.</p>
+
+<h3 id="oracion-concordancia">Concordancia: palabras que combinan</h3>
+<p>En una oración, las palabras tienen que <strong>combinar</strong>. Eso se llama <strong>concordancia</strong>.</p>
+<ul>
+  <li><strong>Género</strong>: masculino y femenino. <strong>El</strong> niñ<strong>o</strong> alt<strong>o</strong>. <strong>La</strong> niñ<strong>a</strong> alt<strong>a</strong>.</li>
+  <li><strong>Número</strong>: singular y plural. <strong>El</strong> perr<strong>o</strong> corr<strong>e</strong>. <strong>Los</strong> perr<strong>os</strong> corr<strong>en</strong>.</li>
+</ul>
+<table>
+  <tr><th>❌ No combina</th><th>✅ Combina</th></tr>
+  <tr><td>El tigres ruge cuando está enojado.</td><td>El tigre ruge cuando está enojado.</td></tr>
+  <tr><td>Claudia compró unos vestido nuevos.</td><td>Claudia compró unos vestidos nuevos.</td></tr>
+  <tr><td>El golondrina es de color blanco.</td><td>La golondrina es de color blanco.</td></tr>
+  <tr><td>El catedral es muy grande.</td><td>La catedral es muy grande.</td></tr>
+</table>
+<p>Ejemplo correcto: “Las mariposas vuelan en el jardín.”</p>
+
+<h3 id="oracion-mayuscula">¿Cuándo uso mayúscula?</h3>
+<ul>
+  <li>Al <strong>inicio</strong> de una oración.</li>
+  <li><strong>Después de un punto.</strong></li>
+  <li>En los <strong>sustantivos propios</strong>: Ana, Cartago, Costa Rica.</li>
+</ul>
+
+<h3 id="oracion-puntos">El punto: seguido, aparte y final</h3>
+<p>El <strong>punto</strong> (.) nos dice que una oración terminó. Hay tres tipos:</p>
+<table>
+  <tr><th>Tipo</th><th>¿Para qué sirve?</th></tr>
+  <tr><td><strong>Punto y seguido</strong></td><td>Termina una oración y la siguiente sigue <strong>en el mismo renglón</strong>, en el mismo párrafo.</td></tr>
+  <tr><td><strong>Punto y aparte</strong></td><td>Termina un párrafo. Lo que sigue empieza <strong>en otro renglón</strong>.</td></tr>
+  <tr><td><strong>Punto final</strong></td><td>Termina <strong>todo el texto</strong>.</td></tr>
+</table>
+<p>Ejemplo: “Carlos cumplió 8 años y estaba muy emocionado<strong>.</strong> Invitó a todos sus amigos a una gran fiesta.” Ese punto es un <strong>punto y seguido</strong>, porque la siguiente oración sigue en el mismo renglón.</p>
+
+<h3 id="oracion-coma">La coma en las listas</h3>
+<p>La <strong>coma</strong> (,) separa las cosas de una lista. Antes de la última cosa ponemos <strong>y</strong>, sin coma.</p>
+<p>✅ “Mis frutas favoritas son la uva<strong>,</strong> el melón<strong>,</strong> la sandía <strong>y</strong> las fresas.”</p>
+<p>❌ “Mi mamá, me, compró, un helado de menta.” Aquí las comas sobran: no hay ninguna lista.</p>
+<p>Ejemplo del cuento “La amistad”: “Todas las mañanas, Saltarín salía a buscar zanahorias, lechugas y manzanas.”</p>
+
+<h3 id="oracion-escribir">Cómo escribir una buena oración</h3>
+<p>Cuando escribas una oración, revísala con esta lista:</p>
+<ol class="pasos">
+  <li>¿Empieza con <strong>mayúscula</strong>?</li>
+  <li>¿Tiene <strong>sentido</strong>? ¿Se entiende lo que quiero decir?</li>
+  <li>¿Dejé <strong>espacio entre las palabras</strong>?</li>
+  <li>¿Termina con <strong>punto</strong>?</li>
+  <li>¿Usé <strong>letra clara</strong>, que otros puedan leer?</li>
+  <li>Si me pidieron usar una palabra, ¿<strong>la usé</strong>?</li>
+</ol>
+<p>Ejemplo con la palabra <strong>frasco</strong>: “El frasco de vidrio tiene galletas.” ✅</p>
+<p>Ejemplo con la palabra <strong>cangrejo</strong>: “El cangrejo rojo camina en la arena.” ✅</p>
+<div class="recuerda"><b>📌 Recuerda</b>
+  <ul>
+    <li><strong>Propio</strong> = nombre especial, con mayúscula. <strong>Común</strong> = nombre de cualquiera, con minúscula.</li>
+    <li>Las palabras de una oración deben combinar en género y número.</li>
+    <li>Mayúscula al inicio, punto al final.</li>
+  </ul>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="u6">
+<h2>📚 6. Los textos</h2>
+
+<h3 id="texto-que-es">¿Qué es un texto?</h3>
+<p>Un <strong>texto</strong> es un grupo de <strong>oraciones</strong> que juntas dicen algo.</p>
+<p>Hay muchos textos: rimas, cuentos, historias, novelas, fábulas, noticias, recetas…</p>
+<p>El tipo de texto cambia según lo que quiere hacer: contar, explicar o describir.</p>
+
+<h3 id="texto-narrativo">Texto narrativo: cuenta una historia</h3>
+<p>El <strong>texto narrativo</strong> cuenta algo que pasa, con <strong>personajes</strong>. Tiene tres partes:</p>
+<ol class="pasos">
+  <li><strong>Introducción</strong>: presenta a los personajes y dice dónde y cuándo pasa la historia.</li>
+  <li><strong>Desarrollo</strong>: es donde suceden los hechos.</li>
+  <li><strong>Conclusión</strong>: es el final de la historia.</li>
+</ol>
+<p>El <strong>cuento</strong> y la <strong>fábula</strong> son textos narrativos.</p>
+<p><strong>Ejemplo:</strong> “Había una vez un pequeño conejo llamado Topito. Un día quiso alcanzar la zanahoria más grande de la huerta, pero estaba muy alta. Saltó con todas sus fuerzas y cayó sobre un cojín de hojas. Muy feliz, se comió su zanahoria y se fue a dormir.”</p>
+
+<h3 id="texto-expositivo">Texto expositivo: explica un tema</h3>
+<p>El <strong>texto expositivo</strong> <strong>explica</strong> o <strong>da información</strong> sobre un tema. Por ejemplo: los animales, las plantas o los deportes.</p>
+<p><strong>Ejemplo:</strong> “Las abejas son insectos muy importantes. Viven en colmenas y trabajan juntas para hacer miel. Vuelan de flor en flor para recoger néctar y polen. El polen ayuda a las flores a crecer.”</p>
+
+<h3 id="texto-descriptivo">Texto descriptivo: dice cómo es algo</h3>
+<p>El <strong>texto descriptivo</strong> <strong>describe</strong> cómo es una persona, un animal, un lugar o un objeto. Usa muchos <strong>adjetivos</strong>: palabras que dicen cómo es algo (suave, grande, verde, alegre).</p>
+<p><strong>Ejemplo:</strong> “Mi gato es elegante y curioso. Tiene un pelaje suave de color gris. Sus ojos son brillantes y verdes. Sus orejas son suavecitas y puntiagudas.”</p>
+<table>
+  <tr><th>Pregúntate…</th><th>Tipo de texto</th></tr>
+  <tr><td>¿Cuenta algo que <strong>pasó</strong>, con personajes, inicio y final?</td><td><strong>Narrativo</strong></td></tr>
+  <tr><td>¿<strong>Explica</strong> un tema para que yo aprenda?</td><td><strong>Expositivo</strong></td></tr>
+  <tr><td>¿Dice <strong>cómo es</strong> algo o alguien (color, tamaño, forma)?</td><td><strong>Descriptivo</strong></td></tr>
+</table>
+<div class="piensa"><b>💬 Piensa</b>“Mi maestra es pequeña, su piel es negra, sus ojos son café oscuros y brillantes, y su sonrisa es contagiosa.” ¿Qué tipo de texto es? (Descriptivo: dice cómo es ella)</div>
+
+<h3 id="texto-literarios">Textos literarios y no literarios</h3>
+<p>Los <strong>textos literarios</strong> se escriben para <strong>disfrutar</strong>, imaginar y sentir:</p>
+<ul>
+  <li><strong>Cuentos</strong>: historias inventadas, como “Caperucita Roja”.</li>
+  <li><strong>Fábulas</strong>: cuentos cortos, casi siempre con animales, que dejan una enseñanza. En “La liebre y la tortuga” aprendemos que ser constante vale más que ser rápido.</li>
+  <li><strong>Leyendas</strong>: historias que se cuentan desde hace mucho tiempo, como “La Llorona”.</li>
+  <li><strong>Poemas</strong>: textos con ritmo, a veces con rima.</li>
+  <li><strong>Trabalenguas</strong>: frases difíciles de decir rápido.</li>
+  <li><strong>Adivinanzas</strong>: dan pistas para adivinar algo. “Roja y jugosa, crezco en arbustos pequeños, y en los batidos me pongo.” (La fresa)</li>
+</ul>
+<p>Los <strong>textos no literarios</strong> sirven para informar o para hacer algo:</p>
+<ul>
+  <li><strong>Noticia</strong>: cuenta algo real que pasó.</li>
+  <li><strong>Receta de cocina</strong>: dice cómo preparar una comida.</li>
+  <li><strong>Instrucciones</strong>: dicen paso a paso cómo hacer algo.</li>
+  <li><strong>Anuncio publicitario</strong>: quiere que compres o uses algo.</li>
+</ul>
+<div class="recuerda"><b>📌 Recuerda</b>
+  <ul>
+    <li><strong>Narrativo</strong> cuenta, <strong>expositivo</strong> explica, <strong>descriptivo</strong> describe.</li>
+    <li>El texto narrativo tiene <strong>introducción, desarrollo y conclusión</strong>.</li>
+  </ul>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="u7">
+<h2>📰 7. Los textos informativos</h2>
+
+<h3 id="info-que-son">¿Qué son los textos informativos?</h3>
+<p>Los <strong>textos informativos</strong> nos dan a conocer cosas que pasan en el mundo real, donde vivimos.</p>
+<ul>
+  <li><strong>No tienen personajes.</strong></li>
+  <li>Su meta es <strong>informar</strong> algo al lector.</li>
+</ul>
+<p>Ejemplos: <strong>periódicos</strong>, <strong>revistas</strong>, <strong>enciclopedias</strong>, <strong>diccionarios</strong>, libros educativos e <strong>internet</strong>.</p>
+<p>Los cuentos, las fábulas, las leyendas y los poemas <strong>no</strong> son textos informativos.</p>
+
+<h3 id="info-periodico">El periódico</h3>
+<p>El <strong>periódico</strong> cuenta las <strong>noticias</strong>: lo que está pasando ahora. Hay periódicos <strong>impresos</strong> (en papel) y <strong>digitales</strong> (en internet).</p>
+<p>Tiene varias <strong>secciones</strong>:</p>
+<ul>
+  <li>Noticias del país</li>
+  <li>Noticias del mundo</li>
+  <li>Anuncios</li>
+  <li>Deportes</li>
+  <li>Pasatiempos</li>
+  <li>Tiempo atmosférico (si va a llover o a hacer sol)</li>
+</ul>
+
+<h3 id="info-revista">La revista</h3>
+<p>Las <strong>revistas</strong> se parecen a los periódicos. Pero no cuentan lo que pasa cada día: hablan de <strong>temas específicos</strong>.</p>
+<p>Por ejemplo: salud, educación, deportes, mascotas, ciencia y tecnología.</p>
+<p>También pueden ser impresas o digitales.</p>
+
+<h3 id="info-enciclopedia">La enciclopedia</h3>
+<p>La <strong>enciclopedia</strong> es un grupo de libros que quiere juntar <strong>todo el conocimiento</strong> de las personas.</p>
+<ul>
+  <li>Puede ser uno o varios libros.</li>
+  <li>Los temas aparecen en <strong>orden alfabético</strong>.</li>
+  <li>Tiene información clara sobre muchos temas.</li>
+  <li>Hoy también la encontramos en internet.</li>
+</ul>
+
+<h3 id="info-internet">Internet</h3>
+<p><strong>Internet</strong> es una red de <strong>millones de computadoras conectadas</strong> entre sí, como una telaraña.</p>
+<p>Gracias a internet, con un celular o una computadora podemos encontrar mucha información.</p>
+<p>Pero no todo está en internet: algunos libros no son digitales. Por eso las <strong>bibliotecas</strong> siguen siendo muy útiles.</p>
+<div class="recuerda"><b>📌 Importante</b>Los niños y las niñas deben usar internet <strong>con un adulto</strong> que los acompañe.</div>
+<table>
+  <tr><th>Si dice…</th><th>Es…</th></tr>
+  <tr><td>Quiere juntar todas las áreas del conocimiento. Orden alfabético.</td><td><strong>Enciclopedia</strong></td></tr>
+  <tr><td>Impreso o digital. Secciones de noticias, anuncios, deportes, pasatiempos.</td><td><strong>Periódico</strong></td></tr>
+  <tr><td>Temas específicos: salud, educación, tecnología, mascotas.</td><td><strong>Revista</strong></td></tr>
+  <tr><td>Millones de computadoras conectadas como telaraña. Usar con un adulto.</td><td><strong>Internet</strong></td></tr>
+</table>
+</section>
+
+<!-- ============================================================ -->
+<section id="u8">
+<h2>💬 8. La comunicación</h2>
+
+<h3 id="comu-elementos">Emisor, receptor y mensaje</h3>
+<p><strong>Comunicarse</strong> es decirle a otra persona lo que <strong>pensamos</strong>, <strong>sentimos</strong>, <strong>queremos</strong> o <strong>necesitamos</strong>.</p>
+<ul>
+  <li><strong>Emisor</strong>: quien <strong>dice</strong> o <strong>escribe</strong> el mensaje.</li>
+  <li><strong>Receptor</strong>: quien <strong>escucha</strong> o <strong>lee</strong> el mensaje y lo entiende.</li>
+  <li><strong>Mensaje</strong>: lo que el emisor le dice al receptor.</li>
+</ul>
+<p><strong>Ejemplo:</strong> Sofía le dice a Leo: “Me gustaría que conocieras a mi nueva mascota”.</p>
+<ul>
+  <li>Sofía es el <strong>emisor</strong> (habla).</li>
+  <li>Leo es el <strong>receptor</strong> (escucha).</li>
+  <li>“Me gustaría que conocieras a mi nueva mascota” es el <strong>mensaje</strong>.</li>
+</ul>
+
+<h3 id="comu-hablar">Hablar y escuchar bien</h3>
+<ul>
+  <li>Usa un <strong>volumen</strong> de voz adecuado: ni muy bajito ni gritando.</li>
+  <li>Usa un <strong>tono</strong> amable.</li>
+  <li>Espera tu <strong>turno</strong> para hablar y escucha a los demás.</li>
+</ul>
+
+<h3 id="comu-proposito">¿Para qué se escribe un texto?</h3>
+<p>Todo texto se escribe con un <strong>propósito</strong>: una razón.</p>
+<table>
+  <tr><th>Propósito</th><th>¿Qué hace?</th><th>Ejemplos</th></tr>
+  <tr><td><strong>Informar</strong></td><td>Da datos o conocimientos sobre un tema.</td><td>avisos, noticias, libros de texto</td></tr>
+  <tr><td><strong>Entretener</strong></td><td>Se escribe para que el lector disfrute.</td><td>cuentos, poemas, leyendas, fábulas</td></tr>
+  <tr><td><strong>Instruir</strong></td><td>Dice cómo hacer algo, paso a paso.</td><td>recetas, instrucciones, reglas de un juego</td></tr>
+  <tr><td><strong>Interactuar</strong></td><td>Sirve para conversar con otra persona y esperar respuesta.</td><td>una carta, un mensaje, una invitación</td></tr>
+</table>
+<div class="piensa"><b>💬 Piensa</b>“Sofía jugaba en un jardín. Vio una mariposa de colores y decidió seguirla. Se divirtió mucho con su nueva amiga.” ¿Para qué se escribió? (Para <strong>entretener</strong>: es un cuento)</div>
+
+<h3 id="comu-lenguaje">Lenguaje formal e informal</h3>
+<p>No hablamos igual con todas las personas.</p>
+<table>
+  <tr><th>Lenguaje informal</th><th>Lenguaje formal</th></tr>
+  <tr><td>Con personas de <strong>confianza</strong>: familia, amigos.</td><td>Con personas que <strong>no conocemos bien</strong> o en lugares serios.</td></tr>
+  <tr><td>Frases cortas, diminutivos (“cafecito”), dichos.</td><td>Oraciones completas, palabras bien dichas, “usted”, “por favor”, “disculpe”.</td></tr>
+  <tr><td>“¡Hola Juan! ¿Todo bien?”</td><td>“Disculpe, señora, ¿sabe cómo solicitar el material?”</td></tr>
+</table>
+<p>Cuando te pregunten qué lenguaje usa una oración, <strong>no la contestes</strong>: solo di si es <strong>formal</strong> o <strong>informal</strong>.</p>
+
+<h3 id="comu-intencion">La intención del hablante</h3>
+<p>La <strong>intención</strong> es lo que quiere hacer quien habla. Hay cuatro tipos de oraciones:</p>
+<table>
+  <tr><th>Tipo</th><th>¿Qué hace?</th><th>¿Cómo la reconozco?</th><th>Ejemplo</th></tr>
+  <tr><td><strong>Enunciativa</strong></td><td>Dice algo que pasa. Puede afirmar (sí) o negar (no).</td><td>Termina en punto. No pregunta ni ordena.</td><td>Hoy tengo una manzana. No me gusta el frío.</td></tr>
+  <tr><td><strong>Interrogativa</strong></td><td>Pregunta.</td><td>Va entre <strong>¿ ?</strong></td><td>¿Cómo te llamas?</td></tr>
+  <tr><td><strong>Exclamativa</strong></td><td>Muestra una emoción: alegría, miedo, enojo, sorpresa.</td><td>Va entre <strong>¡ !</strong></td><td>¡Qué bonito dibujo!</td></tr>
+  <tr><td><strong>Imperativa</strong></td><td>Da una orden, pide algo o prohíbe algo.</td><td>Le dice a alguien qué hacer.</td><td>Guarda tus juguetes.</td></tr>
+</table>
+<ol class="pasos">
+  <li>¿Tiene <strong>¿ ?</strong> → interrogativa.</li>
+  <li>¿Tiene <strong>¡ !</strong> → exclamativa.</li>
+  <li>¿Le dice a alguien <strong>qué hacer</strong>? → imperativa.</li>
+  <li>Si no es ninguna → enunciativa.</li>
+</ol>
+<p>Practica:</p>
+<ul>
+  <li>“¡Me alegra muchísimo volver a verte!” → <strong>exclamativa</strong></li>
+  <li>“En diciembre celebramos la Navidad.” → <strong>enunciativa</strong></li>
+  <li>“Cierre la puerta al salir de la casa.” → <strong>imperativa</strong></li>
+  <li>“¿Quiere comer ensalada?” → <strong>interrogativa</strong></li>
+  <li>“En la fiesta de ayer bailamos mucho.” → <strong>enunciativa</strong></li>
+</ul>
+
+<h3 id="comu-mensaje">El mensaje de los textos</h3>
+<p>Todo lo que leemos quiere decirnos algo. Cuando leemos, debemos buscar ese <strong>mensaje</strong>.</p>
+<p>Por eso es importante leer con atención, <strong>las veces que sea necesario</strong>, hasta entender.</p>
+<p><strong>Ejemplo:</strong> un texto sobre la higiene nos enseña a lavarnos las manos con agua y jabón, cepillarnos los dientes dos veces al día, bañarnos todos los días y taparnos la boca con el codo al estornudar. Su mensaje: <strong>la higiene nos mantiene sanos</strong>.</p>
+<div class="recuerda"><b>📌 Recuerda</b>
+  <ul>
+    <li><strong>Emisor</strong> habla, <strong>receptor</strong> escucha, <strong>mensaje</strong> es lo que se dice.</li>
+    <li>Propósitos: <strong>informar, entretener, instruir, interactuar</strong>.</li>
+    <li>Intenciones: <strong>enunciativa, interrogativa ¿?, exclamativa ¡!, imperativa</strong>.</li>
+  </ul>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="u9">
+<h2>🔍 9. Leer y entender</h2>
+
+<h3 id="leer-estrategias">Tres ayudas para entender lo que leo</h3>
+<table>
+  <tr><th>Estrategia</th><th>¿Qué es?</th></tr>
+  <tr><td><strong>Subrayado</strong></td><td>Pasar una <strong>línea con lápiz o marcador debajo</strong> de las ideas más importantes del texto.</td></tr>
+  <tr><td><strong>Comentario</strong></td><td>Dar <strong>mi opinión</strong> sobre un tema, hablando o por escrito.</td></tr>
+  <tr><td><strong>Coherencia</strong></td><td>Que las ideas tengan <strong>sentido juntas</strong> y no se contradigan.</td></tr>
+</table>
+<p><strong>Ejemplo de coherencia:</strong> “Ana es una niña muy tierna y amable. Ella siempre intenta ayudar a los demás.”</p>
+<ul>
+  <li>✅ Coherente: “Sus amigos la quieren mucho y siempre juegan juntos.”</li>
+  <li>❌ No coherente: “No tiene amigos porque pelea mucho con los demás.” (Ana es amable, ¡no pelea!)</li>
+</ul>
+<div class="recuerda"><b>📌 Truco para contestar preguntas de una lectura</b>
+  <ol>
+    <li>Lee la pregunta.</li>
+    <li>Busca la respuesta <strong>en el texto</strong>. ¡Está ahí!</li>
+    <li>Contesta con una oración completa: mayúscula al inicio y punto al final.</li>
+  </ol>
+</div>
+
+<h3 id="leer-lecturas">Lecturas para practicar</h3>
+
+<h4>🐛 Luly, la luciérnaga</h4>
+<p>Una noche muy oscura, la luna no salió. Las luciérnagas decidieron iluminar el camino. Pero la luz de una luciérnaga, llamada Luly, no encendió. Luly se puso a llorar. Las otras luciérnagas fueron a ayudarla. Su bombillo estaba mal acomodado. Lo acomodaron y juntas iluminaron el camino.</p>
+<div class="piensa"><b>💬 Piensa</b>¿Quién es Luly? ¿Qué le pasó? ¿Quién la ayudó? (Una luciérnaga. Su luz no encendió. Las otras luciérnagas)</div>
+
+<h4>🚦 El semáforo</h4>
+<p>Cuando salgo a pasear por las calles, pongo atención a los semáforos. Hay dos tipos:</p>
+<ul>
+  <li>El <strong>semáforo peatonal</strong> es para las personas. Tiene 2 colores: <strong>rojo</strong> (alto, no cruces) y <strong>verde</strong> (puedes cruzar).</li>
+  <li>El <strong>semáforo vehicular</strong> es para los carros. Tiene 3 colores: <strong>rojo</strong> (el conductor se detiene), <strong>amarillo</strong> (cuidado, más despacio) y <strong>verde</strong> (el conductor puede pasar).</li>
+</ul>
+<div class="piensa"><b>💬 Piensa</b>Si el semáforo de los carros está en rojo, ¿qué hacen los carros? (Se detienen). ¿De qué color está el semáforo peatonal cuando puedes cruzar? (Verde)</div>
+
+<h4>🍓 El jardín de las fresas</h4>
+<p>Había un jardín lleno de plantas verdes. Un día empezaron a salir unos frutos rojos, como corazones. Una niña los vio y no sabía qué eran. Le preguntó a su hermano, que sabía mucho de plantas. “¡Es un jardín de fresas!”, dijo él. “Vamos a cuidarlas, y cuando estén maduras las recogeremos y nos las comeremos.” La niña se puso muy feliz y cuidó el jardín.</p>
+<div class="piensa"><b>💬 Piensa</b>¿De qué era el jardín? ¿Qué harán los niños cuando las fresas estén maduras? (De fresas. Las recogerán y se las comerán)</div>
+
+<h4>🦥 Los osos perezosos de tres dedos</h4>
+<p>Los osos perezosos de tres dedos son mamíferos. Viven sobre todo en las selvas de América Central y América del Sur. Pesan entre 3 y 6 kilogramos. Su pelaje es áspero, de color gris o café, y les ayuda a esconderse en la selva. Son lentos y comen plantas. Duermen de día y están activos de noche.</p>
+<div class="piensa"><b>💬 Piensa</b>¿El perezoso come carne? ¿Duerme de día o de noche? ¿Este texto cuenta una historia con personajes? (No, come plantas. De día. No: da información)</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="glosario">
+<h2>📖 10. Palabras clave</h2>
+
+<h3 id="glosario-letras">🔤 Letras y sílabas</h3>
+<table>
+  <tr><th>Palabra</th><th>Qué significa</th></tr>
+  <tr><td><strong>Abecedario</strong></td><td>Todas las letras de un idioma, en orden. También se llama alfabeto. Tiene 27 letras.</td></tr>
+  <tr><td><strong>Vocales</strong></td><td>a, e, i, o, u.</td></tr>
+  <tr><td><strong>Consonantes</strong></td><td>Las otras 22 letras del abecedario.</td></tr>
+  <tr><td><strong>Orden alfabético</strong></td><td>Poner palabras en el orden del abecedario.</td></tr>
+  <tr><td><strong>Mayúscula</strong></td><td>La forma grande de una letra: A.</td></tr>
+  <tr><td><strong>Minúscula</strong></td><td>La forma pequeña de una letra: a.</td></tr>
+  <tr><td><strong>Sílaba</strong></td><td>Cada golpe de voz de una palabra. Siempre tiene una vocal.</td></tr>
+  <tr><td><strong>Monosílaba</strong></td><td>Palabra de 1 sílaba: sol.</td></tr>
+  <tr><td><strong>Bisílaba</strong></td><td>Palabra de 2 sílabas: me-sa.</td></tr>
+  <tr><td><strong>Trisílaba</strong></td><td>Palabra de 3 sílabas: pá-ja-ro.</td></tr>
+  <tr><td><strong>Polisílaba</strong></td><td>Palabra de 4 sílabas o más: me-di-ci-na.</td></tr>
+  <tr><td><strong>Sílaba tónica</strong></td><td>La sílaba que suena más fuerte.</td></tr>
+  <tr><td><strong>Sílaba átona</strong></td><td>Las sílabas que suenan más suave.</td></tr>
+  <tr><td><strong>Tilde</strong></td><td>Rayita inclinada sobre una vocal: á, é, í, ó, ú.</td></tr>
+  <tr><td><strong>Diéresis</strong></td><td>Dos puntitos sobre la u (ü) para que suene: pingüino.</td></tr>
+  <tr><td><strong>Doble erre (rr)</strong></td><td>Dos erres juntas. Solo va entre dos vocales: perro.</td></tr>
+  <tr><td><strong>M antes de p y b</strong></td><td>Antes de p y b siempre se escribe m: campana, sombra.</td></tr>
+  <tr><td><strong>Terminación -aba</strong></td><td>Lo que pasaba antes termina en -aba, con b: jugaba.</td></tr>
+  <tr><td><strong>Sílaba trabada</strong></td><td>Sílaba con dos consonantes juntas; la segunda es r o l: bra, flo.</td></tr>
+  <tr><td><strong>Familia de sílabas</strong></td><td>Sílabas que empiezan igual: bra, bre, bri, bro, bru.</td></tr>
+  <tr><td><strong>Familias con r</strong></td><td>br, cr, dr, fr y gr: brazo, crema, fresa.</td></tr>
+  <tr><td><strong>Familias con l</strong></td><td>bl, cl y fl: blusa, clavo, flor.</td></tr>
+  <tr><td><strong>Normas ortográficas</strong></td><td>Reglas que dicen cómo se escriben las palabras.</td></tr>
+</table>
+
+<h3 id="glosario-oraciones">📝 Palabras y oraciones</h3>
+<table>
+  <tr><th>Palabra</th><th>Qué significa</th></tr>
+  <tr><td><strong>Sustantivo</strong></td><td>Palabra que nombra personas, animales, lugares o cosas.</td></tr>
+  <tr><td><strong>Sustantivo propio</strong></td><td>Nombre especial de una persona, mascota o lugar. Con mayúscula: Ana.</td></tr>
+  <tr><td><strong>Sustantivo común</strong></td><td>Nombre de cualquiera de su tipo. Con minúscula: mesa.</td></tr>
+  <tr><td><strong>Singular</strong></td><td>Uno solo: perro.</td></tr>
+  <tr><td><strong>Plural</strong></td><td>Dos o más: perros.</td></tr>
+  <tr><td><strong>Concordancia</strong></td><td>Las palabras de una oración combinan en género y número.</td></tr>
+  <tr><td><strong>Adjetivo</strong></td><td>Palabra que dice cómo es algo: suave, grande, verde.</td></tr>
+  <tr><td><strong>Punto y seguido</strong></td><td>La siguiente oración sigue en el mismo renglón.</td></tr>
+  <tr><td><strong>Punto y aparte</strong></td><td>Termina un párrafo; se sigue en otro renglón.</td></tr>
+  <tr><td><strong>Punto final</strong></td><td>Termina todo el texto.</td></tr>
+  <tr><td><strong>Coma</strong></td><td>Separa las cosas de una lista.</td></tr>
+</table>
+
+<h3 id="glosario-textos">📚 Textos y comunicación</h3>
+<table>
+  <tr><th>Palabra</th><th>Qué significa</th></tr>
+  <tr><td><strong>Texto</strong></td><td>Grupo de oraciones que juntas dicen algo.</td></tr>
+  <tr><td><strong>Texto narrativo</strong></td><td>Cuenta una historia: introducción, desarrollo y conclusión.</td></tr>
+  <tr><td><strong>Texto expositivo</strong></td><td>Explica o da información sobre un tema.</td></tr>
+  <tr><td><strong>Texto descriptivo</strong></td><td>Describe personas, animales, lugares u objetos con adjetivos.</td></tr>
+  <tr><td><strong>Texto informativo</strong></td><td>No tiene personajes; su meta es informar. Periódico, revista, enciclopedia.</td></tr>
+  <tr><td><strong>Periódico</strong></td><td>Cuenta las noticias. Puede ser impreso o digital.</td></tr>
+  <tr><td><strong>Revista</strong></td><td>Habla de temas específicos: salud, mascotas, tecnología.</td></tr>
+  <tr><td><strong>Enciclopedia</strong></td><td>Libros que juntan todo el conocimiento, en orden alfabético.</td></tr>
+  <tr><td><strong>Internet</strong></td><td>Millones de computadoras conectadas, como una telaraña.</td></tr>
+  <tr><td><strong>Fábula</strong></td><td>Cuento corto, casi siempre con animales, que deja una enseñanza.</td></tr>
+  <tr><td><strong>Leyenda</strong></td><td>Historia que se cuenta desde hace mucho tiempo.</td></tr>
+  <tr><td><strong>Emisor</strong></td><td>Quien dice o escribe el mensaje.</td></tr>
+  <tr><td><strong>Receptor</strong></td><td>Quien escucha o lee el mensaje.</td></tr>
+  <tr><td><strong>Mensaje</strong></td><td>Lo que el emisor le dice al receptor.</td></tr>
+  <tr><td><strong>Propósito</strong></td><td>Para qué se escribe un texto: informar, entretener, instruir o interactuar.</td></tr>
+  <tr><td><strong>Lenguaje formal</strong></td><td>Para hablar con personas que no conocemos bien.</td></tr>
+  <tr><td><strong>Lenguaje informal</strong></td><td>Para hablar con familia y amigos.</td></tr>
+  <tr><td><strong>Enunciativa</strong></td><td>Oración que dice algo, afirmando o negando.</td></tr>
+  <tr><td><strong>Interrogativa</strong></td><td>Oración que pregunta: ¿ ?</td></tr>
+  <tr><td><strong>Exclamativa</strong></td><td>Oración que muestra una emoción: ¡ !</td></tr>
+  <tr><td><strong>Imperativa</strong></td><td>Oración que da una orden o pide algo.</td></tr>
+  <tr><td><strong>Subrayado</strong></td><td>Línea debajo de las ideas más importantes.</td></tr>
+  <tr><td><strong>Comentario</strong></td><td>Mi opinión sobre un tema, hablada o escrita.</td></tr>
+  <tr><td><strong>Coherencia</strong></td><td>Las ideas tienen sentido juntas.</td></tr>
+</table>
+</section>
+
+</main>
+</body>
+</html>

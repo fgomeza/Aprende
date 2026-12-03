@@ -6,7 +6,18 @@ import { shuffle, type Rng } from './random';
 import type { ProgressReader } from './types';
 
 /** One showing of a question. Built each time it is shown, so wording, distractors and order change. */
-export type Shown = { q: string; answer: string; choices: { id: string; text: string }[]; why: string };
+export type Shown = {
+  q: string;
+  answer: string;
+  choices: { id: string; text: string }[];
+  why: string;
+  /** What 🔊 reads for the question, when not `q` (spelling). */
+  say?: string;
+  /** No 🔊 on the options. */
+  silent?: boolean;
+  /** The text the question is about (Lecturas). */
+  reading?: { title: string; text: string[] };
+};
 
 export type QuizItem = { pid: string; ask: () => Shown };
 export type SortItem = { pid: string; text: string; group: string; why: string };
@@ -52,10 +63,16 @@ export function pickRound<T extends { pid: string }>(
   return shuffle(missed.concat(rest.slice(0, size - missed.length)), rng);
 }
 
+const extras = (q: Question): Pick<Shown, 'say' | 'silent'> => ({
+  ...(q.say ? { say: q.say } : {}),
+  ...(q.silentChoices ? { silent: true } : {}),
+});
+
 export function ask(q: Question, rng: Rng = Math.random): Shown {
   if ('vf' in q) {
     const v = q.vf[Math.floor(rng() * q.vf.length)]!;
     return {
+      ...extras(q),
       q: v[0],
       answer: v[1] ? 'v' : 'f',
       choices: shuffle(VF, rng).map(obj),
@@ -71,11 +88,15 @@ export function ask(q: Question, rng: Rng = Math.random): Shown {
     ).slice(0, 2);
     shown = right.concat(others);
   }
-  return { q: q.q, answer: q.answer, choices: shuffle(shown, rng).map(obj), why: q.why ?? '' };
+  return { ...extras(q), q: q.q, answer: q.answer, choices: shuffle(shown, rng).map(obj), why: q.why ?? '' };
 }
 
 export function quizItems(topic: Topic, rng: Rng = Math.random): QuizItem[] {
-  return topic.quiz.map((q) => ({ pid: `${topic.id}.${q.id}`, ask: () => ask(q, rng) }));
+  return topic.quiz.map((q) => {
+    const r = q.reading ? topic.readings?.find((x) => x.id === q.reading) : undefined;
+    const reading = r && { title: r.title, text: r.text };
+    return { pid: `${topic.id}.${q.id}`, ask: () => (reading ? { ...ask(q, rng), reading } : ask(q, rng)) };
+  });
 }
 
 /** A sort set may set `prefix` to keep older progress ids (materia uses 'estado'). */

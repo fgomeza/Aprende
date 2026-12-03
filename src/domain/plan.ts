@@ -11,8 +11,8 @@ export const EXAM_SOON = 3;
 export type PlanFacts = {
   due: number;
   daysLeft: number | null;
-  /** Every lesson (subtopic with cards) of the aimed topics, in order. */
-  lessons: { topic: string; sub: string; status: Status }[];
+  /** Every lesson (subtopic with cards, or with a reading) of the aimed topics, in order. */
+  lessons: { topic: string; sub: string; status: Status; reading?: string }[];
   weakest: string | null;
   topics: string[];
   examToday: boolean;
@@ -21,7 +21,7 @@ export type PlanFacts = {
 export type Next =
   | { kind: 'repaso'; count: number }
   | { kind: 'examen'; soon: boolean }
-  | { kind: 'leccion'; topic: string; sub: string; status: Status }
+  | { kind: 'leccion'; topic: string; sub: string; status: Status; reading?: string }
   | { kind: 'mezclado'; topic: string | undefined };
 
 export function next(f: PlanFacts): Next {
@@ -30,7 +30,7 @@ export function next(f: PlanFacts): Next {
     return { kind: 'examen', soon: true };
   }
   const lesson = f.lessons.find((l) => l.status !== 'dominado');
-  if (lesson) return { kind: 'leccion', topic: lesson.topic, sub: lesson.sub, status: lesson.status };
+  if (lesson) return { kind: 'leccion', ...lesson };
   if (f.lessons.length && !f.examToday) return { kind: 'examen', soon: false };
   return { kind: 'mezclado', topic: f.weakest ?? f.topics[0] };
 }

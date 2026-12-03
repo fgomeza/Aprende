@@ -10,11 +10,14 @@ export function Line({
   text,
   className,
   focus,
+  speak,
 }: {
   as?: ElementType;
   text: string;
   className?: string;
   focus?: boolean;
+  /** What 🔊 reads instead of `text`. */
+  speak?: string;
 }) {
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -25,7 +28,7 @@ export function Line({
       <Tag ref={ref} tabIndex={-1}>
         {text}
       </Tag>
-      <SpeakButton text={text} />
+      <SpeakButton text={text} speak={speak} />
     </div>
   );
 }

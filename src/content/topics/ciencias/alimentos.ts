@@ -1,5 +1,5 @@
-import { Q } from '../q';
-import type { Choice, Topic } from '../types';
+import { Q } from '../../q';
+import type { Choice, Topic } from '../../types';
 
 // Los alimentos (contenido/ciencias.html#u7).
 const ORIGEN: Choice[] = [['vegetal', 'Vegetal'], ['animal', 'Animal'], ['mineral', 'Mineral']];

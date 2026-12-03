@@ -1,5 +1,5 @@
-import { Q } from '../q';
-import type { Choice, Topic } from '../types';
+import { Q } from '../../q';
+import type { Choice, Topic } from '../../types';
 
 // Ciclos de vida (contenido/ciencias.html#u4).
 const GRUPO: Choice[] = [['insecto', 'Insecto'], ['anfibio', 'Anfibio'], ['reptil', 'Reptil'], ['ave', 'Ave'], ['mamifero', 'Mamífero']];

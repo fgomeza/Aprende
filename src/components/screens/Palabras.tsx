@@ -1,24 +1,25 @@
 'use client';
 
 import Link from 'next/link';
-import { allTopics } from '@/content';
 import type { Term } from '@/content/types';
-import { useStores } from '@/state/StoresContext';
+import { useStores, useSubject } from '@/state/StoresContext';
+import { SubjectTag } from '../ui/SubjectTag';
 import { Emoji } from '../ui/Emoji';
 import { Line } from '../ui/Line';
 
-// "Mis palabras": the glossary words the child has earned. A word unlocks the first time one of
+// "Mis palabras": the glossary words of the current subject the child has earned. A word unlocks the first time one of
 // its questions is answered right (any day, practice or exam). Locked words are only counted,
 // so the screen doesn't give answers away.
 export function Palabras() {
   const { history } = useStores();
+  const [subject] = useSubject();
   const right = new Set(
     history
       .events()
       .filter((e) => e[2] === 1)
       .map((e) => e[1]),
   );
-  const rows = allTopics().map((t) => {
+  const rows = subject.topics.map((t) => {
     const unlocked: Term[] = [];
     let locked = 0;
     for (const w of t.terms ?? []) {
@@ -34,6 +35,7 @@ export function Palabras() {
     <>
       <Emoji>📒</Emoji>
       <Line as="h1" text="Mis palabras" focus />
+      <SubjectTag />
       <Line text={`Tienes ${have} de ${total} palabras. Responde bien una pregunta para ganar su palabra.`} />
       {rows.map(({ t, unlocked, locked }) => (
         <div key={t.id} style={{ display: 'contents' }}>

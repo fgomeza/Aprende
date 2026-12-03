@@ -7,6 +7,7 @@ import { say } from '@/lib/speech';
 import { Line } from '../ui/Line';
 import { SpeakButton } from '../ui/SpeakButton';
 import { Feedback } from './Feedback';
+import { ReadingPanel } from './ReadingPanel';
 import type { AskProps } from './types';
 
 // "Piensa y revela": recall without options, for a question the child answered right before.
@@ -39,7 +40,8 @@ export function AskRecall({ item, onAnswer, onNext, nextLabel, doubt }: AskProps
   return (
     <>
       <p className="recall-tag">Piensa y revela</p>
-      <Line as="h1" text={shown.q} focus />
+      <Line as="h1" text={shown.q} focus speak={shown.say} />
+      {shown.reading && <ReadingPanel reading={shown.reading} />}
       <Line text="Piénsalo o dilo en voz alta. Luego mira si acertaste." />
       <div className="choices">
         {!revealed ? (

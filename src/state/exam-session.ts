@@ -7,6 +7,8 @@ import type { ExamAnswer } from '@/domain/types';
 export type ExamSession = {
   /** Tags this exam's answers in the log, so deleting the exam removes them. */
   id: string;
+  /** The subject it was started in: "Continuar mi examen" only shows there. */
+  subject: string;
   topics: string[];
   items: PoolEntry[];
   answers: (ExamAnswer | undefined)[];

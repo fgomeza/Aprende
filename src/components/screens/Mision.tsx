@@ -2,16 +2,18 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { allTopics } from '@/content';
-import { useStores } from '@/state/StoresContext';
+import { useMission, useSubject } from '@/state/StoresContext';
+import { SubjectTag } from '../ui/SubjectTag';
 import { Emoji } from '../ui/Emoji';
 import { Line } from '../ui/Line';
 
-// "Mi examen": the optional exam date and topics. Without them the app works as always.
+// "Mi examen": the optional exam date and topics of the current subject (each subject has its
+// own). Without them the app works as always.
 export function Mision() {
   const router = useRouter();
-  const { mission } = useStores();
-  const all = allTopics();
+  const [subject] = useSubject();
+  const mission = useMission();
+  const all = subject.topics;
   const [date, setDate] = useState(() => mission.get().date);
   const [chosen, setChosen] = useState(() => new Set(mission.get().topics));
   const n = all.filter((t) => chosen.has(t.id)).length;
@@ -27,6 +29,7 @@ export function Mision() {
     <>
       <Emoji>📅</Emoji>
       <Line as="h1" text="Mi examen" focus />
+      <SubjectTag />
       <Line text='Es opcional. Con la fecha, "Hoy" te ayuda a llegar preparado.' />
       <label htmlFor="mision-fecha" className="label">
         ¿Cuándo es tu examen?

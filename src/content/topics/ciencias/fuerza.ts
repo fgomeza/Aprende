@@ -1,5 +1,5 @@
-import { Q } from '../q';
-import type { Choice, Topic } from '../types';
+import { Q } from '../../q';
+import type { Choice, Topic } from '../../types';
 
 // Fuerza, trabajo y máquinas (contenido/ciencias.html#u2).
 const MAT: Choice[] = [['elastico', 'Elástico'], ['plastico', 'Plástico'], ['rigido', 'Rígido']];

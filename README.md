@@ -1,12 +1,12 @@
 # Aprende
 
-A study web app that helps a child aged 6-8 understand and remember school material. It covers one subject, *Ciencias*, in eight topics. It also has **Hoy** (a suggested next step), a daily spaced **Repaso de hoy**, an optional exam goal (**Mi examen**), **Mis palabras**, an **Examen** over several topics and **Mis resultados**.
+A study web app that helps a child aged 6-8 understand and remember school material. It covers two subjects, *Ciencias* (8 topics) and *Español* (9 topics), chosen on the home screen; every screen follows the chosen subject. It also has **Hoy** (a suggested next step), a daily spaced **Repaso de hoy**, an optional exam goal (**Mi examen**), **Mis palabras**, an **Examen** over several topics and **Mis resultados**.
 
 It is a Next.js app and keeps progress in the browser's `localStorage`. Supabase (child profiles, progress on any device) is built but switched off: see [docs/supabase.md](docs/supabase.md).
 
 **Status:**
 1. **Scaffolding** ✅
-2. **Features** ✅: micro-lessons, Hoy, Repaso, Mi examen, Mis palabras, Mezclado, Hoja de repaso, Lo que confundes, No entendí, borrar examen. Content: 8 topics, 76 key words and 358 progress ids, kept by `tests/unit/`.
+2. **Features** ✅: subjects (switch on the home screen), micro-lessons, Lecturas, Hoy, Repaso, Mi examen (one per subject), Mis palabras, Mezclado, Hoja de repaso, Lo que confundes, No entendí, borrar examen. Content: 17 topics in 2 subjects and 690 progress ids, kept by `tests/unit/`.
 3. **Tests:** next.
 
 ## Requirements
@@ -20,7 +20,7 @@ Every change must keep these true:
 - **Accessible.** Color is never the only signal, focus is visible, and animation respects `prefers-reduced-motion`.
 - **Private.** No accounts, analytics or third-party requests. Progress stays in the browser.
 
-The learning rules (content, anti-memorizing, round rules, exam scoring, facts table) and the manual checklist are in [docs/spec.md](docs/spec.md). **`public/contenido/ciencias.html` remains the source of truth for content.** It is served at `/contenido/ciencias.html`, so lessons can link to their section ("Ver esto en el material").
+The learning rules (content, anti-memorizing, round rules, exam scoring, facts tables) and the manual checklist are in [docs/spec.md](docs/spec.md). **Each subject's material, `public/contenido/<subject>.html`, is the source of truth for its content** (`ciencias.html`, `espanol.html`). It is served at `/contenido/<subject>.html`, so lessons can link to their section ("Ver esto en el material"). [docs/espanol-notas.md](docs/espanol-notas.md) has the adult notes for Español.
 
 ## Setup
 
@@ -59,24 +59,24 @@ Netlify builds and deploys from GitHub (`fgomeza/Aprende`), configured by [netli
 
 | Path | Role |
 |---|---|
-| `src/content/types.ts` | Content shapes: `Topic`, `Question`, `SortSet`, `OrderSet`, `MatterTopic` |
-| `src/content/q.ts` | `Q.mc` / `Q.cat` / `Q.vf` / `Q.subs` (with the material anchor) / `Q.terms` (key words) for topic files |
-| `src/content/topics/*.ts` | One file per topic (not Prettier-formatted, to keep them compact) |
-| `src/content/curriculum.ts`, `index.ts` | Grade → subject → topic order; `getTopic`, `allTopics`, `topicGroups` |
+| `src/content/types.ts` | Content shapes: `Subject`, `Topic`, `Question`, `Reading`, `SortSet`, `OrderSet`, `MatterTopic` |
+| `src/content/q.ts` | `Q.mc` / `Q.cat` / `Q.vf` / `Q.subs` (with the material anchor) / `Q.terms` (key words) / `Q.read` (reading questions) / `Q.spell` (spelling: 🔊 reads an instruction) for topic files |
+| `src/content/topics/<subject>/*.ts` | One file per topic (not Prettier-formatted, to keep them compact) |
+| `src/content/curriculum.ts`, `index.ts` | Grade → subject → topics (the only place topics are registered); `getTopic`, `allTopics`, `subjects`, `getSubject`, `subjectOf`, `topicsOf` |
 | `src/content/activities.ts` | Activity metadata and `has(topic)`, in menu order; `SCREENS` |
 | `src/domain/` | No DOM, no storage: `quiz.ts` (round picking, `ask`, pool, `requeue`), `exam.ts`, `stats.ts` (totals, mastery, confusions), `plan.ts` (what Hoy suggests), `hoy.ts` (its facts), `random.ts` (seedable), `dates.ts` |
-| `src/state/stores.ts` | `ProgressStore`, `HistoryStore` (log, exams, doubts), `ReviewStore` (Leitner boxes), `MissionStore` (Mi examen) over `localStorage`: the seam where Supabase will plug in |
-| `src/state/StoresContext.tsx` | `useStores()`; tests can provide in-memory stores |
+| `src/state/stores.ts` | `ProgressStore`, `HistoryStore` (log, exams, doubts), `ReviewStore` (Leitner boxes), `MissionStore` (Mi examen, one per subject), `SubjectStore` (the chosen subject) over `localStorage`: the seam where Supabase will plug in |
+| `src/state/StoresContext.tsx` | `useStores()`, `useSubject()` (current subject, re-renders on change), `useMission()`; tests can provide in-memory stores |
 | `src/state/exam-session.ts` | Unfinished exam and Examen choices, kept while the page is open |
-| `src/components/ask/` | One question on screen (`AskQuiz`, `AskSort`, `AskOrder`, `AskRecall` "Piensa y revela", `EntryQuestion`), `DoubtButton` ("No entendí"), `PracticeRounds`, `Chooser` |
-| `src/components/activities/` | Conocer (micro-lessons; `?leccion=<sub>` opens one), Clasificar, Ordenar, Recordar, Mezclado, Cambios, Explorar, Hoja; `ActivityView` picks one |
-| `src/components/screens/` | `HoySection` (home), `Repaso`, `Mision`, `Palabras`, `Examen`, `ExamReport` (also "Practicar mis errores", "Borrar este examen"), `Resultados` |
-| `src/components/ui/` | `Line` (text + 🔊, can take focus), `Tile`, `Emoji`, `Back`, `Screen`, `ClientOnly` |
+| `src/components/ask/` | One question on screen (`AskQuiz`, `AskSort`, `AskOrder`, `AskRecall` "Piensa y revela", `EntryQuestion`), `ReadingPanel` (a reading question's text), `DoubtButton` ("No entendí"), `PracticeRounds`, `Chooser` |
+| `src/components/activities/` | Conocer (micro-lessons; `?leccion=<sub>` opens one), Lectura ("Lecturas"; `?lectura=<id>` opens one), Clasificar, Ordenar, Recordar, Mezclado, Cambios, Explorar, Hoja; `ActivityView` picks one |
+| `src/components/screens/` | `HomeMenu` (subject switch + topics), `HoySection` (home), `Repaso`, `Mision`, `Palabras`, `Examen`, `ExamReport` (also "Practicar mis errores", "Borrar este examen"), `Resultados` |
+| `src/components/ui/` | `Line` (text + 🔊, can take focus), `SubjectTag`, `Tile`, `Emoji`, `Back`, `Screen`, `ClientOnly` |
 | `src/lib/speech.ts` | Read-aloud; `SpeechRoot` finds a voice and stops speech on every route change |
 | `src/app/(app)/` | Routes: `/`, `/[topic]`, `/[topic]/[activity]`, `/examen`, `/resultados`, `/repaso`, `/mision`, `/palabras` |
 | `src/app/globals.css` | Base styles (including the print layout for Hoja de repaso); newer rules go at the end |
 | `src/lib/features.ts` | `PROFILES_ENABLED` (off). Supabase code is parked under `src/server/`, `src/app/perfiles/`, `supabase/` |
-| `public/contenido/ciencias.html` | Source of truth for content; served for the lessons' material links |
+| `public/contenido/<subject>.html` | Each subject's source of truth for content; served for the lessons' material links |
 | `tests/unit/` | Domain and store rules, content rules, and `progress-ids.test.ts` |
 | `tests/fixtures/progress-ids.json` | Every progress id ever saved. Ids may be added, never removed |
 
@@ -86,7 +86,8 @@ Activities and the Examen and Resultados screens render only in the browser (`Cl
 
 ## Extending it
 
-- **Edit content:** add it to `public/contenido/ciencias.html`, then to the topic file. Keep sentences short and ids unchanged.
-- **Add a topic:** create `src/content/topics/<id>.ts`, add it to `ALL` in `src/content/index.ts` and its id to `src/content/curriculum.ts`.
+- **Edit content:** add it to the subject's material (`public/contenido/<subject>.html`), then to the topic file. Keep sentences short and ids unchanged.
+- **Add a topic:** create `src/content/topics/<subject>/<id>.ts` and add it to its subject in `src/content/curriculum.ts`. Then append its progress ids to `tests/fixtures/progress-ids.json`.
+- **Add a subject:** write its material, `public/contenido/<id>.html` (one `id` per section, a Palabras clave section), add its topic files in `src/content/topics/<id>/`, and add a `Subject` entry (`id`, `name`, `emoji`, `source`, `topics`) to `src/content/curriculum.ts`. The home switch, scoping of every screen, Mi examen and the content tests pick it up. Append its progress ids to the fixture. Subject ids share the route space with topic ids, so they must all differ (`content.test.ts` checks).
 - **Add an activity:** add its metadata to `src/content/activities.ts` and its component to `ActivityView`.
 - **Change stored data:** keep the store validation rules, and test loading data saved by the previous version.

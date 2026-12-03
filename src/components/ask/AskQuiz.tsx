@@ -6,11 +6,20 @@ import { say } from '@/lib/speech';
 import { Line } from '../ui/Line';
 import { SpeakButton } from '../ui/SpeakButton';
 import { Feedback } from './Feedback';
+import { ReadingPanel } from './ReadingPanel';
 import type { AskProps } from './types';
 
 // A Recordar question. Wording, distractors and order are picked when it mounts, so the
 // parent must give each showing its own `key`.
-export function AskQuiz({ item, onAnswer, onNext, nextLabel, doubt }: AskProps & { item: QuizItem }) {
+// `readingClosed`: the reading's text starts collapsed (Lecturas, right after reading it).
+export function AskQuiz({
+  item,
+  onAnswer,
+  onNext,
+  nextLabel,
+  doubt,
+  readingClosed,
+}: AskProps & { item: QuizItem; readingClosed?: boolean }) {
   const [shown] = useState(() => item.ask());
   const [picked, setPicked] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
@@ -37,7 +46,8 @@ export function AskQuiz({ item, onAnswer, onNext, nextLabel, doubt }: AskProps &
 
   return (
     <>
-      <Line as="h1" text={shown.q} focus />
+      <Line as="h1" text={shown.q} focus speak={shown.say} />
+      {shown.reading && <ReadingPanel reading={shown.reading} open={!readingClosed} />}
       <div className="choices">
         {shown.choices.map((c) => {
           const done = picked !== null;
@@ -54,7 +64,7 @@ export function AskQuiz({ item, onAnswer, onNext, nextLabel, doubt }: AskProps &
                 <span>{c.text}</span>
                 {isRight && '✅'}
               </button>
-              <SpeakButton text={c.text} />
+              {!shown.silent && <SpeakButton text={c.text} />}
             </div>
           );
         })}

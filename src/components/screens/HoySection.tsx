@@ -6,18 +6,22 @@ import { fmtDate } from '@/domain/dates';
 import { facts } from '@/domain/hoy';
 import { next } from '@/domain/plan';
 import { index } from '@/domain/quiz';
-import { useStores } from '@/state/StoresContext';
+import { useMission, useStores, useSubject } from '@/state/StoresContext';
 import { Line } from '../ui/Line';
 import { Tile } from '../ui/Tile';
 
 // "Hoy" at the top of the home screen: one suggested next step (plan.next), the review count and
-// the optional exam goal. It only suggests: every topic, activity and exam stays one tap away.
+// the optional exam goal, all within the current subject. It only suggests: every topic, activity
+// and exam stays one tap away.
 export function HoySection() {
-  const { history, review, mission } = useStores();
+  const { history, review } = useStores();
+  const [subject] = useSubject();
+  const mission = useMission();
   const today = history.today();
   const m = mission.get();
   const f = facts({
     today,
+    topics: subject.topics.map((t) => t.id),
     index: index(),
     events: history.events(),
     exams: history.exams(),
@@ -42,8 +46,16 @@ export function HoySection() {
       : '¡Ya dominas todas las lecciones! Pruébate con un examen.';
   } else if (nx.kind === 'leccion') {
     const t = getTopic(nx.topic)!;
+    const reading = nx.reading ? t.readings?.find((r) => r.id === nx.reading) : undefined;
     const name = t.subs?.find((s) => s.id === nx.sub)?.name ?? nx.sub;
-    tile = (
+    tile = reading ? (
+      <Tile
+        className="hoy-main"
+        href={`/${t.id}/lectura?lectura=${encodeURIComponent(reading.id)}`}
+        emoji={reading.emoji}
+        text={`Lectura: ${reading.title}`}
+      />
+    ) : (
       <Tile
         className="hoy-main"
         href={`/${t.id}/conocer?leccion=${encodeURIComponent(nx.sub)}`}

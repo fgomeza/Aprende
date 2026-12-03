@@ -4,12 +4,21 @@ import { pool } from '@/domain/quiz';
 import type { Topic } from './types';
 
 export type ActivityId =
-  'conocer' | 'clasificar' | 'ordenar' | 'recordar' | 'mezclado' | 'cambios' | 'explorar' | 'hoja';
+  | 'conocer'
+  | 'lectura'
+  | 'clasificar'
+  | 'ordenar'
+  | 'recordar'
+  | 'mezclado'
+  | 'cambios'
+  | 'explorar'
+  | 'hoja';
 
 export type ActivityMeta = { title: string; emoji: string; has: (t: Topic) => boolean };
 
 export const ACTIVITY_ORDER: ActivityId[] = [
   'conocer',
+  'lectura',
   'clasificar',
   'ordenar',
   'recordar',
@@ -21,6 +30,7 @@ export const ACTIVITY_ORDER: ActivityId[] = [
 
 export const ACTIVITIES: Record<ActivityId, ActivityMeta> = {
   conocer: { title: 'Conocer', emoji: '📖', has: (t) => t.lessons.length > 0 },
+  lectura: { title: 'Lecturas', emoji: '📜', has: (t) => !!t.readings?.length },
   clasificar: { title: 'Clasificar', emoji: '🗂️', has: (t) => !!t.sort?.length },
   ordenar: { title: 'Ordenar', emoji: '🔢', has: (t) => !!t.order?.length },
   recordar: { title: 'Recordar', emoji: '🧠', has: (t) => t.quiz.length > 0 },

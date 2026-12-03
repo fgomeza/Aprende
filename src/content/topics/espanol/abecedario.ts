@@ -1,0 +1,112 @@
+import { Q } from '../../q';
+import type { Topic } from '../../types';
+
+// El abecedario (contenido/espanol.html#u1).
+export const abecedario: Topic = {
+  id: 'abecedario', title: 'El abecedario', emoji: '🔤', source: 'u1',
+  lessons: [
+    { sub: 'letras', emoji: '🔤', title: 'El abecedario', lines: ['El abecedario son todas las letras, en orden.', 'También se llama alfabeto.', 'Nuestro abecedario tiene 27 letras.'] },
+    { sub: 'letras', emoji: '🅰️', title: 'Vocales y consonantes', lines: ['Hay 5 vocales: a, e, i, o, u.', 'Las otras 22 letras son consonantes.'] },
+    { sub: 'letras', emoji: '🗣️', title: 'Cada letra tiene nombre', lines: ['Cada letra tiene un nombre, un sonido y una forma.', 'La h se llama hache. La w se llama uve doble.'] },
+    { sub: 'letras', emoji: '⭐', title: 'La ñ', lines: ['La ñ es una letra muy nuestra.', 'Va justo después de la n.'] },
+    { sub: 'mayusculas', emoji: '🔠', title: 'Dos formas', lines: ['Cada letra tiene dos formas.', 'Mayúscula: grande. Minúscula: pequeña.'] },
+    { sub: 'mayusculas', emoji: '👯', title: 'Parejas parecidas', lines: ['Algunas parejas se parecen mucho:', 'C c, O o, S s, Z z.'] },
+    { sub: 'mayusculas', emoji: '🔍', title: 'Parejas distintas', lines: ['Otras parejas son muy distintas.', '¡Fíjate bien! A a, G g, Q q, R r.'] },
+    { sub: 'orden', emoji: '➡️', title: 'Antes y después', lines: ['Las letras siempre van en el mismo orden.', 'Antes de la g va la f.', 'Después de la q va la r.'] },
+    { sub: 'orden', emoji: '↔️', title: 'Entre dos letras', lines: ['Entre la b y la d va la c.', 'Entre la w y la y va la x.'] },
+    { sub: 'orden', emoji: '🎵', title: 'Un truco', lines: ['¿No te acuerdas? Canta el abecedario despacito.', 'Empieza en la a hasta llegar a la letra.'] },
+    { sub: 'palabras', emoji: '🔢', title: 'Orden alfabético', lines: ['Es poner palabras en el orden del abecedario.', 'Mira la primera letra de cada palabra.'] },
+    { sub: 'palabras', emoji: '2️⃣', title: 'La misma primera letra', lines: ['Si empiezan igual, mira la segunda letra.', 'casa, cielo, cuna: la a va antes que la i.'] },
+    { sub: 'palabras', emoji: '✏️', title: 'La tilde no cuenta', lines: ['La tilde no cambia el orden.', 'ratón se ordena como si no tuviera tilde.'] }
+  ],
+  quiz: [
+    Q.mc('cuantas', '¿Cuántas letras tiene nuestro abecedario?', '27',
+      [['27', '27 letras'], ['25', '25 letras'], ['26', '26 letras'], ['30', '30 letras']],
+      'Nuestro abecedario tiene 27 letras.'),
+    Q.mc('vocales', '¿Cuántas vocales hay en el abecedario?', '5',
+      [['5', '5 vocales'], ['4', '4 vocales'], ['6', '6 vocales'], ['22', '22 vocales']],
+      'Hay 5 vocales: a, e, i, o, u.'),
+    Q.mc('consonantes', '¿Cuántas consonantes hay en el abecedario?', '22',
+      [['22', '22 consonantes'], ['5', '5 consonantes'], ['27', '27 consonantes'], ['20', '20 consonantes']],
+      'De 27 letras, 5 son vocales y 22 son consonantes.'),
+    Q.mc('cuales-vocales', '¿Cuáles son las vocales?', 'aeiou',
+      [['aeiou', 'a, e, i, o, u'], ['abcde', 'a, b, c, d, e'], ['aeimo', 'a, e, i, m, o'], ['ouaey', 'o, u, a, e, y']],
+      'Las vocales son a, e, i, o, u.'),
+    Q.vf('alfabeto', [['Al abecedario también se le llama alfabeto.', true], ['El abecedario y el alfabeto son cosas distintas.', false]],
+      'Abecedario y alfabeto son lo mismo.'),
+    Q.mc('n-tilde', '¿Qué letra va justo después de la n?', 'ñ',
+      [['ñ', 'ñ'], ['o', 'o'], ['m', 'm'], ['p', 'p']],
+      'Después de la n va la ñ, una letra muy nuestra.'),
+    Q.mc('nombre-h', '¿Cómo se llama la letra h?', 'hache',
+      [['hache', 'hache'], ['jota', 'jota'], ['equis', 'equis'], ['zeta', 'zeta']],
+      'La h se llama hache.'),
+    Q.mc('nombre-w', '¿Qué letra se llama uve doble?', 'w',
+      [['w', 'w'], ['v', 'v'], ['u', 'u'], ['b', 'b']],
+      'La w se llama uve doble.'),
+    Q.mc('min-q', '¿Cuál es la minúscula de Q?', 'q',
+      [['q', 'q'], ['p', 'p'], ['g', 'g'], ['d', 'd']],
+      'La minúscula de Q es q.'),
+    Q.mc('min-g', '¿Cuál es la minúscula de G?', 'g',
+      [['g', 'g'], ['q', 'q'], ['j', 'j'], ['y', 'y']],
+      'La minúscula de G es g.'),
+    Q.mc('may-r', '¿Cuál es la mayúscula de r?', 'R',
+      [['R', 'R'], ['P', 'P'], ['B', 'B'], ['K', 'K']],
+      'La mayúscula de r es R.'),
+    Q.vf('formas', [['Cada letra tiene una mayúscula y una minúscula.', true], ['Las letras solo tienen una forma.', false]],
+      'Cada letra tiene mayúscula (grande) y minúscula (pequeña).'),
+    Q.vf('parecidas', [['La S y la s se parecen mucho.', true], ['La G y la g son iguales.', false]],
+      'Algunas parejas se parecen, como S s. Otras son muy distintas, como G g.'),
+    Q.mc('entre-bd', '¿Qué letra va entre la b y la d?', 'c',
+      [['c', 'c'], ['a', 'a'], ['e', 'e'], ['f', 'f']],
+      'b, c, d: entre la b y la d va la c.'),
+    Q.mc('entre-wy', '¿Qué letra va entre la w y la y?', 'x',
+      [['x', 'x'], ['v', 'v'], ['z', 'z'], ['u', 'u']],
+      'w, x, y: entre la w y la y va la x.'),
+    Q.mc('entre-mn', '¿Qué letra va entre la m y la ñ?', 'n',
+      [['n', 'n'], ['o', 'o'], ['l', 'l'], ['p', 'p']],
+      'm, n, ñ: entre la m y la ñ va la n.'),
+    Q.mc('antes-g', '¿Qué letra va antes de la g?', 'f',
+      [['f', 'f'], ['h', 'h'], ['e', 'e'], ['j', 'j']],
+      'f, g: antes de la g va la f.'),
+    Q.mc('despues-q', '¿Qué letra va después de la q?', 'r',
+      [['r', 'r'], ['p', 'p'], ['s', 's'], ['o', 'o']],
+      'q, r: después de la q va la r.'),
+    Q.mc('primero-mira', 'Para ordenar palabras, ¿qué letra miras primero?', 'primera',
+      [['primera', 'La primera letra'], ['ultima', 'La última letra'], ['vocal', 'La primera vocal'], ['grande', 'La letra más grande']],
+      'Primero mira la primera letra de cada palabra.'),
+    Q.mc('misma-letra', 'Dos palabras empiezan con la misma letra. ¿Qué miras?', 'segunda',
+      [['segunda', 'La segunda letra'], ['ultima', 'La última letra'], ['larga', 'Cuál es más larga'], ['tilde', 'Si tiene tilde']],
+      'Si la primera letra es igual, mira la segunda.'),
+    Q.mc('grupo-orden', '¿Qué grupo está en orden alfabético?', 'fmpv',
+      [['fmpv', 'feliz, madrugar, puntual, verde'], ['vpmf', 'verde, puntual, madrugar, feliz'],
+        ['mfvp', 'madrugar, feliz, verde, puntual'], ['pfvm', 'puntual, feliz, verde, madrugar']],
+      'f, m, p, v van en el orden del abecedario.'),
+    Q.cat('primera-c', 'Ordena casa, cielo y cuna. ¿Cuál va primero?', 'casa',
+      [['casa', 'casa'], ['cielo', 'cielo'], ['cuna', 'cuna']],
+      'Las tres empiezan con c. Mira la segunda letra: la a va antes que la i y la u.'),
+    Q.vf('tilde-orden', [['La tilde no cambia el orden alfabético.', true], ['Una palabra con tilde va al final de la lista.', false]],
+      'ratón se ordena como si no tuviera tilde.')
+  ],
+  order: [
+    { id: 'cinco', title: 'Cinco palabras', emoji: '🔤', steps: ['blusa', 'esponja', 'frasco', 'glaciar', 'princesa'] },
+    { id: 'tres', title: 'Tres palabras', emoji: '🌳', steps: ['árbol', 'beso', 'cristal'] },
+    { id: 'misma-c', title: 'Todas empiezan con c', emoji: '🔍', steps: ['casa', 'cielo', 'cuna'] },
+    { id: 'cuatro', title: 'Cuatro palabras', emoji: '🔢', steps: ['feliz', 'madrugar', 'puntual', 'verde'] }
+  ]
+};
+
+Q.subs(abecedario, [
+  ['letras', '¿Qué es el abecedario?', ['cuantas', 'vocales', 'consonantes', 'cuales-vocales', 'alfabeto', 'n-tilde', 'nombre-h', 'nombre-w'], 'abc-letras'],
+  ['mayusculas', 'Mayúsculas y minúsculas', ['min-q', 'min-g', 'may-r', 'formas', 'parecidas'], 'abc-mayusculas'],
+  ['orden', 'Letras antes, después y entre', ['entre-bd', 'entre-wy', 'entre-mn', 'antes-g', 'despues-q'], 'abc-orden'],
+  ['palabras', 'Ordenar palabras alfabéticamente', ['primero-mira', 'misma-letra', 'grupo-orden', 'primera-c', 'tilde-orden'], 'abc-palabras']
+], { cinco: 'palabras', tres: 'palabras', 'misma-c': 'palabras', cuatro: 'palabras' });
+
+Q.terms(abecedario, [
+  ['abecedario', 'Abecedario', 'Todas las letras de un idioma, en orden. Tiene 27 letras.', ['cuantas', 'alfabeto'], 'También se llama alfabeto.'],
+  ['vocales', 'Vocales', 'a, e, i, o, u.', ['vocales', 'cuales-vocales']],
+  ['consonantes', 'Consonantes', 'Las otras 22 letras del abecedario.', ['consonantes']],
+  ['orden', 'Orden alfabético', 'Poner palabras en el orden del abecedario.', ['primero-mira', 'grupo-orden']],
+  ['mayuscula', 'Mayúscula', 'La forma grande de una letra: A.', ['may-r', 'formas']],
+  ['minuscula', 'Minúscula', 'La forma pequeña de una letra: a.', ['min-q', 'min-g']]
+]);

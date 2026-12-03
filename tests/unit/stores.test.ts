@@ -1,7 +1,16 @@
 // Store rules: history (given, exam ids, delete, doubts),
-// spaced review and the exam goal. Storage rules: invalid data ignored, blocked → memory.
+// spaced review, the exam goals and the chosen subject. Storage rules: invalid data ignored, blocked → memory.
 import { getTopic } from '@/content';
-import { createHistory, createMission, createReview, KEYS } from '@/state/stores';
+import {
+  type Catalog,
+  createHistory,
+  createMission,
+  createReview,
+  createStores,
+  createSubject,
+  KEYS,
+  missionKey,
+} from '@/state/stores';
 import { blockedStore, fakeStore } from './helpers';
 
 describe('history: confusions data', () => {
@@ -211,5 +220,63 @@ describe('Mi examen (optional)', () => {
     m.set({ date: '2026-03-15', topics: ['piel'] });
     m.clear();
     expect(m.get()).toEqual({ date: '', topics: [] });
+  });
+});
+
+describe('subject (materia)', () => {
+  const ids = ['ciencias', 'espanol'];
+  it('defaults to the first subject', () => {
+    expect(createSubject(null, ids).get()).toBe('ciencias');
+  });
+  it('invalid or unknown saved values fall back to the first subject', () => {
+    for (const raw of [
+      '{bad',
+      JSON.stringify({ v: 1, id: 'musica' }),
+      JSON.stringify({ v: 2, id: 'espanol' }),
+    ]) {
+      expect(createSubject(fakeStore({ [KEYS.subject]: raw }), ids).get(), raw).toBe('ciencias');
+    }
+  });
+  it('saves the choice, ignores unknown ids and tells subscribers', () => {
+    const s = fakeStore();
+    const sub = createSubject(s, ids);
+    let calls = 0;
+    const off = sub.subscribe(() => calls++);
+    expect(sub.set('espanol')).toBe('espanol');
+    expect(sub.set('musica')).toBe('espanol');
+    off();
+    sub.set('ciencias');
+    expect(calls).toBe(1);
+    expect(createSubject(s, ids).get()).toBe('ciencias');
+    sub.set('espanol');
+    expect(createSubject(s, ids).get()).toBe('espanol');
+  });
+  it('blocked storage uses memory', () => {
+    const sub = createSubject(blockedStore, ids);
+    expect(sub.set('espanol')).toBe('espanol');
+  });
+});
+
+describe('Mi examen per subject', () => {
+  const catalog: Catalog = {
+    subjects: ['ciencias', 'espanol'],
+    topicsOf: (id) => (id === 'ciencias' ? ['piel', 'salud'] : ['abecedario', 'silaba']),
+  };
+  it('Ciencias keeps the original key, so a goal saved before subjects still loads', () => {
+    expect(missionKey('ciencias')).toBe(KEYS.mission);
+    const s = fakeStore({ [KEYS.mission]: JSON.stringify({ v: 1, date: '2026-12-04', topics: ['piel'] }) });
+    const st = createStores(s, catalog);
+    expect(st.missions('ciencias').get()).toEqual({ date: '2026-12-04', topics: ['piel'] });
+    expect(st.missions('espanol').get()).toEqual({ date: '', topics: [] });
+  });
+  it('each subject saves its own goal and keeps only its own topics', () => {
+    const s = fakeStore();
+    const st = createStores(s, catalog);
+    st.missions('espanol').set({ date: '2026-12-10', topics: ['silaba', 'piel'] });
+    expect(st.missions('espanol').get()).toEqual({ date: '2026-12-10', topics: ['silaba'] });
+    expect(st.missions('ciencias').get().date).toBe('');
+    expect(s.data[missionKey('espanol')]).toBeDefined();
+    expect(s.data[KEYS.mission]).toBeUndefined();
+    expect(createStores(s, catalog).missions('espanol').get().topics).toEqual(['silaba']);
   });
 });

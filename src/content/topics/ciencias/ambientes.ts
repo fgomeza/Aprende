@@ -1,5 +1,5 @@
-import { Q } from '../q';
-import type { Choice, Topic } from '../types';
+import { Q } from '../../q';
+import type { Choice, Topic } from '../../types';
 
 // Los ambientes naturales (contenido/ciencias.html#u6).
 const DIETA: Choice[] = [['carnivoro', 'Carnívoro'], ['herbivoro', 'Herbívoro'], ['omnivoro', 'Omnívoro']];

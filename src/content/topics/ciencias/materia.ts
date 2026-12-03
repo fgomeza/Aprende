@@ -1,5 +1,5 @@
-import { Q } from '../q';
-import type { Choice, MatterTopic, SortSet, StateId } from '../types';
+import { Q } from '../../q';
+import type { Choice, MatterTopic, SortSet, StateId } from '../../types';
 
 // La materia (contenido/ciencias.html#u3). `states`, `changes` and `heat` also drive
 // Cambios and Explorar. `name` is what is shown; `aliases` are other names for a change.
