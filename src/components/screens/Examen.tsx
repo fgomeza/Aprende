@@ -2,6 +2,8 @@
 
 import { useReducer, useState } from 'react';
 import { build, MAX_QUESTIONS, maxFor, MIN_QUESTIONS, MIN_TOPICS, score, STEP } from '@/domain/exam';
+import { index } from '@/domain/quiz';
+import { subjectEvents, summarize, topicPcts } from '@/domain/stats';
 import type { SavedExam } from '@/domain/types';
 import { stopSpeech } from '@/lib/speech';
 import {
@@ -17,6 +19,7 @@ import { SubjectTag } from '../ui/SubjectTag';
 import { EntryQuestion } from '../ask/EntryQuestion';
 import { Emoji } from '../ui/Emoji';
 import { Line } from '../ui/Line';
+import { TopicRows } from '../ui/TopicRows';
 import { ExamReport } from './ExamReport';
 
 type View = { kind: 'setup' } | { kind: 'take' } | { kind: 'report'; exam: SavedExam };
@@ -90,6 +93,7 @@ function Setup({
   onContinue: () => void;
 }) {
   const [subject] = useSubject();
+  const { history } = useStores();
   const topics = subject.topics;
   const mission = useMission();
   // Start from the last choice in this subject, else the exam goal's topics ("Mi examen").
@@ -119,6 +123,10 @@ function Setup({
   }
 
   const enough = ids.length >= MIN_TOPICS;
+  // Each topic's % right over all answers, as on Home, to help choose.
+  const idx = index();
+  const all = topics.map((t) => t.id);
+  const pcts = topicPcts(summarize(subjectEvents(history.events(), idx, new Set(all)), idx), all);
   return (
     <>
       <Emoji>📝</Emoji>
@@ -130,26 +138,13 @@ function Setup({
         </button>
       )}
       <Line as="h2" text="1. Elige los temas (al menos 2)" />
-      <div className="pick">
-        {topics.map((t) => {
-          const on = chosen.has(t.id);
-          return (
-            <button
-              key={t.id}
-              type="button"
-              className="toggle"
-              aria-pressed={on}
-              onClick={() => toggle(t.id)}
-            >
-              <Emoji>{t.emoji}</Emoji>
-              <span>{t.title}</span>
-              <span className="check" aria-hidden="true">
-                {on ? '✓' : ''}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+      <TopicRows
+        topics={topics}
+        pcts={pcts}
+        label="Temas del examen"
+        selected={chosen}
+        onToggle={toggle}
+      />
       <div className="row">
         <button
           type="button"

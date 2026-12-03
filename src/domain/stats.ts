@@ -37,6 +37,15 @@ export function since(days: number, today?: string): string {
   return isoDay(d);
 }
 
+/** The answers whose question belongs to one of `topicIds` (e.g. the current subject's topics). */
+export function subjectEvents(
+  events: AnswerEvent[],
+  index: ReadonlyMap<string, PoolEntry>,
+  topicIds: ReadonlySet<string>,
+): AnswerEvent[] {
+  return events.filter((e) => topicIds.has(index.get(e[1])?.topic ?? ''));
+}
+
 export function filterEvents(events: AnswerEvent[], from: string | null): AnswerEvent[] {
   return from ? events.filter((e) => e[0] >= from) : events;
 }

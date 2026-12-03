@@ -716,6 +716,25 @@ button.tile {
   background: var(--card);
   text-decoration: none;
 }
+button.how-row {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.how-row[aria-pressed='true'] {
+  border-color: var(--main);
+  background: #e4eefb;
+}
+.how-row .check {
+  flex: none;
+  width: 1.5rem;
+  text-align: center;
+  font-size: 1.3rem;
+  font-weight: bold;
+  color: var(--main);
+}
 .home .how-row {
   min-height: 64px;
   border-width: 3px;

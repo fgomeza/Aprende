@@ -18,6 +18,7 @@ import {
   sizes,
   status,
   strongest,
+  subjectEvents,
   summarize,
   topicPcts,
   weakest,
@@ -103,7 +104,7 @@ export function Resultados() {
   const topics = subject.topics;
   const mine = new Set(topics.map((t) => t.id));
   // Only this subject's answers and exams.
-  const all = history.events().filter((e) => mine.has(idx.get(e[1])?.topic ?? ''));
+  const all = subjectEvents(history.events(), idx, mine);
   const events = filterEvents(all, from);
   const exams = filterExams(history.exams(), from).filter((x) => x.topics.some((id) => mine.has(id)));
   const sum = summarize(events, idx);

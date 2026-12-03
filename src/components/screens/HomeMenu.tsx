@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import { SCREENS } from '@/content/activities';
 import { index } from '@/domain/quiz';
-import { summarize, topicPcts } from '@/domain/stats';
+import { subjectEvents, summarize, topicPcts } from '@/domain/stats';
 import { useStores, useSubjectId } from '@/state/StoresContext';
 import { Emoji } from '../ui/Emoji';
 import { Tile } from '../ui/Tile';
@@ -27,10 +27,7 @@ export function HomeMenu({ subjects, children }: { subjects: HomeSubject[]; chil
   if (!current) return null;
   const idx = index();
   const mine = new Set(current.topics.map((t) => t.id));
-  const sum = summarize(
-    history.events().filter((e) => mine.has(idx.get(e[1])?.topic ?? '')),
-    idx,
-  );
+  const sum = summarize(subjectEvents(history.events(), idx, mine), idx);
   return (
     <>
       {subjects.length > 1 && (
