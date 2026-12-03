@@ -1,17 +1,16 @@
 'use client';
 
 import { useState } from 'react';
-import { subjectOf } from '@/content';
 import { ACTIVITIES } from '@/content/activities';
-import type { Lesson, Subtopic, Topic } from '@/content/types';
+import type { Subtopic, Topic } from '@/content/types';
 import { index, pool } from '@/domain/quiz';
 import { mastery, sizes, status } from '@/domain/stats';
 import { stopSpeech } from '@/lib/speech';
 import { useStores } from '@/state/StoresContext';
-import { DoubtButton } from '../ask/DoubtButton';
 import { EntryQuestion } from '../ask/EntryQuestion';
 import { PracticeRounds } from '../ask/PracticeRounds';
 import { Emoji } from '../ui/Emoji';
+import { LessonCards } from '../ui/LessonCards';
 import { Line } from '../ui/Line';
 import { SpeakButton } from '../ui/SpeakButton';
 import { StatusChip } from '../ui/StatusChip';
@@ -93,7 +92,7 @@ export function Conocer({ topic, open }: { topic: Topic; open?: string | null })
       const s = view.sub;
       const hasPractice = entriesOf(s).length > 0;
       return (
-        <Cards
+        <LessonCards
           key={s.id}
           topic={topic}
           list={topic.lessons.filter((l) => l.sub === s.id)}
@@ -131,7 +130,7 @@ export function Conocer({ topic, open }: { topic: Topic; open?: string | null })
       );
     case 'all':
       return (
-        <Cards
+        <LessonCards
           key="all"
           topic={topic}
           list={topic.lessons}
@@ -162,63 +161,4 @@ export function Conocer({ topic, open }: { topic: Topic; open?: string | null })
         </>
       );
   }
-}
-
-// Lesson cards, one at a time, with Anterior and Siguiente (shared by lessons and "Leer todo").
-function Cards({
-  topic,
-  list,
-  title,
-  source,
-  lastLabel,
-  onDone,
-}: {
-  topic: Topic;
-  list: Lesson[];
-  title?: string;
-  source?: string;
-  lastLabel: string;
-  onDone: () => void;
-}) {
-  const [i, setI] = useState(0);
-  const c = list[i]!;
-  const last = i === list.length - 1;
-  const go = (n: number) => {
-    stopSpeech();
-    setI(n);
-  };
-  return (
-    <div key={i} style={{ display: 'contents' }}>
-      <p className="count">
-        {title ? `${title} · ` : ''}
-        {i + 1} de {list.length}
-      </p>
-      <Emoji>{c.emoji}</Emoji>
-      <Line as="h1" text={c.title} focus />
-      <div className="card lesson">
-        {c.lines.map((l) => (
-          <Line key={l} text={l} />
-        ))}
-      </div>
-      {last && source && (
-        <a
-          className="source"
-          href={`/${subjectOf(topic.id)?.source}#${source}`}
-          target="_blank"
-          rel="noopener"
-        >
-          📄 Ver esto en el material
-        </a>
-      )}
-      <div className="row">
-        <button type="button" className="big plain" disabled={i === 0} onClick={() => go(i - 1)}>
-          ⬅ Anterior
-        </button>
-        <button type="button" className="big" onClick={() => (last ? onDone() : go(i + 1))}>
-          {last ? lastLabel : 'Siguiente ➜'}
-        </button>
-      </div>
-      {c.sub && <DoubtButton doubt={{ topic: topic.id, sub: c.sub, pid: '', lesson: false }} />}
-    </div>
-  );
 }

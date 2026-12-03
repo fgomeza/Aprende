@@ -1,4 +1,4 @@
-// Progress, history, spaced review, the exam goals and the chosen subject. Today: the browser's localStorage (keys in
+// Progress, history, spaced review, the exam goals, the chosen subject and the streak runs. Today: the browser's localStorage (keys in
 // KEYS; never rename them, they hold saved progress). Later: a Supabase-backed implementation of the same
 // interfaces (docs/supabase.md). Each store is independent: missing, invalid or blocked storage
 // means it behaves as if there were no history, in memory for the visit.
@@ -59,6 +59,19 @@ export interface SubjectStore {
   subscribe(cb: () => void): () => void;
 }
 
+/** One run of "Aprende y practica": the day it started and the streak it reached. */
+export type RachaRun = { date: string; n: number; id: string };
+
+/** Every streak run, per subject, in the order played. */
+export interface RachaStore {
+  /** Saves the run's streak: updates the run with that id, or adds it. `n` below 1 is ignored. */
+  save(subject: string, id: string, n: number): void;
+  /** The subject's runs, oldest first. */
+  runs(subject: string): RachaRun[];
+  /** The subject's highest run (the earliest on a tie), or null. */
+  best(subject: string): RachaRun | null;
+}
+
 /** Subjects and their topic ids, passed in so the stores stay independent of the content. */
 export type Catalog = {
   /** In curriculum order; the first is the default. */
@@ -78,6 +91,7 @@ export const KEYS = {
   review: 'aprende.repaso.v1',
   mission: 'aprende.mision.v1',
   subject: 'aprende.materia.v1',
+  racha: 'aprende.racha.v1',
 } as const;
 
 /** Ciencias was the only subject before subjects could be chosen, so its exam goal keeps KEYS.mission. */
@@ -87,7 +101,7 @@ export const LEGACY_MISSION_SUBJECT = 'ciencias';
 export function missionKey(subject: string): string {
   return subject === LEGACY_MISSION_SUBJECT ? KEYS.mission : `aprende.mision.${subject}.v1`;
 }
-export const LIMITS = { events: 20000, exams: 50, doubts: 500 } as const;
+export const LIMITS = { events: 20000, exams: 50, doubts: 500, runs: 500 } as const;
 export const REVIEW_DAYS = [1, 3, 7, 14] as const;
 
 function read(store: KeyValue, key: string): unknown {
@@ -338,6 +352,47 @@ export function createProgress(store: KeyValue, history?: HistoryStore, review?:
   };
 }
 
+type RachaEntry = [date: string, subject: string, n: number, id: string];
+
+export function validRun(r: unknown): r is RachaEntry {
+  return (
+    Array.isArray(r) &&
+    r.length === 4 &&
+    typeof r[0] === 'string' &&
+    DAY_RE.test(r[0]) &&
+    typeof r[1] === 'string' &&
+    r[1].length > 0 &&
+    Number.isInteger(r[2]) &&
+    (r[2] as number) >= 1 &&
+    typeof r[3] === 'string' &&
+    r[3].length > 0
+  );
+}
+
+/** Saved as `{ v: 1, r: [[date, subject, n, id], …] }`, the last LIMITS.runs runs. */
+export function createRacha(store: KeyValue): RachaStore {
+  let runs: RachaEntry[] = [];
+  const raw = read(store, KEYS.racha);
+  if (isObj(raw) && raw.v === 1 && Array.isArray(raw.r)) runs = raw.r.filter(validRun).slice(-LIMITS.runs);
+  const mine = (subject: string): RachaRun[] =>
+    runs.filter((r) => r[1] === subject).map((r) => ({ date: r[0], n: r[2], id: r[3] }));
+  return {
+    save(subject, id, n) {
+      const i = runs.findIndex((r) => r[3] === id && r[1] === subject);
+      const entry: RachaEntry = [i >= 0 ? runs[i]![0] : isoDay(), subject, n, id];
+      if (!validRun(entry)) return;
+      runs = i >= 0 ? runs.map((r, k) => (k === i ? entry : r)) : [...runs, entry].slice(-LIMITS.runs);
+      write(store, KEYS.racha, { v: 1, r: runs });
+    },
+    runs: mine,
+    best(subject) {
+      let top: RachaRun | null = null;
+      for (const r of mine(subject)) if (!top || r.n > top.n) top = r;
+      return top;
+    },
+  };
+}
+
 /** Saved as `{ v: 1, id }`. Missing, invalid or unknown → the first subject. */
 export function createSubject(store: KeyValue, subjects: readonly string[]): SubjectStore {
   const first = subjects[0] ?? '';
@@ -366,6 +421,7 @@ export type Stores = {
   history: HistoryStore;
   review: ReviewStore;
   subject: SubjectStore;
+  racha: RachaStore;
   /** Each subject's own exam goal. */
   missions(subject: string): MissionStore;
 };
@@ -383,6 +439,7 @@ export function createStores(store: KeyValue, catalog: Catalog = ANY_CATALOG): S
     history,
     review,
     subject: createSubject(store, catalog.subjects),
+    racha: createRacha(store),
     missions(subject) {
       let m = missions.get(subject);
       if (!m) {

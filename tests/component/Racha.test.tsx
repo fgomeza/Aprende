@@ -1,0 +1,119 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { Racha } from '@/components/screens/Racha';
+import { HomeMenu } from '@/components/screens/HomeMenu';
+import { index } from '@/domain/quiz';
+import { StoresProvider } from '@/state/StoresContext';
+import { createStores } from '@/state/stores';
+
+// "No entendí" uses the router, which isn't mounted in tests.
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: () => {} }) }));
+
+// With Math.random fixed at 0 every pick is the first candidate and every shuffle is the same, so
+// a question's right option can be worked out from its index entry.
+beforeEach(() => {
+  vi.spyOn(Math, 'random').mockReturnValue(0);
+});
+afterEach(() => vi.restoreAllMocks());
+
+function setup() {
+  const stores = createStores(null, { subjects: ['ciencias'], topicsOf: () => null });
+  render(
+    <StoresProvider stores={stores}>
+      <Racha />
+    </StoresProvider>,
+  );
+  return stores;
+}
+
+/** Question text → its right option's text, as AskQuiz shows them under the fixed Math.random. */
+function answers() {
+  const out = new Map<string, string>();
+  for (const e of index().values()) {
+    if (e.kind !== 'quiz') continue;
+    const s = e.item.ask();
+    out.set(s.q, s.choices.find((c) => c.id === s.answer)!.text);
+  }
+  return out;
+}
+
+const heading = () => screen.getByRole('heading', { level: 1 }).textContent!;
+const streak = () => screen.getByText(/Racha: \d+/).textContent;
+
+function readToEnd() {
+  while (!screen.queryByRole('button', { name: /A responder/ })) {
+    fireEvent.click(screen.getByRole('button', { name: /Siguiente/ }));
+  }
+  fireEvent.click(screen.getByRole('button', { name: /A responder/ }));
+}
+
+function answer(right: boolean, key = answers()) {
+  const q = heading();
+  const ok = key.get(q)!;
+  expect(ok).toBeDefined();
+  const choice = screen
+    .getAllByRole('button')
+    .filter((b) => b.classList.contains('choice'))
+    .find((b) => (b.textContent === ok) === right)!;
+  fireEvent.click(choice);
+  fireEvent.click(screen.getByRole('button', { name: /Seguir/ }));
+  return q;
+}
+
+describe('<Racha>', () => {
+  it('reads first, then asks; right answers add up, a wrong one moves on and comes back later', () => {
+    const stores = setup();
+    const key = answers();
+    expect(streak()).toBe('🔥 Racha: 0');
+    expect(screen.getByRole('button', { name: /Siguiente|A responder/ })).toBeInTheDocument();
+    readToEnd();
+
+    answer(true, key);
+    expect(streak()).toBe('🔥 Racha: 1');
+    expect(stores.racha.best('ciencias')?.n).toBe(1);
+
+    const missed = answer(false, key);
+    expect(streak()).toBe('🔥 Racha: 1');
+    // A new subtopic to read, and the streak is kept.
+    expect(screen.getByRole('button', { name: /Siguiente|A responder/ })).toBeInTheDocument();
+    readToEnd();
+    for (let i = 0; i < 3; i++) answer(true, key);
+    expect(streak()).toBe('🔥 Racha: 4');
+    // After 3 other answers, the missed question is asked again.
+    expect(heading()).toBe(missed);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Terminar' }));
+    expect(screen.getByRole('heading', { name: '¡Racha de 4!' })).toBeInTheDocument();
+    expect(screen.getByText('🔥 4 ⭐ récord')).toBeInTheDocument();
+    expect(stores.racha.runs('ciencias')).toHaveLength(1);
+  });
+
+  it('every answer is saved as practice', () => {
+    const stores = setup();
+    readToEnd();
+    answer(false);
+    expect(stores.history.events()).toHaveLength(1);
+    expect(stores.history.events()[0]![2]).toBe(0);
+  });
+});
+
+describe('<HomeMenu> racha tile', () => {
+  it('shows the record, or an invitation before any run', () => {
+    const stores = createStores(null, { subjects: ['ciencias'], topicsOf: () => null });
+    const subjects = [{ id: 'ciencias', label: 'Ciencias', emoji: '🔬', topics: [] }];
+    const { unmount } = render(
+      <StoresProvider stores={stores}>
+        <HomeMenu subjects={subjects} />
+      </StoresProvider>,
+    );
+    expect(screen.getByRole('link', { name: /Aprende y practica/ })).toHaveAttribute('href', '/racha');
+    expect(screen.getByText(/Empieza tu racha/)).toBeInTheDocument();
+    unmount();
+    stores.racha.save('ciencias', 'r1', 12);
+    render(
+      <StoresProvider stores={stores}>
+        <HomeMenu subjects={subjects} />
+      </StoresProvider>,
+    );
+    expect(screen.getByText(/Tu récord: 12/)).toBeInTheDocument();
+  });
+});

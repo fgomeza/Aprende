@@ -1,0 +1,245 @@
+'use client';
+
+import Link from 'next/link';
+import { useState } from 'react';
+import { getTopic } from '@/content';
+import { fmtDate } from '@/domain/dates';
+import { index } from '@/domain/quiz';
+import {
+  answerRun,
+  newRun,
+  nextUnit,
+  questionStats,
+  startUnit,
+  takeNext,
+  unitQuestions,
+  units,
+  type Run,
+  type Unit,
+} from '@/domain/racha';
+import { stopSpeech } from '@/lib/speech';
+import { useStores, useSubject } from '@/state/StoresContext';
+import type { RachaRun } from '@/state/stores';
+import { AskQuiz } from '../ask/AskQuiz';
+import { EntryQuestion } from '../ask/EntryQuestion';
+import type { AskResult } from '../ask/types';
+import { Emoji } from '../ui/Emoji';
+import { LessonCards } from '../ui/LessonCards';
+import { Line } from '../ui/Line';
+import { ReadingView } from '../ui/ReadingView';
+import { SubjectTag } from '../ui/SubjectTag';
+
+// "Aprende y practica": read a subtopic (its reading or lesson cards), then answer its questions
+// one at a time. Every right answer adds 1 to the streak. After 5, or a wrong answer, a new
+// subtopic comes (domain/racha.ts picks it). A wrong answer never lowers the streak; a missed
+// question comes back later in the run. Only leaving ends the run, which is saved as it grows.
+export function Racha() {
+  const [runKey, setRunKey] = useState(0);
+  return <RunScreen key={runKey} onRestart={() => setRunKey((k) => k + 1)} />;
+}
+
+type View = 'read' | 'ask' | 'end';
+type State = { view: View; run: Run; step: number; lastOk: boolean | null };
+
+const newRunId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+function RunScreen({ onRestart }: { onRestart: () => void }) {
+  const { history, progress, racha } = useStores();
+  const [subject] = useSubject();
+  const [idx] = useState(index);
+  const [list] = useState(() =>
+    units(
+      subject.topics.map((t) => t.id),
+      idx,
+    ),
+  );
+  const [runId] = useState(newRunId);
+  const [bestBefore] = useState(() => racha.best(subject.id));
+
+  // The next subtopic and its questions, from the log as it is now (this run's answers included).
+  function pick(recent: string[], waiting: string[]): { unit: Unit; queue: string[] } | null {
+    const events = history.events();
+    const unit = nextUnit({
+      units: list,
+      events,
+      index: idx,
+      today: history.today(),
+      recent,
+      rng: Math.random,
+    });
+    if (!unit) return null;
+    return { unit, queue: unitQuestions(unit, idx, questionStats(events), Math.random, new Set(waiting)) };
+  }
+
+  const [state, setState] = useState<State | null>(() => {
+    const p = pick([], []);
+    return p && { view: 'read', run: newRun(p.unit, p.queue), step: 0, lastOk: null };
+  });
+
+  if (!state) {
+    return (
+      <>
+        <Emoji>📚</Emoji>
+        <Line as="h1" text="Aquí todavía no hay nada para leer" focus />
+        <Link className="big" href="/">
+          Volver al inicio
+        </Link>
+      </>
+    );
+  }
+
+  const { run, view, step } = state;
+  const go = (s: State) => {
+    stopSpeech();
+    setState(s);
+  };
+  const toNewUnit = (r: Run) => {
+    const p = pick(
+      r.recent,
+      r.comeback.map((c) => c.pid),
+    );
+    go({ view: 'read', run: p ? startUnit(r, p.unit, p.queue) : r, step: step + 1, lastOk: null });
+  };
+  const toQuestion = (r: Run) => {
+    const t = takeNext(r);
+    if (t) go({ view: 'ask', run: t, step: step + 1, lastOk: null });
+    else toNewUnit(r);
+  };
+  const onAnswer = (res: AskResult) => {
+    if (!run.cur) return;
+    progress.record(run.cur, res.ok, 'p', res.givenId);
+    const next = answerRun(run, res.ok);
+    if (res.ok) racha.save(subject.id, runId, next.streak);
+    setState({ ...state, run: next, lastOk: res.ok });
+  };
+  const onNext = () => (state.lastOk ? toQuestion(run) : toNewUnit(run));
+
+  if (view === 'end') {
+    return (
+      <EndView
+        streak={run.streak}
+        bestBefore={bestBefore}
+        runs={racha.runs(subject.id)}
+        best={racha.best(subject.id)}
+        onRestart={onRestart}
+      />
+    );
+  }
+
+  const topic = getTopic(run.unit.topic)!;
+  const sub = topic.subs?.find((s) => s.id === run.unit.sub);
+  const reading = run.unit.reading ? topic.readings?.find((r) => r.id === run.unit.reading) : undefined;
+  const entry = run.cur ? idx.get(run.cur) : undefined;
+  const newRecord = !!bestBefore && run.streak > bestBefore.n;
+
+  let body;
+  if (view === 'read') {
+    body = reading ? (
+      <ReadingView topic={topic} reading={reading}>
+        <button type="button" className="big" onClick={() => toQuestion(run)}>
+          ¡A responder! ➜
+        </button>
+      </ReadingView>
+    ) : (
+      <LessonCards
+        topic={topic}
+        list={topic.lessons.filter((l) => l.sub === run.unit.sub)}
+        title={sub?.name}
+        source={sub?.source}
+        lastLabel="¡A responder! ➜"
+        onDone={() => toQuestion(run)}
+      />
+    );
+  } else if (entry) {
+    const opts = {
+      onAnswer,
+      onNext,
+      doubt: { topic: entry.topic, sub: entry.sub, pid: entry.pid, lesson: false },
+    };
+    // Right after reading a text, its questions show it collapsed (as in Lecturas); a comeback shows it open.
+    body =
+      entry.kind === 'quiz' && reading && !run.curComeback ? (
+        <AskQuiz item={entry.item} readingClosed {...opts} />
+      ) : (
+        <EntryQuestion entry={entry} {...opts} />
+      );
+  }
+
+  return (
+    <>
+      <div className="racha-bar">
+        <p className="racha-count" aria-live="polite">
+          🔥 Racha: {run.streak}
+        </p>
+        <p className="small racha-best">
+          {newRecord ? '⭐ ¡Nuevo récord!' : bestBefore ? `Tu récord: ${bestBefore.n}` : '¡Tu primera racha!'}
+        </p>
+        <button type="button" className="big plain racha-end" onClick={() => go({ ...state, view: 'end' })}>
+          Terminar
+        </button>
+      </div>
+      <SubjectTag />
+      <div className="ask" key={`${view}-${step}`}>
+        {body}
+      </div>
+    </>
+  );
+}
+
+function EndView({
+  streak,
+  bestBefore,
+  runs,
+  best,
+  onRestart,
+}: {
+  streak: number;
+  bestBefore: RachaRun | null;
+  runs: RachaRun[];
+  best: RachaRun | null;
+  onRestart: () => void;
+}) {
+  const title = streak ? `¡Racha de ${streak}!` : '¡Gracias por leer!';
+  return (
+    <>
+      <Emoji>{streak ? '🔥' : '📚'}</Emoji>
+      <Line as="h1" text={title} focus />
+      {bestBefore && streak > bestBefore.n && <Line text="⭐ ¡Nuevo récord!" />}
+      {!streak && <Line text="La próxima vez, ¡a sumar respuestas!" />}
+      {runs.length > 0 && (
+        <>
+          <Line as="h2" text="Mis rachas" />
+          <RunList runs={runs} best={best} />
+        </>
+      )}
+      <div className="row wrap">
+        <button type="button" className="big" onClick={onRestart}>
+          Seguir aprendiendo
+        </button>
+        <Link className="big plain" href="/">
+          Volver al inicio
+        </Link>
+      </div>
+    </>
+  );
+}
+
+/** Every run, newest first (not ranked); the record is marked ⭐ in place. Also in Mis resultados. */
+export function RunList({ runs, best }: { runs: RachaRun[]; best: RachaRun | null }) {
+  return (
+    <ul className="racha-list">
+      {runs
+        .slice()
+        .reverse()
+        .map((r) => (
+          <li key={r.id} className={best?.id === r.id ? 'top' : undefined}>
+            <span>{fmtDate(r.date)}</span>
+            <span>
+              🔥 {r.n}
+              {best?.id === r.id ? ' ⭐ récord' : ''}
+            </span>
+          </li>
+        ))}
+    </ul>
+  );
+}

@@ -5,6 +5,7 @@ import {
   type Catalog,
   createHistory,
   createMission,
+  createRacha,
   createReview,
   createStores,
   createSubject,
@@ -278,5 +279,71 @@ describe('Mi examen per subject', () => {
     expect(s.data[missionKey('espanol')]).toBeDefined();
     expect(s.data[KEYS.mission]).toBeUndefined();
     expect(createStores(s, catalog).missions('espanol').get().topics).toEqual(['silaba']);
+  });
+});
+
+describe('racha (Aprende y practica)', () => {
+  it('saving the same run updates it; a new id adds a run', () => {
+    const s = fakeStore();
+    const r = createRacha(s);
+    r.save('ciencias', 'run1', 1);
+    r.save('ciencias', 'run1', 4);
+    r.save('ciencias', 'run2', 2);
+    expect(r.runs('ciencias').map((x) => [x.id, x.n])).toEqual([
+      ['run1', 4],
+      ['run2', 2],
+    ]);
+    expect(createRacha(s).runs('ciencias')).toHaveLength(2);
+  });
+  it('keeps the runs per subject, in the order played', () => {
+    const r = createRacha(null);
+    r.save('ciencias', 'a', 3);
+    r.save('espanol', 'b', 7);
+    r.save('ciencias', 'c', 1);
+    expect(r.runs('ciencias').map((x) => x.id)).toEqual(['a', 'c']);
+    expect(r.best('espanol')?.n).toBe(7);
+    expect(r.best('otra')).toBeNull();
+  });
+  it('the record is the highest run, the earliest on a tie', () => {
+    const r = createRacha(null);
+    r.save('ciencias', 'a', 2);
+    r.save('ciencias', 'b', 5);
+    r.save('ciencias', 'c', 5);
+    expect(r.best('ciencias')?.id).toBe('b');
+  });
+  it('a streak of 0 is not saved', () => {
+    const r = createRacha(null);
+    r.save('ciencias', 'a', 0);
+    expect(r.runs('ciencias')).toEqual([]);
+  });
+  it('ignores bad data and invalid runs; blocked storage works in memory', () => {
+    expect(createRacha(fakeStore({ [KEYS.racha]: '{bad' })).runs('ciencias')).toEqual([]);
+    const s = fakeStore({
+      [KEYS.racha]: JSON.stringify({
+        v: 1,
+        r: [
+          ['2026-12-01', 'ciencias', 3, 'ok'],
+          ['2026-12-01', 'ciencias', 0, 'zero'],
+          ['ayer', 'ciencias', 3, 'date'],
+          ['2026-12-01', 'ciencias', 2.5, 'half'],
+          ['2026-12-01', 'ciencias', 3],
+        ],
+      }),
+    });
+    expect(
+      createRacha(s)
+        .runs('ciencias')
+        .map((x) => x.id),
+    ).toEqual(['ok']);
+    const b = createRacha(blockedStore);
+    b.save('ciencias', 'a', 2);
+    expect(b.best('ciencias')?.n).toBe(2);
+  });
+  it('keeps the last 500 runs', () => {
+    const s = fakeStore();
+    const r = createRacha(s);
+    for (let i = 0; i < 510; i++) r.save('ciencias', `r${i}`, 1);
+    expect(r.runs('ciencias')).toHaveLength(500);
+    expect(r.runs('ciencias')[0]!.id).toBe('r10');
   });
 });

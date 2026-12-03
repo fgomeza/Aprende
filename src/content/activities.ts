@@ -48,6 +48,7 @@ export const SCREENS = {
   repaso: { title: 'Repaso de hoy', emoji: '🔁' },
   mision: { title: 'Mi examen', emoji: '📅' },
   palabras: { title: 'Mis palabras', emoji: '📒' },
+  racha: { title: 'Aprende y practica', emoji: '🔥' },
 } as const;
 
 export function isActivityId(id: string): id is ActivityId {

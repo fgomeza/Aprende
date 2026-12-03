@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { SCREENS } from '@/content/activities';
+import { fmtDate } from '@/domain/dates';
 import { index } from '@/domain/quiz';
 import { subjectEvents, summarize, topicPcts } from '@/domain/stats';
 import { useStores, useSubjectId } from '@/state/StoresContext';
@@ -17,17 +18,18 @@ export type HomeSubject = {
 };
 
 // The home screen below its heading: the subject switch (only with more than one subject), then
-// `children` (Hoy), the current subject's topics (a list with stars and % right over all answers,
+// `children` (Hoy), "Aprende y practica" with this subject's record, the current subject's topics (a list with stars and % right over all answers,
 // as in Mis resultados), and Examen, Mis resultados and Mis palabras,
 // which also follow the current subject. The choice is saved, so the app reopens on it.
 export function HomeMenu({ subjects, children }: { subjects: HomeSubject[]; children?: ReactNode }) {
   const [id, setId] = useSubjectId();
-  const { history } = useStores();
+  const { history, racha } = useStores();
   const current = subjects.find((s) => s.id === id) ?? subjects[0];
   if (!current) return null;
   const idx = index();
   const mine = new Set(current.topics.map((t) => t.id));
   const sum = summarize(subjectEvents(history.events(), idx, mine), idx);
+  const best = racha.best(current.id);
   return (
     <>
       {subjects.length > 1 && (
@@ -53,6 +55,12 @@ export function HomeMenu({ subjects, children }: { subjects: HomeSubject[]; chil
         </div>
       )}
       {children}
+      <div className="racha-home">
+        <Tile href="/racha" emoji={SCREENS.racha.emoji} text={SCREENS.racha.title} />
+        <p className="small">
+          {best ? `Tu récord: ${best.n} (${fmtDate(best.date)})` : 'Lee y responde. ¡Empieza tu racha!'}
+        </p>
+      </div>
       <TopicRows
         topics={current.topics}
         pcts={topicPcts(sum, [...mine])}

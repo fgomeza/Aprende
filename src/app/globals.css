@@ -1320,3 +1320,55 @@ input.date {
 .reading-panel[open] > summary {
   margin-bottom: 8px;
 }
+/* Aprende y practica: the streak bar, the home tile's record line and the list of runs. */
+.racha-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 8px 12px;
+  border: 3px solid var(--main);
+  border-radius: 18px;
+  background: #eef4fc;
+}
+.racha-bar > p {
+  margin: 0;
+}
+.racha-count {
+  font-size: 1.3rem;
+  font-weight: bold;
+}
+.racha-best {
+  flex: 1;
+}
+.racha-bar .racha-end {
+  min-height: 56px;
+  flex: 0 0 auto;
+}
+.racha-home {
+  display: grid;
+  gap: 2px;
+}
+.racha-home > p {
+  margin: 0 0 0 4px;
+}
+.racha-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 12px;
+  display: grid;
+  gap: 6px;
+}
+.racha-list > li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 14px;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+}
+.racha-list > li.top {
+  border-color: var(--main);
+  font-weight: bold;
+}

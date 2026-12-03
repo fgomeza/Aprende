@@ -35,6 +35,7 @@ import { SubjectTag } from '../ui/SubjectTag';
 import { Tile } from '../ui/Tile';
 import { TopicRows } from '../ui/TopicRows';
 import { ExamReport } from './ExamReport';
+import { RunList } from './Racha';
 
 type Range = 'todo' | '2s';
 // Kept while the page is open.
@@ -56,7 +57,7 @@ const ratio = (t: Tally | undefined) => (t && t.total ? `${t.right} de ${t.total
 // then exams (chart + list, each opens its report); then a collapsed detail for adults.
 export function Resultados() {
   const router = useRouter();
-  const { history } = useStores();
+  const { history, racha } = useStores();
   const [subject] = useSubject();
   const [range, setRangeState] = useState<Range>(remembered.range);
   const [report, setReport] = useState<SavedExam | null>(null);
@@ -164,6 +165,9 @@ export function Resultados() {
     .slice(0, 3);
   // Confusions: pairs the child mixes up, each with a short practice round.
   const conf = confusions(events, idx, 2).slice(0, 4);
+  // "Aprende y practica": the runs in this period; the record is all-time.
+  const best = racha.best(subject.id);
+  const runs = racha.runs(subject.id).filter((r) => !from || r.date >= from);
   const strong = strongest(sum, 3)
     .filter((s) => pct(s)! >= PASS)
     .slice(0, 3);
@@ -174,11 +178,7 @@ export function Resultados() {
 
       {/* 1. For the child */}
       <Line as="h2" text="¿Cómo voy?" />
-      <TopicRows
-        topics={topics}
-        pcts={topicPcts(sum, [...mine])}
-        label="Temas"
-      />
+      <TopicRows topics={topics} pcts={topicPcts(sum, [...mine])} label="Temas" />
 
       <Line as="h2" text="Practica esto" />
       {weak.length ? (
@@ -232,6 +232,14 @@ export function Resultados() {
               </div>
             ))}
           </div>
+        </>
+      )}
+
+      {runs.length > 0 && (
+        <>
+          <Line as="h2" text="Mi racha" />
+          {best && <Line text={`Tu récord: ${best.n} (${fmtDate(best.date)})`} />}
+          <RunList runs={runs} best={best} />
         </>
       )}
 

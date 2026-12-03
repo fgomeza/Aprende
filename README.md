@@ -1,12 +1,12 @@
 # Aprende
 
-A study web app that helps a child aged 6-8 understand and remember school material. It covers two subjects, *Ciencias* (8 topics) and *Español* (9 topics), chosen on the home screen; every screen follows the chosen subject. It also has **Hoy** (a suggested next step), a daily spaced **Repaso de hoy**, an optional exam goal (**Mi examen**), **Mis palabras**, an **Examen** over several topics and **Mis resultados**.
+A study web app that helps a child aged 6-8 understand and remember school material. It covers two subjects, *Ciencias* (8 topics) and *Español* (9 topics), chosen on the home screen; every screen follows the chosen subject. It also has **Hoy** (a suggested next step), **Aprende y practica** (read, then answer, building a streak), a daily spaced **Repaso de hoy**, an optional exam goal (**Mi examen**), **Mis palabras**, an **Examen** over several topics and **Mis resultados**.
 
 It is a Next.js app and keeps progress in the browser's `localStorage`. Supabase (child profiles, progress on any device) is built but switched off: see [docs/supabase.md](docs/supabase.md).
 
 **Status:**
 1. **Scaffolding** ✅
-2. **Features** ✅: subjects (switch on the home screen), micro-lessons, Lecturas, Hoy, Repaso, Mi examen (one per subject), Mis palabras, Mezclado, Hoja de repaso, Lo que confundes, No entendí, borrar examen. Content: 17 topics in 2 subjects and 690 progress ids, kept by `tests/unit/`.
+2. **Features** ✅: subjects (switch on the home screen), micro-lessons, Lecturas, Hoy, Aprende y practica, Repaso, Mi examen (one per subject), Mis palabras, Mezclado, Hoja de repaso, Lo que confundes, No entendí, borrar examen. Content: 17 topics in 2 subjects and 690 progress ids, kept by `tests/unit/`.
 3. **Tests:** next.
 
 ## Requirements
@@ -64,16 +64,16 @@ Netlify builds and deploys from GitHub (`fgomeza/Aprende`), configured by [netli
 | `src/content/topics/<subject>/*.ts` | One file per topic (not Prettier-formatted, to keep them compact) |
 | `src/content/curriculum.ts`, `index.ts` | Grade → subject → topics (the only place topics are registered); `getTopic`, `allTopics`, `subjects`, `getSubject`, `subjectOf`, `topicsOf` |
 | `src/content/activities.ts` | Activity metadata and `has(topic)`, in menu order; `SCREENS` |
-| `src/domain/` | No DOM, no storage: `quiz.ts` (round picking, `ask`, pool, `requeue`), `exam.ts`, `stats.ts` (totals, mastery, confusions), `plan.ts` (what Hoy suggests), `hoy.ts` (its facts), `random.ts` (seedable), `dates.ts` |
-| `src/state/stores.ts` | `ProgressStore`, `HistoryStore` (log, exams, doubts), `ReviewStore` (Leitner boxes), `MissionStore` (Mi examen, one per subject), `SubjectStore` (the chosen subject) over `localStorage`: the seam where Supabase will plug in |
+| `src/domain/` | No DOM, no storage: `quiz.ts` (round picking, `ask`, pool, `requeue`), `exam.ts`, `stats.ts` (totals, mastery, confusions), `plan.ts` (what Hoy suggests), `hoy.ts` (its facts), `racha.ts` (Aprende y practica: what to read and ask next), `random.ts` (seedable), `dates.ts` |
+| `src/state/stores.ts` | `ProgressStore`, `HistoryStore` (log, exams, doubts), `ReviewStore` (Leitner boxes), `MissionStore` (Mi examen, one per subject), `SubjectStore` (the chosen subject), `RachaStore` (streak runs) over `localStorage`: the seam where Supabase will plug in |
 | `src/state/StoresContext.tsx` | `useStores()`, `useSubject()` (current subject, re-renders on change), `useMission()`; tests can provide in-memory stores |
 | `src/state/exam-session.ts` | Unfinished exam and Examen choices, kept while the page is open |
 | `src/components/ask/` | One question on screen (`AskQuiz`, `AskSort`, `AskOrder`, `AskRecall` "Piensa y revela", `EntryQuestion`), `ReadingPanel` (a reading question's text), `DoubtButton` ("No entendí"), `PracticeRounds`, `Chooser` |
 | `src/components/activities/` | Conocer (micro-lessons; `?leccion=<sub>` opens one), Lectura ("Lecturas"; `?lectura=<id>` opens one), Clasificar, Ordenar, Recordar, Mezclado, Cambios, Explorar, Hoja; `ActivityView` picks one |
-| `src/components/screens/` | `HomeMenu` (subject switch + topics), `HoySection` (home), `Repaso`, `Mision`, `Palabras`, `Examen`, `ExamReport` (also "Practicar mis errores", "Borrar este examen"), `Resultados` |
-| `src/components/ui/` | `Line` (text + 🔊, can take focus), `SubjectTag`, `Tile`, `TopicRows` (the shared topic list: stars and colored %, links or toggles), `Emoji`, `Back`, `Screen`, `ClientOnly` |
+| `src/components/screens/` | `HomeMenu` (subject switch, Aprende y practica tile + topics), `HoySection` (home), `Racha` (Aprende y practica, `RunList`), `Repaso`, `Mision`, `Palabras`, `Examen`, `ExamReport` (also "Practicar mis errores", "Borrar este examen"), `Resultados` |
+| `src/components/ui/` | `Line` (text + 🔊, can take focus), `LessonCards` (a micro-lesson's cards), `ReadingView` (a reading's text), `SubjectTag`, `Tile`, `TopicRows` (the shared topic list: stars and colored %, links or toggles), `Emoji`, `Back`, `Screen`, `ClientOnly` |
 | `src/lib/speech.ts` | Read-aloud; `SpeechRoot` finds a voice and stops speech on every route change |
-| `src/app/(app)/` | Routes: `/`, `/[topic]`, `/[topic]/[activity]`, `/examen`, `/resultados`, `/repaso`, `/mision`, `/palabras` |
+| `src/app/(app)/` | Routes: `/`, `/[topic]`, `/[topic]/[activity]`, `/examen`, `/resultados`, `/repaso`, `/racha`, `/mision`, `/palabras` |
 | `src/app/globals.css` | Base styles (including the print layout for Hoja de repaso); newer rules go at the end |
 | `src/lib/features.ts` | `PROFILES_ENABLED` (off). Supabase code is parked under `src/server/`, `src/app/perfiles/`, `supabase/` |
 | `public/contenido/<subject>.html` | Each subject's source of truth for content; served for the lessons' material links |
