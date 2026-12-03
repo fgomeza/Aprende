@@ -2,8 +2,9 @@ import { Q } from '../../q';
 import type { Topic } from '../../types';
 
 // Sílabas trabadas (contenido/espanol.html#u4). The fill-in questions are Q.spell: 🔊 gives the
-// clue, not the word.
+// clue, not the word. The r-or-l sort shows each word with a gap, so it isn't visible.
 const SILABA = 'Escoge la sílaba que falta en la palabra.';
+const LETRA = 'Escoge la letra que falta en la palabra.';
 
 export const trabadas: Topic = {
   id: 'trabadas', title: 'Sílabas trabadas', emoji: '🔗', source: 'u4',
@@ -64,9 +65,12 @@ export const trabadas: Topic = {
       'grúa empieza con gr.')
   ],
   sort: [
-    { id: 'r-o-l', title: '¿Con r o con l?', emoji: '🔗', groups: [['r', 'Con r: br, cr, dr, fr, gr'], ['l', 'Con l: bl, cl, fl']], items: [
-      ['brazo', 'brazo', 'r'], ['crema', 'crema', 'r'], ['dragon', 'dragón', 'r'], ['fresa', 'fresa', 'r'], ['grillo', 'grillo', 'r'], ['cabra', 'cabra', 'r'], ['piedra', 'piedra', 'r'],
-      ['blusa', 'blusa', 'l'], ['clavo', 'clavo', 'l'], ['flor', 'flor', 'l'], ['flauta', 'flauta', 'l'], ['chicle', 'chicle', 'l'], ['cable', 'cable', 'l']
+    { id: 'r-o-l', title: '¿Qué letra falta: r o l?', emoji: '🔗', spell: LETRA, groups: [['r', 'Va con r'], ['l', 'Va con l']], items: [
+      ['brazo', 'b_azo', 'r', 'Familia br.', 'brazo'], ['crema', 'c_ema', 'r', 'Familia cr.', 'crema'], ['dragon', 'd_agón', 'r', 'Familia dr.', 'dragón'],
+      ['fresa', 'f_esa', 'r', 'Familia fr.', 'fresa'], ['grillo', 'g_illo', 'r', 'Familia gr.', 'grillo'], ['cabra', 'cab_a', 'r', 'Familia br.', 'cabra'],
+      ['piedra', 'pied_a', 'r', 'Familia dr.', 'piedra'],
+      ['blusa', 'b_usa', 'l', 'Familia bl.', 'blusa'], ['clavo', 'c_avo', 'l', 'Familia cl.', 'clavo'], ['flor', 'f_or', 'l', 'Familia fl.', 'flor'],
+      ['flauta', 'f_auta', 'l', 'Familia fl.', 'flauta'], ['chicle', 'chic_e', 'l', 'Familia cl.', 'chicle'], ['cable', 'cab_e', 'l', 'Familia bl.', 'cable']
     ] }
   ]
 };

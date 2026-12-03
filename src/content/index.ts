@@ -23,6 +23,15 @@ export function getTopic(id: string): Topic | undefined {
   return TOPICS.get(id);
 }
 
+/** A topic's reading as questions show it (title and text), or undefined. */
+export function getReading(
+  topicId: string,
+  id: string | undefined,
+): { title: string; text: string[] } | undefined {
+  const r = id ? TOPICS.get(topicId)?.readings?.find((x) => x.id === id) : undefined;
+  return r && { title: r.title, text: r.text };
+}
+
 /** Every topic of every subject, in curriculum order (progress ids, the question index, routes). */
 export function allTopics(): Topic[] {
   return ALL.slice();

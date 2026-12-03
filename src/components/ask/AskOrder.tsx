@@ -7,11 +7,20 @@ import { say } from '@/lib/speech';
 import { Line } from '../ui/Line';
 import { SpeakButton } from '../ui/SpeakButton';
 import { Feedback } from './Feedback';
+import { ReadingPanel } from './ReadingPanel';
 import type { AskProps } from './types';
 
 // An Ordenar sequence: the steps appear shuffled and the child taps them in order. A wrong
 // tap shows a hint and the child goes on. Points: 2 with no wrong taps, 1 with one, 0 with more.
-export function AskOrder({ set, onAnswer, onNext, nextLabel, doubt }: AskProps & { set: OrderSet }) {
+// `reading`: the text the sequence comes from (a story), shown above the steps, open.
+export function AskOrder({
+  set,
+  reading,
+  onAnswer,
+  onNext,
+  nextLabel,
+  doubt,
+}: AskProps & { set: OrderSet; reading?: { title: string; text: string[] } }) {
   const [steps] = useState(() => shuffle(set.steps.map((text, i) => ({ i, text }))));
   const [next, setNext] = useState(0);
   const [mistakes, setMistakes] = useState(0);
@@ -63,6 +72,7 @@ export function AskOrder({ set, onAnswer, onNext, nextLabel, doubt }: AskProps &
   return (
     <>
       <Line as="h1" text={set.title} focus />
+      {reading && <ReadingPanel reading={reading} />}
       <ol className="steps">
         {set.steps.slice(0, next).map((t, i) => (
           <li key={i}>{t}</li>

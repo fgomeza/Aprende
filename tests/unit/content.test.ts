@@ -52,6 +52,19 @@ for (const s of subjects()) {
           }
         });
 
+        it('spelling sort sets show a gap and keep the full word for after', () => {
+          for (const set of t.sort ?? []) {
+            for (const i of set.items) {
+              if (!set.spell) {
+                expect(i[1], `${set.id}.${i[0]}`).not.toContain('_');
+                continue;
+              }
+              expect(i[1], `${set.id}.${i[0]}`).toContain('_');
+              expect(i[4], `${set.id}.${i[0]}`).toBeTruthy();
+            }
+          }
+        });
+
         it('every question belongs to exactly one subtopic', () => {
           for (const q of t.quiz) {
             const n = (t.subs ?? []).filter((x) => x.quiz.includes(q.id)).length;
@@ -62,6 +75,8 @@ for (const s of subjects()) {
         it('readings are short, in their own subtopic, with 3+ questions of that subtopic', () => {
           const ids = new Set((t.readings ?? []).map((r) => r.id));
           for (const q of t.quiz) if (q.reading) expect(ids, `${q.id} → ${q.reading}`).toContain(q.reading);
+          for (const o of t.order ?? [])
+            if (o.reading) expect(ids, `${o.id} → ${o.reading}`).toContain(o.reading);
           for (const r of t.readings ?? []) {
             const sub = t.subs?.find((x) => x.id === r.sub);
             expect(sub, r.id).toBeDefined();

@@ -19,15 +19,35 @@ export const textos: Topic = {
     { sub: 'descriptivo', emoji: '🎨', title: 'Los adjetivos', lines: ['Usa muchos adjetivos.', 'Dicen cómo es algo: suave, grande, verde.'] },
     { sub: 'descriptivo', emoji: '❓', title: 'Pregúntate', lines: ['¿Cuenta algo que pasó? Narrativo.', '¿Explica un tema? Expositivo.', '¿Dice cómo es? Descriptivo.'] },
     { sub: 'literarios', emoji: '🦊', title: 'Textos literarios', lines: ['Se escriben para disfrutar, imaginar y sentir.', 'Cuentos, fábulas, leyendas y poemas.'] },
-    { sub: 'literarios', emoji: '🐢', title: 'La fábula', lines: ['Es un cuento corto, casi siempre con animales.', 'Deja una enseñanza.'] },
+    { sub: 'literarios', emoji: '🐢', title: 'La fábula', lines: ['Es un cuento corto, casi siempre con animales.', 'Deja una enseñanza.', 'Por ejemplo: La liebre y la tortuga.'] },
     { sub: 'literarios', emoji: '🌙', title: 'Leyendas y más', lines: ['La leyenda se cuenta desde hace mucho tiempo.', 'También hay trabalenguas y adivinanzas.'] },
     { sub: 'literarios', emoji: '📰', title: 'Textos no literarios', lines: ['Sirven para informar o para hacer algo.', 'Noticia, receta, instrucciones y anuncio.'] }
+  ],
+  readings: [
+    { id: 'topito', sub: 'topito', emoji: '🐰', title: 'Topito, el conejo', text: [
+      'Había una vez un pequeño conejo llamado Topito.',
+      'Un día quiso alcanzar la zanahoria más grande de la huerta.',
+      'Pero estaba muy alta.',
+      'Saltó con todas sus fuerzas y cayó sobre un cojín de hojas.',
+      'Muy feliz, se comió su zanahoria y se fue a dormir.'
+    ] }
   ],
   quiz: [
     Q.mc('texto-es', '¿Qué es un texto?', 'oraciones',
       [['oraciones', 'Un grupo de oraciones'], ['letra', 'Una letra sola'], ['palabra', 'Una palabra sola'], ['silaba', 'Una sílaba']],
       'Un texto es un grupo de oraciones que juntas dicen algo.'),
-    Q.cat('topito', 'Había una vez un conejo llamado Topito… ¿Qué texto es?', 'narrativo', TIPO, 'Cuenta una historia con un personaje: es narrativo.'),
+    ...Q.read('topito', [
+      Q.cat('topito', '¿Qué tipo de texto es el cuento de Topito?', 'narrativo', TIPO, 'Cuenta una historia con un personaje: es narrativo.'),
+      Q.mc('topito-quiere', '¿Qué quería alcanzar Topito?', 'zanahoria',
+        [['zanahoria', 'La zanahoria más grande'], ['lechuga', 'La lechuga más verde'], ['manzana', 'Una manzana roja'], ['hoja', 'La hoja más alta']],
+        'Quería la zanahoria más grande de la huerta.'),
+      Q.mc('topito-cae', '¿Sobre qué cayó Topito?', 'hojas',
+        [['hojas', 'Sobre un cojín de hojas'], ['agua', 'Sobre un charco de agua'], ['piedra', 'Sobre una piedra dura'], ['arbol', 'Sobre un árbol']],
+        'Saltó y cayó sobre un cojín de hojas.'),
+      Q.mc('topito-final', '¿Qué hizo Topito al final?', 'dormir',
+        [['dormir', 'Comió y se fue a dormir'], ['lloro', 'Se puso a llorar'], ['salto', 'Saltó otra vez muy alto'], ['regalo', 'Regaló la zanahoria']],
+        'Muy feliz, se comió su zanahoria y se fue a dormir.')
+    ]),
     Q.cat('abejas', 'Las abejas viven en colmenas y hacen miel. ¿Qué texto es?', 'expositivo', TIPO, 'Explica un tema: es expositivo.'),
     Q.cat('gato', 'Mi gato es suave, gris y de ojos verdes. ¿Qué texto es?', 'descriptivo', TIPO, 'Dice cómo es el gato: es descriptivo.'),
     Q.cat('maestra', 'Mi maestra es pequeña y su sonrisa es contagiosa. ¿Qué texto es?', 'descriptivo', TIPO, 'Dice cómo es ella: es descriptivo.'),
@@ -53,7 +73,7 @@ export const textos: Topic = {
       'La leyenda se cuenta desde hace mucho tiempo, como La Llorona.'),
     Q.vf('receta', [['La receta es un texto no literario.', true], ['La receta es un texto literario.', false]],
       'La receta sirve para hacer algo: es no literaria.'),
-    Q.mc('adivinanza', 'Roja y jugosa, crezco en arbustos pequeños… ¿Qué texto es?', 'adivinanza',
+    Q.mc('adivinanza', '«Roja y jugosa, crezco en arbustos pequeños, y en los batidos me pongo.» ¿Qué texto es?', 'adivinanza',
       [['adivinanza', 'Una adivinanza'], ['noticia', 'Una noticia'], ['receta', 'Una receta'], ['instrucciones', 'Unas instrucciones']],
       'Da pistas para adivinar algo: la fresa.')
   ],
@@ -65,7 +85,7 @@ export const textos: Topic = {
   ],
   order: [
     { id: 'partes', title: 'Las partes del texto narrativo', emoji: '📖', steps: ['Introducción', 'Desarrollo', 'Conclusión'] },
-    { id: 'topito', title: 'La historia de Topito', emoji: '🐰', steps: [
+    { id: 'topito', title: 'La historia de Topito', emoji: '🐰', reading: 'topito', steps: [
       'Topito quiere la zanahoria más grande.', 'Está muy alta: salta con todas sus fuerzas.', 'Cae sobre un cojín de hojas.', 'Se come su zanahoria y se va a dormir.'
     ] }
   ]
@@ -73,11 +93,12 @@ export const textos: Topic = {
 
 Q.subs(textos, [
   ['que-es', '¿Qué es un texto?', ['texto-es'], 'texto-que-es'],
-  ['narrativo', 'Texto narrativo: cuenta una historia', ['topito', 'partes', 'introduccion', 'conclusion'], 'texto-narrativo'],
+  ['narrativo', 'Texto narrativo: cuenta una historia', ['partes', 'introduccion', 'conclusion'], 'texto-narrativo'],
+  ['topito', 'Cuento: Topito, el conejo', ['topito', 'topito-quiere', 'topito-cae', 'topito-final'], 'texto-narrativo'],
   ['expositivo', 'Texto expositivo: explica un tema', ['abejas', 'explica'], 'texto-expositivo'],
   ['descriptivo', 'Texto descriptivo: dice cómo es algo', ['gato', 'maestra', 'adjetivos', 'adjetivo'], 'texto-descriptivo'],
   ['literarios', 'Textos literarios y no literarios', ['fabula', 'fabula-ensena', 'leyenda', 'receta', 'adivinanza'], 'texto-literarios']
-], { literario: 'literarios', partes: 'narrativo', topito: 'narrativo' });
+], { literario: 'literarios', partes: 'narrativo', topito: 'topito' });
 
 Q.terms(textos, [
   ['texto', 'Texto', 'Grupo de oraciones que juntas dicen algo.', ['texto-es']],

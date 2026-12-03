@@ -109,7 +109,7 @@ Patrones vistos en el trabajo corregido (sin datos personales). Van por orden de
   | `comunicacion` | La comunicación | `u8` | `comu-elementos`, `comu-hablar`, `comu-proposito`, `comu-lenguaje`, `comu-intencion`, `comu-mensaje` |
   | `lectura` | Leer y entender | `u9` | `leer-estrategias`, `leer-lecturas` |
 
-  En `lectura`, cada lectura es un subtema propio (`luly`, `semaforo`, `fresas`, `perezosos`, ancla `leer-lecturas`), además de `estrategias`.
+  En `lectura`, cada lectura es un subtema propio (`luly`, `semaforo`, `fresas`, `perezosos`, ancla `leer-lecturas`), además de `estrategias`. En `textos`, el cuento de Topito (ejemplo de `#texto-narrativo`) también es una lectura, subtema `topito`, para que sus preguntas y la secuencia "La historia de Topito" muestren el cuento.
 - **Palabras clave** (`Q.terms`): salen de `#glosario` en `espanol.html`. Se agregaron filas para que cada tema tenga al menos 3 (mayúscula, minúscula, doble erre, m antes de p y b, terminación -aba, familias de sílabas, periódico, revista, enciclopedia, internet). `lectura` tiene 3; el test pide 3 o más.
 - **Tests:** `tests/unit/content.test.ts` revisa cada tema contra el material de su propia materia.
 

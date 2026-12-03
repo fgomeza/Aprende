@@ -35,8 +35,11 @@ export type TrueFalseQuestion = QuestionExtras & {
 
 export type Question = ChoiceQuestion | TrueFalseQuestion;
 
-/** `[id, text, groupId, why?]`. No picture: a drawing can contradict the answer. */
-export type SortExample = readonly [id: string, text: string, group: string, why?: string];
+/**
+ * `[id, text, groupId, why?, full?]`. No picture: a drawing can contradict the answer. `full`: the
+ * complete word when `text` has a gap (spelling sets), shown once the example is sorted.
+ */
+export type SortExample = readonly [id: string, text: string, group: string, why?: string, full?: string];
 
 export type SortSet = {
   id: string;
@@ -48,9 +51,19 @@ export type SortSet = {
   prefix?: string;
   /** Subtopic id, set by `Q.subs`. */
   sub?: string;
+  /** Spelling set: examples have a gap; 🔊 reads this instruction instead of the example. */
+  spell?: string;
 };
 
-export type OrderSet = { id: string; title: string; emoji: string; steps: string[]; sub?: string };
+/** `reading`: id of the topic's reading the sequence comes from; its text is shown with it. */
+export type OrderSet = {
+  id: string;
+  title: string;
+  emoji: string;
+  steps: string[];
+  sub?: string;
+  reading?: string;
+};
 
 /** `source` is the id of its section in the subject's material ("Ver esto en el material"). */
 export type Subtopic = { id: string; name: string; quiz: string[]; source: string };

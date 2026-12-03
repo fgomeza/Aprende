@@ -98,14 +98,21 @@ export const ortografia: Topic = {
       'Con la diéresis, la u de güe y güi sí suena.')
   ],
   sort: [
-    { id: 'mn', title: '¿Con m o con n?', emoji: '🤝', groups: [['m', 'Con m (antes de p o b)'], ['n', 'Con n']], items: [
-      ['campana', 'campana', 'm'], ['hombre', 'hombre', 'm'], ['bombilla', 'bombilla', 'm'], ['columpio', 'columpio', 'm'], ['tambor', 'tambor', 'm'],
-      ['mundo', 'mundo', 'n'], ['cancion', 'canción', 'n'], ['panda', 'panda', 'n'], ['lengua', 'lengua', 'n'], ['veinte', 'veinte', 'n']
+    { id: 'mn', title: '¿Qué letra falta: m o n?', emoji: '🤝', spell: LETRA, groups: [['m', 'Va con m'], ['n', 'Va con n']], items: [
+      ['campana', 'ca_pana', 'm', 'Antes de p va m.', 'campana'], ['hombre', 'ho_bre', 'm', 'Antes de b va m.', 'hombre'],
+      ['bombilla', 'bo_billa', 'm', 'Antes de b va m.', 'bombilla'], ['columpio', 'colu_pio', 'm', 'Antes de p va m.', 'columpio'],
+      ['tambor', 'ta_bor', 'm', 'Antes de b va m.', 'tambor'],
+      ['mundo', 'mu_do', 'n', 'Antes de d va n.', 'mundo'], ['cancion', 'ca_ción', 'n', 'Antes de c va n.', 'canción'],
+      ['panda', 'pa_da', 'n', 'Antes de d va n.', 'panda'], ['lengua', 'le_gua', 'n', 'Antes de g va n.', 'lengua'],
+      ['veinte', 'vei_te', 'n', 'Antes de t va n.', 'veinte']
     ] },
-    { id: 'g', title: 'Los sonidos de la g', emoji: '🐧', groups: [['gegi', 'ge, gi: suena como j'], ['guegui', 'gue, gui: la u no suena'], ['dieresis', 'güe, güi: la u suena']], items: [
-      ['gelatina', 'gelatina', 'gegi'], ['gemelos', 'gemelos', 'gegi'], ['girasol', 'girasol', 'gegi'], ['gigante', 'gigante', 'gegi'],
-      ['guerra', 'guerra', 'guegui'], ['guitarra', 'guitarra', 'guegui'], ['juguete', 'juguete', 'guegui'], ['manguera', 'manguera', 'guegui'],
-      ['ciguena', 'cigüeña', 'dieresis'], ['pinguino', 'pingüino', 'dieresis'], ['paraguero', 'paragüero', 'dieresis'], ['yiguirro', 'yigüirro', 'dieresis']
+    { id: 'g', title: '¿Qué sílaba falta?', emoji: '🐧', spell: SILABA, groups: [['gegi', 'ge o gi: suena como j'], ['guegui', 'gue o gui: la u no suena'], ['dieresis', 'güe o güi: la u suena']], items: [
+      ['gelatina', '___latina', 'gegi', 'Suena como je.', 'gelatina'], ['gemelos', '___melos', 'gegi', 'Suena como je.', 'gemelos'],
+      ['girasol', '___rasol', 'gegi', 'Suena como ji.', 'girasol'], ['gigante', '___gante', 'gegi', 'Suena como ji.', 'gigante'],
+      ['guerra', '___rra', 'guegui', 'La u no suena.', 'guerra'], ['guitarra', '___tarra', 'guegui', 'La u no suena.', 'guitarra'],
+      ['juguete', 'ju___te', 'guegui', 'La u no suena.', 'juguete'], ['manguera', 'man___ra', 'guegui', 'La u no suena.', 'manguera'],
+      ['ciguena', 'ci___ña', 'dieresis', 'La u suena: lleva diéresis.', 'cigüeña'], ['pinguino', 'pin___no', 'dieresis', 'La u suena: lleva diéresis.', 'pingüino'],
+      ['paraguero', 'para___ro', 'dieresis', 'La u suena: lleva diéresis.', 'paragüero'], ['yiguirro', 'yi___rro', 'dieresis', 'La u suena: lleva diéresis.', 'yigüirro']
     ] }
   ]
 };

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { getReading } from '@/content';
 import type { PoolEntry } from '@/domain/quiz';
 import { shuffle } from '@/domain/random';
 import { AskOrder } from './AskOrder';
@@ -20,5 +21,5 @@ export function EntryQuestion({ entry, ...opts }: AskProps & { entry: PoolEntry 
       <AskSort set={entry.set} item={entry.item} groups={sort!.groups} placed={sort!.placed} {...opts} />
     );
   }
-  return <AskOrder set={entry.set} {...opts} />;
+  return <AskOrder set={entry.set} reading={getReading(entry.topic, entry.set.reading)} {...opts} />;
 }

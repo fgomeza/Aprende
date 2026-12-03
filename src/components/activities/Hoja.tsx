@@ -64,7 +64,7 @@ export function Hoja({ topic }: { topic: Topic }) {
                     <td key={g[0]}>
                       {set.items
                         .filter((i) => i[2] === g[0])
-                        .map((i) => i[1])
+                        .map((i) => i[4] ?? i[1])
                         .join(', ')}
                     </td>
                   ))}

@@ -1,7 +1,9 @@
 import { render, screen } from '@testing-library/react';
+import { AskOrder } from '@/components/ask/AskOrder';
 import { AskQuiz } from '@/components/ask/AskQuiz';
-import { getTopic } from '@/content';
-import { quizItems } from '@/domain/quiz';
+import { EntryQuestion } from '@/components/ask/EntryQuestion';
+import { getReading, getTopic } from '@/content';
+import { pool, quizItems } from '@/domain/quiz';
 
 const item = (topic: string, id: string) =>
   quizItems(getTopic(topic)!).find((i) => i.pid === `${topic}.${id}`)!;
@@ -20,5 +22,26 @@ describe('<AskQuiz>', () => {
     ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Escuchar: .*pin/ })).toBeNull();
     expect(screen.getAllByRole('button', { name: /^Escuchar/ })).toHaveLength(1);
+  });
+});
+
+describe('<AskOrder> with a reading', () => {
+  it('shows the story the sequence comes from', () => {
+    const t = getTopic('textos')!;
+    const set = t.order!.find((o) => o.id === 'topito')!;
+    render(<AskOrder set={set} reading={getReading('textos', set.reading)} />);
+    expect(screen.getByText('📖 Lectura: Topito, el conejo')).toBeInTheDocument();
+    expect(screen.getByText('Había una vez un pequeño conejo llamado Topito.')).toBeVisible();
+  });
+});
+
+describe('<EntryQuestion> (Examen, Mezclado, Repaso)', () => {
+  it('a story sequence and a story question both show the story', () => {
+    const entries = pool(getTopic('textos')!);
+    for (const pid of ['textos.orden.topito', 'textos.topito-cae']) {
+      const { unmount } = render(<EntryQuestion entry={entries.find((e) => e.pid === pid)!} />);
+      expect(screen.getByText('Había una vez un pequeño conejo llamado Topito.'), pid).toBeVisible();
+      unmount();
+    }
   });
 });

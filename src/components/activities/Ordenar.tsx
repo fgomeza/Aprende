@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { getReading } from '@/content';
 import type { OrderSet, Topic } from '@/content/types';
 import { orderId } from '@/domain/quiz';
 import { useStores } from '@/state/StoresContext';
@@ -57,6 +58,7 @@ export function Ordenar({ topic }: { topic: Topic }) {
     <div className="ask" key={play}>
       <AskOrder
         set={set}
+        reading={getReading(topic.id, set.reading)}
         onAnswer={(r) => {
           progress.record(orderId(topic, set), r.ok);
           setResult(r.ok);

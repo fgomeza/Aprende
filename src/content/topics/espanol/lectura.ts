@@ -138,7 +138,7 @@ export const lectura: Topic = {
     ])
   ],
   order: [
-    { id: 'fresas', title: 'El jardín de las fresas', emoji: '🍓', steps: [
+    { id: 'fresas', title: 'El jardín de las fresas', emoji: '🍓', reading: 'fresas', steps: [
       'Hay un jardín de plantas verdes.', 'Salen unos frutos rojos.', 'La niña le pregunta a su hermano.', 'El hermano dice que son fresas.', 'La niña cuida el jardín.'
     ] }
   ]

@@ -20,7 +20,8 @@ export type Shown = {
 };
 
 export type QuizItem = { pid: string; ask: () => Shown };
-export type SortItem = { pid: string; text: string; group: string; why: string };
+/** `full`: the complete word (spelling sets write `text` with a gap), else the same as `text`. */
+export type SortItem = { pid: string; text: string; group: string; why: string; full: string };
 
 type Base = { pid: string; topic: string; sub: string | undefined; label: string };
 /** Every question a topic can ask, as Examen and Mis resultados see it. */
@@ -102,7 +103,13 @@ export function quizItems(topic: Topic, rng: Rng = Math.random): QuizItem[] {
 /** A sort set may set `prefix` to keep older progress ids (materia uses 'estado'). */
 export function sortItems(topic: Topic, set: SortSet): SortItem[] {
   const prefix = `${topic.id}.${set.prefix ?? `sort.${set.id}`}.`;
-  return set.items.map((i) => ({ pid: prefix + i[0], text: i[1], group: i[2], why: i[3] ?? '' }));
+  return set.items.map((i) => ({
+    pid: prefix + i[0],
+    text: i[1],
+    group: i[2],
+    why: i[3] ?? '',
+    full: i[4] ?? i[1],
+  }));
 }
 
 export function orderId(topic: Topic, set: OrderSet): string {
@@ -127,7 +134,7 @@ export function pool(topic: Topic, rng: Rng = Math.random): PoolEntry[] {
         max: 1,
         set,
         item,
-        label: `${item.text} (${set.title})`,
+        label: `${item.full} (${set.title})`,
       });
     }
   }

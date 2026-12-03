@@ -31,9 +31,9 @@ export function AskSort({
   function pick(g: Choice) {
     if (picked !== null) return;
     const right = g[0] === item.group;
-    if (right) placed.set(g[0], [...(placed.get(g[0]) ?? []), item.text]);
+    if (right) placed.set(g[0], [...(placed.get(g[0]) ?? []), item.full]);
     const groupName = names.get(item.group) ?? '';
-    const m = `${right ? '¡Muy bien! ' : 'Casi. '}${item.text}: ${groupName}. ${item.why}`.trim();
+    const m = `${right ? '¡Muy bien! ' : 'Casi. '}${item.full}: ${groupName}. ${item.why}`.trim();
     setPicked(g[0]);
     setMsg(m);
     say(m);
@@ -53,7 +53,7 @@ export function AskSort({
     <>
       <Line as="h1" text={set.title} focus />
       <div className="card item">
-        <Line text={item.text} />
+        <Line text={item.text} speak={set.spell} />
       </div>
       <div className="groups">
         {groups.map((g) => {
