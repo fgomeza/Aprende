@@ -97,9 +97,30 @@ describe('<Racha>', () => {
     expect(crumbs()).toContain(subName('piel', 'que-es'));
 
     fireEvent.click(screen.getByRole('button', { name: 'Terminar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sí, terminar' }));
     expect(screen.getByRole('heading', { name: '¡Racha de 4!' })).toBeInTheDocument();
     expect(screen.getByText('🔥 4 ⭐ récord')).toBeInTheDocument();
     expect(stores.racha.runs('ciencias')).toHaveLength(1);
+  });
+
+  it('"Terminar" asks first; staying keeps the run going', () => {
+    setup();
+    readToEnd();
+    answer(true);
+    const q = heading();
+    fireEvent.click(screen.getByRole('button', { name: 'Terminar' }));
+    const dialog = screen.getByRole('alertdialog', { name: '¿Terminar tu racha?' });
+    expect(dialog).toHaveTextContent('Si sales, tu racha de 1 termina.');
+    expect(screen.getByRole('button', { name: 'Seguir aprendiendo' })).toHaveFocus();
+    fireEvent.click(screen.getByRole('button', { name: 'Seguir aprendiendo' }));
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(heading()).toBe(q);
+    expect(streak()).toBe('🔥 Racha: 1');
+    // Escape stays too.
+    fireEvent.click(screen.getByRole('button', { name: 'Terminar' }));
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(streak()).toBe('🔥 Racha: 1');
   });
 
   it('every answer is saved as practice', () => {

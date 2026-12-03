@@ -14,6 +14,7 @@ import {
   rememberChoice,
   startSession,
 } from '@/state/exam-session';
+import { useLeaveGuard } from '@/state/leave-guard';
 import { useMission, useStores, useSubject } from '@/state/StoresContext';
 import { SubjectTag } from '../ui/SubjectTag';
 import { EntryQuestion } from '../ask/EntryQuestion';
@@ -210,6 +211,14 @@ function Take({ onFinish }: { onFinish: () => void }) {
   const n = x.items.length;
   const e = x.items[x.i]!;
   const last = x.i === n - 1;
+  const done = x.answers.filter((a) => !!a).length;
+  // Only while taking it: "Inicio" asks first (see GuardedBack), and reload warns.
+  useLeaveGuard({
+    title: '¿Salir del examen?',
+    text: `Llevas ${done} de ${n} preguntas. Si sales, el examen queda a medias.`,
+    stay: 'Seguir con el examen',
+    leave: 'Sí, salir',
+  });
 
   return (
     <div className="exam">

@@ -1338,6 +1338,34 @@ input.date {
   min-height: 56px;
   flex: 0 0 auto;
 }
+.confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgb(31 42 68 / 0.55);
+}
+.confirm {
+  display: grid;
+  gap: 14px;
+  width: 100%;
+  max-width: 420px;
+  padding: 20px;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  text-align: center;
+}
+.confirm h2,
+.confirm p {
+  margin: 0;
+}
+.confirm-actions {
+  display: grid;
+  gap: 10px;
+}
 .racha-home {
   display: grid;
   gap: 2px;

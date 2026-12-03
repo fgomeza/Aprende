@@ -68,10 +68,11 @@ Netlify builds and deploys from GitHub (`fgomeza/Aprende`), configured by [netli
 | `src/state/stores.ts` | `ProgressStore`, `HistoryStore` (log, exams, doubts), `ReviewStore` (Leitner boxes), `MissionStore` (Mi examen, one per subject), `SubjectStore` (the chosen subject), `RachaStore` (streak runs) over `localStorage`: the seam where Supabase will plug in |
 | `src/state/StoresContext.tsx` | `useStores()`, `useSubject()` (current subject, re-renders on change), `useMission()`; tests can provide in-memory stores |
 | `src/state/exam-session.ts` | Unfinished exam and Examen choices, kept while the page is open |
+| `src/state/leave-guard.ts` | `useLeaveGuard()`: a screen with progress to lose (racha run, exam) makes "Inicio" ask first and reload warn |
 | `src/components/ask/` | One question on screen (`AskQuiz`, `AskSort`, `AskOrder`, `AskRecall` "Piensa y revela", `EntryQuestion`), `ReadingPanel` (a reading question's text), `DoubtButton` ("No entendí"), `PracticeRounds`, `Chooser` |
 | `src/components/activities/` | Conocer (micro-lessons; `?leccion=<sub>` opens one), Lectura ("Lecturas"; `?lectura=<id>` opens one), Clasificar, Ordenar, Recordar, Mezclado, Cambios, Explorar, Hoja; `ActivityView` picks one |
 | `src/components/screens/` | `HomeMenu` (subject switch, Aprende y practica tile + topics), `HoySection` (home), `Racha` (Aprende y practica, `RunList`), `Repaso`, `Mision`, `Palabras`, `Examen`, `ExamReport` (also "Practicar mis errores", "Borrar este examen"), `Resultados` |
-| `src/components/ui/` | `Line` (text + 🔊, can take focus), `LessonCards` (a micro-lesson's cards), `ReadingView` (a reading's text), `SubjectTag`, `Tile`, `TopicRows` (the shared topic list: stars and colored %, links or toggles), `Emoji`, `Back`, `Screen`, `ClientOnly` |
+| `src/components/ui/` | `Line` (text + 🔊, can take focus), `LessonCards` (a micro-lesson's cards), `ReadingView` (a reading's text), `SubjectTag`, `Tile`, `TopicRows` (the shared topic list: stars and colored %, links or toggles), `Emoji`, `Back`, `GuardedBack` (Back that asks first under a leave guard), `ConfirmDialog`, `Screen`, `ClientOnly` |
 | `src/lib/speech.ts` | Read-aloud; `SpeechRoot` finds a voice and stops speech on every route change |
 | `src/app/(app)/` | Routes: `/`, `/[topic]`, `/[topic]/[activity]`, `/examen`, `/resultados`, `/repaso`, `/racha`, `/mision`, `/palabras` |
 | `src/app/globals.css` | Base styles (including the print layout for Hoja de repaso); newer rules go at the end |

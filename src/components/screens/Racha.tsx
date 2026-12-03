@@ -18,9 +18,11 @@ import {
   type Unit,
 } from '@/domain/racha';
 import { stopSpeech } from '@/lib/speech';
+import { useLeaveGuard } from '@/state/leave-guard';
 import { useStores, useSubject } from '@/state/StoresContext';
 import type { RachaRun } from '@/state/stores';
 import { AskQuiz } from '../ask/AskQuiz';
+import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { EntryQuestion } from '../ask/EntryQuestion';
 import type { AskResult } from '../ask/types';
 import { Emoji } from '../ui/Emoji';
@@ -31,7 +33,8 @@ import { ReadingView } from '../ui/ReadingView';
 // "Aprende y practica": read a subtopic (its reading or lesson cards), then answer its questions
 // one at a time. Every right answer adds 1 to the streak. After its questions (up to 5), right or
 // wrong, a new subtopic comes (domain/racha.ts picks it). A wrong answer never lowers the streak; a
-// missed question comes back later in the run. Only leaving ends the run, which is saved as it grows.
+// missed question comes back later in the run. Only leaving ends the run, which is saved as it grows;
+// "Terminar" and "Inicio" ask first, so a stray tap doesn't end it.
 // A breadcrumb (subject › topic › subtopic) names where the reading or question on screen comes from.
 export function Racha() {
   const [runKey, setRunKey] = useState(0);
@@ -75,6 +78,16 @@ function RunScreen({ onRestart }: { onRestart: () => void }) {
     const p = pick([], []);
     return p && { view: 'read', run: newRun(p.unit, p.queue), step: 0 };
   });
+  const [confirming, setConfirming] = useState(false);
+
+  // Leaving mid-run ends it: "Inicio" asks first (see GuardedBack), as "Terminar" does.
+  const streakNow = state?.run.streak ?? 0;
+  const endText = streakNow ? `Si sales, tu racha de ${streakNow} termina.` : 'Si sales, esta racha termina.';
+  useLeaveGuard(
+    state && state.view !== 'end'
+      ? { title: '¿Terminar tu racha?', text: endText, stay: 'Seguir aprendiendo', leave: 'Sí, salir' }
+      : null,
+  );
 
   if (!state) {
     return (
@@ -174,10 +187,23 @@ function RunScreen({ onRestart }: { onRestart: () => void }) {
         <p className="small racha-best">
           {newRecord ? '⭐ ¡Nuevo récord!' : bestBefore ? `Tu récord: ${bestBefore.n}` : '¡Tu primera racha!'}
         </p>
-        <button type="button" className="big plain racha-end" onClick={() => go({ ...state, view: 'end' })}>
+        <button type="button" className="big plain racha-end" onClick={() => setConfirming(true)}>
           Terminar
         </button>
       </div>
+      {confirming && (
+        <ConfirmDialog
+          title="¿Terminar tu racha?"
+          text={endText}
+          stay="Seguir aprendiendo"
+          leave="Sí, terminar"
+          onStay={() => setConfirming(false)}
+          onLeave={() => {
+            setConfirming(false);
+            go({ ...state, view: 'end' });
+          }}
+        />
+      )}
       <Crumbs
         subject={`${subject.emoji} ${subject.label}`}
         topicId={view === 'ask' && entry ? entry.topic : run.unit.topic}
