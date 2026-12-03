@@ -1372,3 +1372,20 @@ input.date {
   font-weight: normal;
   color: var(--half);
 }
+/* Aprende y practica: subject › topic › subtopic under the streak bar. */
+.crumbs {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 0;
+  margin: 8px 0;
+  font-weight: bold;
+  color: var(--main);
+}
+.crumbs > li + li::before {
+  content: '›';
+  content: '›' / '';
+  margin-right: 4px;
+  color: var(--ink);
+}

@@ -144,15 +144,29 @@ describe('picking the next subtopic', () => {
 describe('a run', () => {
   const run = () => newRun(queEs, ['a', 'b', 'c']);
 
-  it('right answers add to the streak; a wrong one keeps it and ends the subtopic', () => {
+  it('right answers add to the streak; a wrong one keeps it and the subtopic goes on', () => {
     let r = takeNext(run())!;
     expect(r.cur).toBe('a');
     r = answerRun(r, true);
     expect(r.streak).toBe(1);
     r = answerRun(takeNext(r)!, false);
     expect(r.streak).toBe(1);
-    expect(r.queue).toEqual([]);
+    expect(r.queue).toEqual(['c']);
     expect(r.comeback).toEqual([{ pid: 'b', dueAt: 2 + COMEBACK_GAP }]);
+    expect(takeNext(r)!.cur).toBe('c');
+  });
+
+  it('a question missed inside a subtopic comes back in that subtopic after 3 answers', () => {
+    let r = newRun(queEs, ['a', 'b', 'c', 'd', 'e']);
+    r = answerRun(takeNext(r)!, false); // 'a' missed, answered = 1
+    const asked: string[] = [];
+    for (let i = 0; i < 4; i++) {
+      r = takeNext(r)!;
+      asked.push(r.cur!);
+      r = answerRun(r, true);
+    }
+    expect(asked).toEqual(['b', 'c', 'd', 'a']);
+    expect(r.queue).toEqual(['e']);
   });
 
   it('a missed question comes back after exactly 3 other answers, then leaves the list when right', () => {

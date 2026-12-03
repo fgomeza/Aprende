@@ -27,19 +27,19 @@ import { Emoji } from '../ui/Emoji';
 import { LessonCards } from '../ui/LessonCards';
 import { Line } from '../ui/Line';
 import { ReadingView } from '../ui/ReadingView';
-import { SubjectTag } from '../ui/SubjectTag';
 
 // "Aprende y practica": read a subtopic (its reading or lesson cards), then answer its questions
-// one at a time. Every right answer adds 1 to the streak. After 5, or a wrong answer, a new
-// subtopic comes (domain/racha.ts picks it). A wrong answer never lowers the streak; a missed
-// question comes back later in the run. Only leaving ends the run, which is saved as it grows.
+// one at a time. Every right answer adds 1 to the streak. After its questions (up to 5), right or
+// wrong, a new subtopic comes (domain/racha.ts picks it). A wrong answer never lowers the streak; a
+// missed question comes back later in the run. Only leaving ends the run, which is saved as it grows.
+// A breadcrumb (subject › topic › subtopic) names where the reading or question on screen comes from.
 export function Racha() {
   const [runKey, setRunKey] = useState(0);
   return <RunScreen key={runKey} onRestart={() => setRunKey((k) => k + 1)} />;
 }
 
 type View = 'read' | 'ask' | 'end';
-type State = { view: View; run: Run; step: number; lastOk: boolean | null };
+type State = { view: View; run: Run; step: number };
 
 const newRunId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
@@ -73,7 +73,7 @@ function RunScreen({ onRestart }: { onRestart: () => void }) {
 
   const [state, setState] = useState<State | null>(() => {
     const p = pick([], []);
-    return p && { view: 'read', run: newRun(p.unit, p.queue), step: 0, lastOk: null };
+    return p && { view: 'read', run: newRun(p.unit, p.queue), step: 0 };
   });
 
   if (!state) {
@@ -98,11 +98,11 @@ function RunScreen({ onRestart }: { onRestart: () => void }) {
       r.recent,
       r.comeback.map((c) => c.pid),
     );
-    go({ view: 'read', run: p ? startUnit(r, p.unit, p.queue) : r, step: step + 1, lastOk: null });
+    go({ view: 'read', run: p ? startUnit(r, p.unit, p.queue) : r, step: step + 1 });
   };
   const toQuestion = (r: Run) => {
     const t = takeNext(r);
-    if (t) go({ view: 'ask', run: t, step: step + 1, lastOk: null });
+    if (t) go({ view: 'ask', run: t, step: step + 1 });
     else toNewUnit(r);
   };
   const onAnswer = (res: AskResult) => {
@@ -110,9 +110,9 @@ function RunScreen({ onRestart }: { onRestart: () => void }) {
     progress.record(run.cur, res.ok, 'p', res.givenId);
     const next = answerRun(run, res.ok);
     if (res.ok) racha.save(subject.id, runId, next.streak);
-    setState({ ...state, run: next, lastOk: res.ok });
+    setState({ ...state, run: next });
   };
-  const onNext = () => (state.lastOk ? toQuestion(run) : toNewUnit(run));
+  const onNext = () => toQuestion(run);
 
   if (view === 'end') {
     return (
@@ -178,11 +178,41 @@ function RunScreen({ onRestart }: { onRestart: () => void }) {
           Terminar
         </button>
       </div>
-      <SubjectTag />
+      <Crumbs
+        subject={`${subject.emoji} ${subject.label}`}
+        topicId={view === 'ask' && entry ? entry.topic : run.unit.topic}
+        subId={view === 'ask' && entry ? entry.sub : run.unit.sub}
+      />
       <div className="ask" key={`${view}-${step}`}>
         {body}
       </div>
     </>
+  );
+}
+
+// Where the reading or question on screen comes from. Plain text: a link would leave the run.
+function Crumbs({
+  subject,
+  topicId,
+  subId,
+}: {
+  subject: string;
+  topicId: string;
+  subId: string | undefined;
+}) {
+  const t = getTopic(topicId);
+  const name = t?.subs?.find((s) => s.id === subId)?.name;
+  const items = [subject, t ? `${t.emoji} ${t.title}` : topicId, ...(name ? [name] : [])];
+  return (
+    <nav aria-label="Dónde estás">
+      <ol className="crumbs">
+        {items.map((x, i) => (
+          <li key={i} aria-current={i === items.length - 1 ? 'location' : undefined}>
+            {x}
+          </li>
+        ))}
+      </ol>
+    </nav>
   );
 }
 

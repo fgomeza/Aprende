@@ -3,7 +3,8 @@
 //
 // Picking favors what the child needs: subtopics with a low % or recent misses, ones not practiced
 // for a while, and questions missed last time. Questions answered right keep coming up, less often
-// the more times in a row they were right. A missed question comes back in the same run.
+// the more times in a row they were right. A subtopic asks all its questions (up to 5), right or
+// wrong; a missed question comes back later in the same run.
 import { getTopic } from '@/content';
 import { daysBetween } from './dates';
 import type { PoolEntry } from './quiz';
@@ -281,6 +282,5 @@ export function answerRun(r: Run, ok: boolean): Run {
   const pid = r.cur;
   const comeback = r.comeback.filter((c) => c.pid !== pid);
   if (pid) comeback.push({ pid, dueAt: answered + COMEBACK_GAP });
-  // A wrong answer ends the subtopic: what is left of it is dropped.
-  return { ...r, answered, comeback, queue: [] };
+  return { ...r, answered, comeback };
 }

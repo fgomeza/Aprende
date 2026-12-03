@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { Racha } from '@/components/screens/Racha';
 import { HomeMenu } from '@/components/screens/HomeMenu';
+import { getTopic } from '@/content';
 import { index } from '@/domain/quiz';
 import { StoresProvider } from '@/state/StoresContext';
 import { createStores } from '@/state/stores';
@@ -38,6 +39,9 @@ function answers() {
 
 const heading = () => screen.getByRole('heading', { level: 1 }).textContent!;
 const streak = () => screen.getByText(/Racha: \d+/).textContent;
+const crumbs = () => screen.getByRole('navigation', { name: 'Dónde estás' }).textContent;
+const subName = (topic: string, sub: string) => getTopic(topic)!.subs!.find((s) => s.id === sub)!.name;
+const reading = () => screen.queryByRole('button', { name: /Siguiente|A responder/ });
 
 function readToEnd() {
   while (!screen.queryByRole('button', { name: /A responder/ })) {
@@ -60,11 +64,15 @@ function answer(right: boolean, key = answers()) {
 }
 
 describe('<Racha>', () => {
-  it('reads first, then asks; right answers add up, a wrong one moves on and comes back later', () => {
+  it('reads first, then asks; a wrong answer stays in the subtopic and comes back later', () => {
     const stores = setup();
     const key = answers();
+    // Math.random = 0: the first subtopic is piel › que-es (3 questions), then piel › tacto.
     expect(streak()).toBe('🔥 Racha: 0');
-    expect(screen.getByRole('button', { name: /Siguiente|A responder/ })).toBeInTheDocument();
+    expect(reading()).toBeInTheDocument();
+    expect(crumbs()).toContain('Ciencias');
+    expect(crumbs()).toContain('La piel');
+    expect(crumbs()).toContain(subName('piel', 'que-es'));
     readToEnd();
 
     answer(true, key);
@@ -72,14 +80,21 @@ describe('<Racha>', () => {
     expect(stores.racha.best('ciencias')?.n).toBe(1);
 
     const missed = answer(false, key);
+    // Still the same subtopic: its next question, not a new reading, and the streak is kept.
     expect(streak()).toBe('🔥 Racha: 1');
-    // A new subtopic to read, and the streak is kept.
-    expect(screen.getByRole('button', { name: /Siguiente|A responder/ })).toBeInTheDocument();
+    expect(reading()).toBeNull();
+    expect(crumbs()).toContain(subName('piel', 'que-es'));
+
+    answer(true, key);
+    // Its questions are done: a new subtopic to read.
+    expect(reading()).toBeInTheDocument();
+    expect(crumbs()).toContain(subName('piel', 'tacto'));
     readToEnd();
-    for (let i = 0; i < 3; i++) answer(true, key);
+    for (let i = 0; i < 2; i++) answer(true, key);
     expect(streak()).toBe('🔥 Racha: 4');
-    // After 3 other answers, the missed question is asked again.
+    // After 3 other answers, the missed question is asked again, and the breadcrumb names its subtopic.
     expect(heading()).toBe(missed);
+    expect(crumbs()).toContain(subName('piel', 'que-es'));
 
     fireEvent.click(screen.getByRole('button', { name: 'Terminar' }));
     expect(screen.getByRole('heading', { name: '¡Racha de 4!' })).toBeInTheDocument();
