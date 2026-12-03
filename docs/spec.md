@@ -171,6 +171,8 @@ Then run the checks below in a browser, with `npm run dev` or a deployed build. 
 6. Block site storage and reload. The app works, without saving.
 7. (Not possible yet: there is no "Para adultos" section.) In "Borrar progreso", Cancelar keeps the history and "Sí, borrar" removes it.
 
+**Full screen:** `/manifest.webmanifest` loads, and DevTools › Application › Manifest shows no errors. On desktop Chrome, the corner button enters full screen and its icon flips. Esc leaves full screen and the icon flips back. The button covers nothing at 360px. Android Chrome: the button works, and "Añadir a pantalla de inicio" opens the app with no browser bar. iPad Safari: the button works, and "Añadir a pantalla de inicio" opens without the URL bar. iPhone: no button, and the home-screen app has no URL bar. Installed, the button is hidden, and in landscape the content stays clear of the notch.
+
 **Read-aloud:** on a device with a Spanish voice, each 🔊 reads its own text and leaving the screen stops it. Without one, the buttons are hidden and no text is lost.
 
 **When adding a feature:** test it against every requirement above, rerun the checks for existing activities, and add its own checks to this section. If stored data changes shape, also test loading `aprende.v1` data saved by the previous version.
@@ -184,3 +186,4 @@ Remove each line once checked:
 - Reduced motion
 - "Borrar progreso"
 - Browsers other than desktop Chrome
+- Full screen and installing to the home screen, on Android, iPad and iPhone

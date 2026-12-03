@@ -14,6 +14,7 @@ It is a Next.js app and keeps progress in the browser's `localStorage`. Supabase
 Every change must keep these true:
 
 - **Phone, tablet and computer.** Everything works from 360px wide up, by touch, mouse and keyboard. Nothing depends on hover, and touch targets are at least 56px.
+- **Full screen.** The app installs to the home screen and opens without the browser's URL bar. In a browser tab, a corner button (`FullscreenToggle`) does the same where the browser allows it (Android, iPad; not iPhone).
 - **Spanish.** All text the user sees or hears is in Spanish. Code and comments are in English.
 - **Ages 6-8.** One idea per screen, sentences of about 10 words, a kind tone. No timers, lives or lost points.
 - **Read-aloud.** Instructions, questions and answer choices get a 🔊 button. It uses only Spanish voices installed on the device, and is hidden when there are none.
@@ -73,6 +74,7 @@ Netlify builds and deploys from GitHub (`fgomeza/Aprende`), configured by [netli
 | `src/components/activities/` | Conocer (micro-lessons; `?leccion=<sub>` opens one), Lectura ("Lecturas"; `?lectura=<id>` opens one), Clasificar, Ordenar, Recordar, Mezclado, Cambios, Explorar, Hoja; `ActivityView` picks one |
 | `src/components/screens/` | `HomeMenu` (subject switch, Aprende y practica tile + topics), `HoySection` (home), `Racha` (Aprende y practica, `RunList`), `Repaso`, `Mision`, `Palabras`, `Examen`, `ExamReport` (also "Practicar mis errores", "Borrar este examen"), `Resultados` |
 | `src/components/ui/` | `Line` (text + 🔊, can take focus), `LessonCards` (a micro-lesson's cards), `ReadingView` (a reading's text), `SubjectTag`, `Tile`, `TopicRows` (the shared topic list: stars and colored %, links or toggles), `Emoji`, `Back`, `GuardedBack` (Back that asks first under a leave guard), `ConfirmDialog`, `Screen`, `ClientOnly` |
+| `src/components/FullscreenToggle.tsx`, `src/app/manifest.ts` | Full screen: the corner button (hidden where the Fullscreen API is missing or when installed) and the web app manifest; icons in `public/` (`icon.svg`, PNGs rendered from it) |
 | `src/lib/speech.ts` | Read-aloud; `SpeechRoot` finds a voice and stops speech on every route change |
 | `src/app/(app)/` | Routes: `/`, `/[topic]`, `/[topic]/[activity]`, `/examen`, `/resultados`, `/repaso`, `/racha`, `/mision`, `/palabras` |
 | `src/app/globals.css` | Base styles (including the print layout for Hoja de repaso); newer rules go at the end |
