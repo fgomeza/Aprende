@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { HomeMenu, type HomeSubject } from '@/components/screens/HomeMenu';
 import { addDays, isoDay } from '@/domain/dates';
 import { index } from '@/domain/quiz';
+import { HOY_ENABLED } from '@/lib/features';
 import { grade, stars, topicScores } from '@/domain/stats';
 import { StoresProvider } from '@/state/StoresContext';
 import { createStores } from '@/state/stores';
@@ -49,6 +50,11 @@ describe('<HomeMenu>', () => {
     expect(screen.getByRole('link', { name: /La sílaba/ })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /La piel/ })).toBeNull();
     expect(stores.subject.get()).toBe('espanol');
+  });
+
+  it.skipIf(HOY_ENABLED)('with Hoy off, Repaso de hoy is a home tile', () => {
+    renderMenu(two.slice(0, 1));
+    expect(screen.getByRole('link', { name: /Repaso de hoy/ })).toHaveAttribute('href', '/repaso');
   });
 
   it('each topic row shows its stars and % right, or "Sin datos"', () => {

@@ -5,10 +5,15 @@ import { SCREENS } from '@/content/activities';
 import { fmtDate } from '@/domain/dates';
 import { index } from '@/domain/quiz';
 import { subjectEvents, topicScores } from '@/domain/stats';
+import { HOY_ENABLED } from '@/lib/features';
 import { useStores, useSubjectId } from '@/state/StoresContext';
 import { Emoji } from '../ui/Emoji';
 import { Tile } from '../ui/Tile';
 import { TopicRows } from '../ui/TopicRows';
+
+const MORE = HOY_ENABLED
+  ? (['examen', 'resultados', 'palabras'] as const)
+  : (['examen', 'repaso', 'resultados', 'palabras'] as const);
 
 export type HomeSubject = {
   id: string;
@@ -20,7 +25,8 @@ export type HomeSubject = {
 // The home screen below its heading: the subject switch (only with more than one subject), then
 // `children` (Hoy), "Aprende y practica" with this subject's record, the current subject's topics (a list with stars and the
 // expected exam grade over all answers, as in Mis resultados), and Examen, Mis resultados and Mis palabras,
-// which also follow the current subject. The choice is saved, so the app reopens on it.
+// which also follow the current subject. While Hoy is off (HOY_ENABLED), Repaso de hoy is a tile there
+// too, since Hoy is what links to it otherwise. The choice is saved, so the app reopens on it.
 export function HomeMenu({ subjects, children }: { subjects: HomeSubject[]; children?: ReactNode }) {
   const [id, setId] = useSubjectId();
   const { history, racha } = useStores();
@@ -66,8 +72,11 @@ export function HomeMenu({ subjects, children }: { subjects: HomeSubject[]; chil
         scores={scores}
         label={subjects.length > 1 ? `Temas de ${current.label}` : 'Temas'}
       />
-      <nav className="menu more" aria-label="Examen, resultados y palabras">
-        {(['examen', 'resultados', 'palabras'] as const).map((s) => (
+      <nav
+        className="menu more"
+        aria-label={HOY_ENABLED ? 'Examen, resultados y palabras' : 'Examen, repaso, resultados y palabras'}
+      >
+        {MORE.map((s) => (
           <Tile key={s} href={`/${s}`} emoji={SCREENS[s].emoji} text={SCREENS[s].title} />
         ))}
       </nav>

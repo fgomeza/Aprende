@@ -1,12 +1,12 @@
 # Aprende
 
-A study web app that helps a child aged 6-8 understand and remember school material. It covers two subjects, *Ciencias* (8 topics) and *Español* (9 topics), chosen on the home screen; every screen follows the chosen subject. It also has **Hoy** (a suggested next step), **Aprende y practica** (read, then answer, building a streak), a daily spaced **Repaso de hoy**, an optional exam goal (**Mi examen**), **Mis palabras**, an **Examen** over several topics and **Mis resultados**.
+A study web app that helps a child aged 6-8 understand and remember school material. It covers two subjects, *Ciencias* (8 topics) and *Español* (9 topics), chosen on the home screen; every screen follows the chosen subject. It also has **Aprende y practica** (read, then answer, building a streak), a daily spaced **Repaso de hoy**, **Mis palabras**, an **Examen** over several topics and **Mis resultados**. **Hoy** (a suggested next step) and an optional exam goal (**Mi examen**) are built but parked (`HOY_ENABLED = false`).
 
 It is a Next.js app and keeps progress in the browser's `localStorage`. Supabase (child profiles, progress on any device) is built but switched off: see [docs/supabase.md](docs/supabase.md).
 
 **Status:**
 1. **Scaffolding** ✅
-2. **Features** ✅: subjects (switch on the home screen), micro-lessons, Lecturas, Hoy, Aprende y practica, Repaso, Mi examen (one per subject), Mis palabras, Mezclado, Hoja de repaso, Lo que confundes, No entendí, borrar examen. Content: 17 topics in 2 subjects and 690 progress ids, kept by `tests/unit/`.
+2. **Features** ✅: subjects (switch on the home screen), micro-lessons, Lecturas, Aprende y practica, Repaso, Mis palabras, Mezclado, Hoja de repaso, Lo que confundes, No entendí, borrar examen. Parked (`HOY_ENABLED`): Hoy, Mi examen (one per subject). Content: 17 topics in 2 subjects and 690 progress ids, kept by `tests/unit/`.
 3. **Tests:** next.
 
 ## Requirements
@@ -76,7 +76,7 @@ Netlify builds and deploys from GitHub (`fgomeza/Aprende`), configured by [netli
 | `src/app/(app)/` | Routes: `/`, `/[topic]`, `/[topic]/[activity]`, `/examen`, `/resultados`, `/repaso`, `/racha`, `/mision`, `/palabras` |
 | `src/app/globals.css` | Base styles (including the print layout for Hoja de repaso); newer rules go at the end |
 | `src/config.ts` | Learning tuning knobs, no UI: `STALE_DAYS` (when a topic says "🕒 Repasar") |
-| `src/lib/features.ts` | `PROFILES_ENABLED` (off). Supabase code is parked under `src/server/`, `src/app/perfiles/`, `supabase/` |
+| `src/lib/features.ts` | `PROFILES_ENABLED` (off). Supabase code is parked under `src/server/`, `src/app/perfiles/`, `supabase/`. `HOY_ENABLED` (off): Hoy and Mi examen; off, `/mision` goes home, `useMission()` is empty and Repaso de hoy is a home tile |
 | `public/contenido/<subject>.html` | Each subject's source of truth for content; served for the lessons' material links |
 | `tests/unit/` | Domain and store rules, content rules, and `progress-ids.test.ts` |
 | `tests/fixtures/progress-ids.json` | Every progress id ever saved. Ids may be added, never removed |

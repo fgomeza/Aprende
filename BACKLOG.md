@@ -20,6 +20,7 @@ Every item must still meet the **Requirements** in [README.md](README.md).
 | L4 | **Wrong-answer feedback explains the answer.** "Casi. Se llama condensación." only names it. Add the path and the heat, e.g. "💨➜💧, pierde calor". | P2 | S |
 | L7 | **Missions in Explorar**, e.g. "Haz que el agua hierva", "Congela el agua", with a ⭐ when done. No timers, nothing to lose. | P3 | S |
 | L8 | **Mark 0 °C and 100 °C on the Explorar slider** (`<datalist>` or labels), so the child links the change to the temperature. | P3 | S |
+| L9 | **Bring back Hoy and Mi examen.** Parked behind `HOY_ENABLED` in `src/lib/features.ts` (code, tests and saved `aprende.mision.*` data kept). Before turning it on: decide whether Aprende y practica should also follow Mi examen's topics, and whether the Repaso de hoy home tile stays next to Hoy's link. | P3 | S |
 
 ## Ease of use and accessibility (A)
 

@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useSyncExternalStore, type ReactNode } from 'react';
 import { getSubject, subjects, topicsOf, type SubjectInfo } from '@/content';
+import { HOY_ENABLED } from '@/lib/features';
 import { browserStores, type Catalog, type MissionStore, type Stores } from './stores';
 
 const Ctx = createContext<Stores | null>(null);
@@ -39,9 +40,18 @@ export function useSubjectId(): [string, (id: string) => void] {
   return [id, set];
 }
 
-/** The current subject's exam goal ("Mi examen"). */
+/** Stands in for the exam goal while HOY_ENABLED is off: no date, no topics, nothing saved. */
+const NO_MISSION: MissionStore = {
+  get: () => ({ date: '', topics: [] }),
+  set: () => ({ date: '', topics: [] }),
+  clear: () => {},
+  daysLeft: () => null,
+  topics: (all) => all,
+};
+
+/** The current subject's exam goal ("Mi examen"); empty while HOY_ENABLED is off (saved data is kept). */
 export function useMission(): MissionStore {
   const stores = useStores();
   const [s] = useSubject();
-  return stores.missions(s.id);
+  return HOY_ENABLED ? stores.missions(s.id) : NO_MISSION;
 }
