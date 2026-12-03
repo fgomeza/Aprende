@@ -579,6 +579,11 @@ button.tile {
   border-color: var(--main);
   box-shadow: 0 0 0 3px #f2a900;
 }
+.track li.answered {
+  background: var(--main);
+  border-color: var(--main);
+  color: #fff;
+}
 .track li.right {
   background: var(--ok);
   border-color: var(--ok);

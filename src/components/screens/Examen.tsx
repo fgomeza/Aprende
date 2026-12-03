@@ -1,6 +1,7 @@
 'use client';
 
 import { useReducer, useState } from 'react';
+import { EXAM_SHOW_RESULTS_WHILE_TAKING } from '@/config';
 import { build, MAX_QUESTIONS, maxFor, MIN_QUESTIONS, MIN_TOPICS, score, STEP } from '@/domain/exam';
 import { index } from '@/domain/quiz';
 import { subjectEvents, topicScores } from '@/domain/stats';
@@ -194,15 +195,18 @@ function Setup({
   );
 }
 
-type Mark = 'pending' | 'right' | 'wrong' | 'partial';
+type Mark = 'pending' | 'answered' | 'right' | 'wrong' | 'partial';
 const LABEL: Record<Mark, string> = {
   pending: 'sin responder',
+  answered: 'respondida',
   right: 'bien',
   wrong: 'mal',
   partial: 'la mitad',
 };
 
-// One question at a time, each asked once, with a row of circles under it.
+// One question at a time, each asked once, with a row of circles under it. The circles show
+// progress (answered or not); right/wrong/half only with EXAM_SHOW_RESULTS_WHILE_TAKING. Answers
+// are scored and saved the same either way.
 function Take({ onFinish }: { onFinish: () => void }) {
   const { progress } = useStores();
   const [, rerender] = useReducer((n: number) => n + 1, 0);
@@ -258,7 +262,15 @@ function Take({ onFinish }: { onFinish: () => void }) {
       <ol className="track" aria-label="Preguntas del examen">
         {x.items.map((_, k) => {
           const a = x.answers[k];
-          const mark: Mark = !a ? 'pending' : a.pts === a.max ? 'right' : a.pts ? 'partial' : 'wrong';
+          const mark: Mark = !a
+            ? 'pending'
+            : !EXAM_SHOW_RESULTS_WHILE_TAKING
+              ? 'answered'
+              : a.pts === a.max
+                ? 'right'
+                : a.pts
+                  ? 'partial'
+                  : 'wrong';
           const now = k === x.i && !a;
           return (
             <li
