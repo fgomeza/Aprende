@@ -16,7 +16,7 @@ Every change must keep these true:
 - **Phone, tablet and computer.** Everything works from 360px wide up, by touch, mouse and keyboard. Nothing depends on hover, and touch targets are at least 56px.
 - **Full screen.** The app installs to the home screen and opens without the browser's URL bar. In a browser tab, a corner button (`FullscreenToggle`) does the same where the browser allows it (Android, iPad; not iPhone). Installed, it updates silently: after a deploy, the next visit to the home screen reloads into the new version.
 - **Spanish.** All text the user sees or hears is in Spanish. Code and comments are in English.
-- **Ages 6-8.** One idea per screen, sentences of about 10 words, a kind tone. No timers, lives or lost points.
+- **Ages 6-8.** One idea per screen, sentences of about 10 words, a kind tone. No timers, lives or lost points (the one exception: the idle countdown that ends an abandoned Aprende y practica run).
 - **Read-aloud.** Instructions, questions and answer choices get a 🔊 button. It uses only Spanish voices installed on the device, and is hidden when there are none.
 - **Accessible.** Color is never the only signal, focus is visible, and animation respects `prefers-reduced-motion`.
 - **Private.** No accounts, analytics or third-party requests. Progress stays in the browser.
@@ -75,7 +75,8 @@ Netlify builds and deploys from GitHub (`fgomeza/Aprende`), configured by [netli
 | `src/components/screens/` | `HomeMenu` (subject switch, Aprende y practica tile + topics), `HoySection` (home), `Racha` (Aprende y practica, `RunList`), `Repaso`, `Mision`, `Palabras`, `Examen`, `ExamReport` (also "Practicar mis errores", "Borrar este examen"), `Resultados` |
 | `src/components/ui/` | `Line` (text + 🔊, can take focus), `LessonCards` (a micro-lesson's cards), `ReadingView` (a reading's text), `SubjectTag`, `Tile`, `TopicRows` (the shared topic list: stars and colored %, links or toggles), `Emoji`, `Back`, `GuardedBack` (Back that asks first under a leave guard), `ConfirmDialog`, `Screen`, `ClientOnly` |
 | `src/components/FullscreenToggle.tsx`, `src/app/manifest.ts` | Full screen: the corner button (hidden where the Fullscreen API is missing or when installed) and the web app manifest; icons in `public/` (`icon.svg`, PNGs rendered from it) |
-| `src/components/UpdateRoot.tsx`, `src/app/version.json/route.ts` | Silent updates: on coming back to the foreground, compares the deployed build id (`APP_BUILD_ID`, set in `next.config.ts`) with the running one, and reloads on the home screen only |
+| `src/components/UpdateRoot.tsx`, `src/app/version.json/route.ts`, `src/lib/update.ts` | Silent updates: on coming back to the foreground (or when a screen calls `requestUpdateCheck()`), compares the deployed build id (`APP_BUILD_ID`, set in `next.config.ts`) with the running one, and reloads on the home screen only |
+| `src/lib/idle.ts` | `useIdleCountdown()`: Aprende y practica's idle countdown (times in `domain/racha.ts`) |
 | `src/lib/speech.ts` | Read-aloud; `SpeechRoot` finds a voice and stops speech on every route change |
 | `src/app/(app)/` | Routes: `/`, `/[topic]`, `/[topic]/[activity]`, `/examen`, `/resultados`, `/repaso`, `/racha`, `/mision`, `/palabras` |
 | `src/app/globals.css` | Base styles (including the print layout for Hoja de repaso); newer rules go at the end |

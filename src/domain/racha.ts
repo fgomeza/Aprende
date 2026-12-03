@@ -291,3 +291,19 @@ export function answerRun(r: Run, ok: boolean): Run {
   if (pid) comeback.push({ pid, dueAt: answered + COMEBACK_GAP });
   return { ...r, answered, comeback };
 }
+
+// ---- Idle
+
+/** No activity this long during a run shows a countdown… */
+export const IDLE_WARN_MS = 24 * 60_000;
+/** …and this long ends the run, so a screen left open can't grow a streak forever. */
+export const IDLE_END_MS = 25 * 60_000;
+
+export type IdlePhase = { kind: 'active' } | { kind: 'warn'; secondsLeft: number } | { kind: 'end' };
+
+/** Where a run stands after `idleMs` without activity. */
+export function idlePhase(idleMs: number): IdlePhase {
+  if (idleMs >= IDLE_END_MS) return { kind: 'end' };
+  if (idleMs >= IDLE_WARN_MS) return { kind: 'warn', secondsLeft: Math.ceil((IDLE_END_MS - idleMs) / 1000) };
+  return { kind: 'active' };
+}

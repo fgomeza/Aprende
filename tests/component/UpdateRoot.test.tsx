@@ -1,6 +1,7 @@
 import { act, render } from '@testing-library/react';
 import { UpdateRoot } from '@/components/UpdateRoot';
 import { reload } from '@/lib/reload';
+import { requestUpdateCheck } from '@/lib/update';
 
 const nav = vi.hoisted(() => ({ path: '/' }));
 vi.mock('next/navigation', () => ({ usePathname: () => nav.path }));
@@ -58,5 +59,19 @@ describe('<UpdateRoot>', () => {
     render(<UpdateRoot />);
     await comeBack();
     expect(reload).not.toHaveBeenCalled();
+  });
+
+  it('checks when a screen asks, and still reloads only on the home screen', async () => {
+    deployed('new-build');
+    nav.path = '/racha';
+    const { rerender } = render(<UpdateRoot />);
+    await act(async () => {
+      requestUpdateCheck();
+    });
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(reload).not.toHaveBeenCalled();
+    nav.path = '/';
+    rerender(<UpdateRoot />);
+    expect(reload).toHaveBeenCalledTimes(1);
   });
 });

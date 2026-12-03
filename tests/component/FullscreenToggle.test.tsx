@@ -35,6 +35,9 @@ describe('<FullscreenToggle>', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Salir de pantalla completa' }));
     expect(exit).toHaveBeenCalled();
     await act(async () => {});
-    expect(screen.getByRole('button', { name: 'Pantalla completa' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: 'Pantalla completa' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
   });
 });

@@ -17,7 +17,9 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 const quizPids = (sub: string) =>
-  [...index().values()].filter((e) => e.topic === 'piel' && e.sub === sub && e.kind === 'quiz').map((e) => e.pid);
+  [...index().values()]
+    .filter((e) => e.topic === 'piel' && e.sub === sub && e.kind === 'quiz')
+    .map((e) => e.pid);
 
 /** Question text → its right option's text. */
 function answers() {
@@ -57,7 +59,17 @@ describe('<ExamReport> "Practicar mis errores"', () => {
   it('reads each subtopic first, can go back until answered, and reads again before a retry', () => {
     const [a1, a2] = quizPids('que-es');
     const [b1] = quizPids('tacto');
-    const missed = (pid: string) => ({ pid, kind: 'quiz' as const, topic: 'piel', pts: 0, max: 1, q: pid, given: '', answer: '', why: '' });
+    const missed = (pid: string) => ({
+      pid,
+      kind: 'quiz' as const,
+      topic: 'piel',
+      pts: 0,
+      max: 1,
+      q: pid,
+      given: '',
+      answer: '',
+      why: '',
+    });
     // Interleaved on purpose: the round regroups them by subtopic.
     const exam: SavedExam = {
       date: '2026-12-03',

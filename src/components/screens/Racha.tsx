@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useId, useRef, useState } from 'react';
 import { getTopic } from '@/content';
 import { fmtDate } from '@/domain/dates';
 import { index } from '@/domain/quiz';
@@ -18,7 +19,9 @@ import {
   type Run,
   type Unit,
 } from '@/domain/racha';
+import { useIdleCountdown } from '@/lib/idle';
 import { stopSpeech } from '@/lib/speech';
+import { requestUpdateCheck } from '@/lib/update';
 import { useLeaveGuard } from '@/state/leave-guard';
 import { useStores, useSubject } from '@/state/StoresContext';
 import type { RachaRun } from '@/state/stores';
@@ -36,6 +39,8 @@ import { Line } from '../ui/Line';
 // "Terminar" and "Inicio" ask first, so a stray tap doesn't end it. Until a question is answered,
 // "Volver a leer" shows its subtopic's material again, from the start; "¡A responder!" returns to it.
 // A breadcrumb (subject › topic › subtopic) names where the reading or question on screen comes from.
+// A run left alone ends: after 24 minutes with no taps, a one-minute countdown shows; if it runs out,
+// the app goes home (the run is already saved) and checks for an update, since no one is using it.
 export function Racha() {
   const [runKey, setRunKey] = useState(0);
   return <RunScreen key={runKey} onRestart={() => setRunKey((k) => k + 1)} />;
@@ -80,6 +85,13 @@ function RunScreen({ onRestart }: { onRestart: () => void }) {
     return p && { view: 'read', run: newRun(p.unit, p.queue), step: 0, answered: false };
   });
   const [confirming, setConfirming] = useState(false);
+  const router = useRouter();
+
+  const secondsLeft = useIdleCountdown(!!state && state.view !== 'end', () => {
+    stopSpeech();
+    router.push('/');
+    requestUpdateCheck();
+  });
 
   // Leaving mid-run ends it: "Inicio" asks first (see GuardedBack), as "Terminar" does.
   const streakNow = state?.run.streak ?? 0;
@@ -186,18 +198,22 @@ function RunScreen({ onRestart }: { onRestart: () => void }) {
           Terminar
         </button>
       </div>
-      {confirming && (
-        <ConfirmDialog
-          title="¿Terminar tu racha?"
-          text={endText}
-          stay="Seguir aprendiendo"
-          leave="Sí, terminar"
-          onStay={() => setConfirming(false)}
-          onLeave={() => {
-            setConfirming(false);
-            go({ ...state, view: 'end' });
-          }}
-        />
+      {secondsLeft !== null ? (
+        <IdleNotice secondsLeft={secondsLeft} />
+      ) : (
+        confirming && (
+          <ConfirmDialog
+            title="¿Terminar tu racha?"
+            text={endText}
+            stay="Seguir aprendiendo"
+            leave="Sí, terminar"
+            onStay={() => setConfirming(false)}
+            onLeave={() => {
+              setConfirming(false);
+              go({ ...state, view: 'end' });
+            }}
+          />
+        )
       )}
       <Crumbs
         subject={`${subject.emoji} ${subject.label}`}
@@ -208,6 +224,36 @@ function RunScreen({ onRestart }: { onRestart: () => void }) {
         {body}
       </div>
     </>
+  );
+}
+
+// The idle countdown. Any tap or key (this button too) counts as activity, which closes it.
+function IdleNotice({ secondsLeft }: { secondsLeft: number }) {
+  const id = useId();
+  const ref = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    ref.current?.focus();
+  }, []);
+  return (
+    <div className="confirm-backdrop">
+      <div
+        className="confirm"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby={`${id}-t`}
+        aria-describedby={`${id}-d`}
+      >
+        <h2 id={`${id}-t`}>¿Sigues ahí?</h2>
+        <p id={`${id}-d`}>
+          Tu racha terminará en {secondsLeft} {secondsLeft === 1 ? 'segundo' : 'segundos'}.
+        </p>
+        <div className="confirm-actions">
+          <button ref={ref} type="button" className="big">
+            Seguir aprendiendo
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }
 

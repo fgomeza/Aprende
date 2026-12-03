@@ -14,7 +14,7 @@ describe('repeat', () => {
 
   it('shuffles the order', () => {
     let s = 1;
-    const rng = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+    const rng = () => (s = (s * 16807) % 2147483647) / 2147483647;
     const order = repeat({ answers } as never, rng).map((e) => e.pid);
     expect(order).not.toEqual(items.map((e) => e.pid));
   });

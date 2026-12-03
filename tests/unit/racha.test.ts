@@ -3,6 +3,9 @@ import { index } from '@/domain/quiz';
 import {
   answerRun,
   COMEBACK_GAP,
+  IDLE_END_MS,
+  IDLE_WARN_MS,
+  idlePhase,
   newRun,
   nextUnit,
   QW,
@@ -224,5 +227,20 @@ describe('a run', () => {
 
   it('a subtopic with nothing left returns null (time for a new one)', () => {
     expect(takeNext(newRun(queEs, []))).toBeNull();
+  });
+});
+
+describe('idlePhase', () => {
+  const min = 60_000;
+  it('is active for under 24 minutes, counts down the 25th, then ends', () => {
+    expect(IDLE_WARN_MS).toBe(24 * min);
+    expect(IDLE_END_MS).toBe(25 * min);
+    expect(idlePhase(0)).toEqual({ kind: 'active' });
+    expect(idlePhase(24 * min - 1)).toEqual({ kind: 'active' });
+    expect(idlePhase(24 * min)).toEqual({ kind: 'warn', secondsLeft: 60 });
+    expect(idlePhase(24.5 * min)).toEqual({ kind: 'warn', secondsLeft: 30 });
+    expect(idlePhase(25 * min - 1)).toEqual({ kind: 'warn', secondsLeft: 1 });
+    expect(idlePhase(25 * min)).toEqual({ kind: 'end' });
+    expect(idlePhase(10 * 60 * min)).toEqual({ kind: 'end' });
   });
 });

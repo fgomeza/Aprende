@@ -51,7 +51,17 @@ describe('<Examen> taking it', () => {
       topics,
       items,
       answers: [
-        { pid: e.pid, kind: e.kind, topic: e.topic, pts: 0, max: e.max, q: 'q', given: 'g', answer: 'a', why: '' },
+        {
+          pid: e.pid,
+          kind: e.kind,
+          topic: e.topic,
+          pts: 0,
+          max: e.max,
+          q: 'q',
+          given: 'g',
+          answer: 'a',
+          why: '',
+        },
       ],
       i: 1,
     });
@@ -61,7 +71,9 @@ describe('<Examen> taking it', () => {
       </StoresProvider>,
     );
     fireEvent.click(screen.getByRole('button', { name: /Continuar mi examen/ }));
-    const circles = within(screen.getByRole('list', { name: 'Preguntas del examen' })).getAllByRole('listitem');
+    const circles = within(screen.getByRole('list', { name: 'Preguntas del examen' })).getAllByRole(
+      'listitem',
+    );
     expect(circles[0]).toHaveClass('answered');
     expect(circles[0]).not.toHaveClass('wrong');
     expect(circles[0]).toHaveAttribute('aria-label', 'Pregunta 1: respondida');

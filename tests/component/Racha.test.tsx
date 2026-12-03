@@ -1,20 +1,27 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { Racha } from '@/components/screens/Racha';
 import { HomeMenu } from '@/components/screens/HomeMenu';
 import { getTopic } from '@/content';
 import { index } from '@/domain/quiz';
 import { StoresProvider } from '@/state/StoresContext';
 import { createStores } from '@/state/stores';
+import { requestUpdateCheck } from '@/lib/update';
 
-// "No entendí" uses the router, which isn't mounted in tests.
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push: () => {} }) }));
+// "No entendí" and the idle timeout use the router, which isn't mounted in tests.
+const push = vi.hoisted(() => vi.fn());
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
+vi.mock('@/lib/update', () => ({ requestUpdateCheck: vi.fn() }));
 
 // With Math.random fixed at 0 every pick is the first candidate and every shuffle is the same, so
 // a question's right option can be worked out from its index entry.
 beforeEach(() => {
   vi.spyOn(Math, 'random').mockReturnValue(0);
 });
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  push.mockClear();
+  vi.mocked(requestUpdateCheck).mockClear();
+});
 
 function setup() {
   const stores = createStores(null, { subjects: ['ciencias'], topicsOf: () => null });
@@ -168,5 +175,62 @@ describe('<HomeMenu> racha tile', () => {
       </StoresProvider>,
     );
     expect(screen.getByText(/Tu récord: 12/)).toBeInTheDocument();
+  });
+});
+
+describe('<Racha> left alone', () => {
+  const MIN = 60_000;
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+  const wait = (ms: number) =>
+    act(() => {
+      vi.advanceTimersByTime(ms);
+    });
+  const notice = () => screen.queryByRole('alertdialog', { name: '¿Sigues ahí?' });
+
+  it('counts down after 24 idle minutes; a tap keeps the run', () => {
+    setup();
+    wait(24 * MIN - 1000);
+    expect(notice()).toBeNull();
+    wait(1000);
+    expect(notice()!.textContent).toContain('Tu racha terminará en 60 segundos.');
+    wait(30_000);
+    expect(notice()!.textContent).toContain('en 30 segundos');
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'Seguir aprendiendo' }));
+    expect(notice()).toBeNull();
+    wait(24 * MIN - 1000);
+    expect(notice()).toBeNull();
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it('after the minute, goes home and checks for an update', () => {
+    setup();
+    wait(25 * MIN);
+    expect(push).toHaveBeenCalledWith('/');
+    expect(requestUpdateCheck).toHaveBeenCalledTimes(1);
+    wait(30 * MIN);
+    expect(push).toHaveBeenCalledTimes(1);
+  });
+
+  it('ends at once when the app comes back after a long pause', () => {
+    setup();
+    act(() => {
+      vi.setSystemTime(Date.now() + 3 * 60 * MIN);
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    expect(push).toHaveBeenCalledWith('/');
+  });
+
+  it('does nothing once the run has ended', () => {
+    setup();
+    fireEvent.click(screen.getByRole('button', { name: 'Terminar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sí, terminar' }));
+    wait(30 * MIN);
+    expect(notice()).toBeNull();
+    expect(push).not.toHaveBeenCalled();
   });
 });
