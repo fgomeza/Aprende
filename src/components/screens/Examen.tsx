@@ -2,7 +2,8 @@
 
 import { useReducer, useState } from 'react';
 import { EXAM_SHOW_RESULTS_WHILE_TAKING } from '@/config';
-import { build, MAX_QUESTIONS, maxFor, MIN_QUESTIONS, MIN_TOPICS, score, STEP } from '@/domain/exam';
+import { build, MAX_QUESTIONS, maxFor, MIN_QUESTIONS, MIN_TOPICS, repeat, score, STEP } from '@/domain/exam';
+import type { PoolEntry } from '@/domain/quiz';
 import { index } from '@/domain/quiz';
 import { subjectEvents, topicScores } from '@/domain/stats';
 import type { SavedExam } from '@/domain/types';
@@ -35,6 +36,18 @@ export function Examen() {
   const [subject] = useSubject();
   const [view, setView] = useState<View>({ kind: 'setup' });
 
+  function start(topics: string[], items: PoolEntry[]) {
+    startSession({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      subject: subject.id,
+      topics,
+      items,
+      answers: [],
+      i: 0,
+    });
+    setView({ kind: 'take' });
+  }
+
   function take() {
     const x = examSession.current;
     if (!x) return;
@@ -64,24 +77,21 @@ export function Examen() {
   }
 
   if (view.kind === 'report') {
-    return <ExamReport exam={view.exam} onAnother={() => setView({ kind: 'setup' })} />;
+    const exam = view.exam;
+    return (
+      <ExamReport
+        exam={exam}
+        onAnother={() => setView({ kind: 'setup' })}
+        onRepeat={() => start(exam.topics, repeat(exam))}
+      />
+    );
   }
   if (view.kind === 'take' && examSession.current) {
     return <Take onFinish={finish} />;
   }
   return (
     <Setup
-      onStart={(ids, count) => {
-        startSession({
-          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-          subject: subject.id,
-          topics: ids,
-          items: build(ids, count, progress),
-          answers: [],
-          i: 0,
-        });
-        setView({ kind: 'take' });
-      }}
+      onStart={(ids, count) => start(ids, build(ids, count, progress))}
       onContinue={take}
     />
   );

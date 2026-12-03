@@ -1,8 +1,8 @@
 // Exam building and scoring. No DOM.
 import { getTopic } from '@/content';
-import { pickRound, pool, type PoolEntry } from './quiz';
+import { index, pickRound, pool, type PoolEntry } from './quiz';
 import { shuffle, type Rng } from './random';
-import type { ExamAnswer, ProgressReader } from './types';
+import type { ExamAnswer, ProgressReader, SavedExam } from './types';
 
 export const MIN_QUESTIONS = 20;
 export const MIN_TOPICS = 2;
@@ -55,6 +55,20 @@ export function build(
     ps.flatMap((p, i) => pickRound(p, counts[i]!, progress, rng)),
     rng,
   );
+}
+
+/**
+ * The same questions as a finished exam, in a new order, to try again for a better nota. Options
+ * reshuffle when each is shown. Questions no longer in the content are skipped.
+ */
+export function repeat(exam: Pick<SavedExam, 'answers'>, rng: Rng = Math.random): PoolEntry[] {
+  const idx = index(rng);
+  const out: PoolEntry[] = [];
+  for (const a of exam.answers) {
+    const e = idx.get(a.pid);
+    if (e && !out.includes(e)) out.push(e);
+  }
+  return shuffle(out, rng);
 }
 
 /** Ordenar gives 2 points with no wrong taps, 1 with one, 0 with more (see AskOrder). */

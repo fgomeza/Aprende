@@ -69,3 +69,40 @@ describe('<Examen> taking it', () => {
     expect(circles[1]).toHaveClass('pending', 'now');
   });
 });
+
+describe('<Examen> report', () => {
+  it('repeats the same exam, reshuffled', () => {
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    const stores = createStores(null, { subjects: ['ciencias'], topicsOf: () => null });
+    const topics = ['piel', 'salud'];
+    const items = build(topics, 20, stores.progress);
+    // Every question answered, on the last one: continuing finishes it.
+    startSession({
+      id: 'x',
+      subject: 'ciencias',
+      topics,
+      items,
+      answers: items.map((e) => ({
+        pid: e.pid,
+        kind: e.kind,
+        topic: e.topic,
+        pts: 0,
+        max: e.max,
+        q: 'q',
+        given: 'g',
+        answer: 'a',
+        why: '',
+      })),
+      i: items.length - 1,
+    });
+    render(
+      <StoresProvider stores={stores}>
+        <Examen />
+      </StoresProvider>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Continuar mi examen/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Repetir este examen' }));
+    expect(screen.getByText(`Pregunta 1 de ${items.length}`)).toBeInTheDocument();
+    expect(stores.history.exams()).toHaveLength(1);
+  });
+});

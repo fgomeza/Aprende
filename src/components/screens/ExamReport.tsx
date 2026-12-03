@@ -20,11 +20,14 @@ export function ExamReport({
   exam,
   back,
   onAnother,
+  onRepeat,
   onDelete,
 }: {
   exam: SavedExam;
   back?: ReportBack;
   onAnother: () => void;
+  /** Adds "Repetir este examen": the same questions, reshuffled. */
+  onRepeat?: () => void;
   /** Adds "Borrar este examen" (from Mis resultados); called after the exam is deleted. */
   onDelete?: () => void;
 }) {
@@ -35,6 +38,7 @@ export function ExamReport({
       exam={exam}
       back={back}
       onAnother={onAnother}
+      onRepeat={onRepeat}
       onDelete={onDelete}
       onPractice={() => {
         const entries = missedEntries(exam);
@@ -64,12 +68,14 @@ function Report({
   exam,
   back,
   onAnother,
+  onRepeat,
   onPractice,
   onDelete,
 }: {
   exam: SavedExam;
   back?: ReportBack;
   onAnother: () => void;
+  onRepeat?: () => void;
   onPractice: () => void;
   onDelete?: () => void;
 }) {
@@ -165,6 +171,11 @@ function Report({
         {missed && (
           <button type="button" className="big" onClick={onPractice}>
             Practicar mis errores
+          </button>
+        )}
+        {onRepeat && (
+          <button type="button" className={missed ? 'big plain' : 'big'} onClick={onRepeat}>
+            Repetir este examen
           </button>
         )}
         <button type="button" className="big plain" onClick={onAnother}>
