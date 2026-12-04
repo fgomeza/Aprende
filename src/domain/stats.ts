@@ -1,7 +1,7 @@
 // Aggregation for Mis resultados. No DOM. Events come from the history store; `index` is
 // quiz.index() (pid → { topic, sub, kind, label }). Unknown pids are skipped.
 import { STALE_DAYS } from '@/config';
-import { daysBetween } from './dates';
+import { addDays, daysBetween, isoDay } from './dates';
 import { PASS } from './exam';
 import type { PoolEntry } from './quiz';
 import type { AnswerEvent } from './types';
@@ -229,6 +229,102 @@ export function topicScores(
     out[id] = { pct: answered && total ? Math.round((100 * got) / total) : null, stale };
   }
   return out;
+}
+
+// ---- "¿Cuánto mejoré?": topic scores at the start of a period vs now
+
+/** Local midnight of `day` (YYYY-MM-DD), in epoch seconds. */
+export function dayStart(day: string): number {
+  return Math.floor(new Date(`${day}T00:00:00`).getTime() / 1000);
+}
+
+/**
+ * When an answer was given, in epoch seconds: its `at`, or for answers logged before times were
+ * kept, the midnight starting its day (so they are inside "Hoy" but before "30 min").
+ */
+export function eventTime(e: AnswerEvent): number {
+  return e.length === 7 ? e[6] : dayStart(e[0]);
+}
+
+export const PERIODS = [
+  ['30m', '30 min'],
+  ['1h', '1 hora'],
+  ['3h', '3 horas'],
+  ['hoy', 'Hoy'],
+  ['3d', '3 días'],
+  ['7d', '1 semana'],
+  ['30d', '1 mes'],
+] as const;
+export type Period = (typeof PERIODS)[number][0];
+
+/**
+ * Where `period` starts, in epoch seconds, `now` included: minutes and hours count back from `now`;
+ * days are calendar days ("Hoy" = since midnight, "3 días" = today and the 2 days before).
+ */
+export function periodStart(period: Period, now: number): number {
+  const back = { '30m': 1800, '1h': 3600, '3h': 3 * 3600 } as const;
+  const days = { hoy: 0, '3d': 2, '7d': 6, '30d': 29 } as const;
+  if (period in back) return now - back[period as keyof typeof back];
+  return dayStart(addDays(isoDay(new Date(now * 1000)), -days[period as keyof typeof days]));
+}
+
+export type TopicChange = { id: string; before: number; now: number; answers: Tally };
+export type Improvement = { answers: Tally; topics: TopicChange[] };
+
+/**
+ * For the topics in `topicIds` answered at or after `since` (epoch seconds): the topic score
+ * (`topicScores`) with only the answers before `since`, 0 when there were none (material never
+ * practiced counts as 0), and with every answer. Biggest gain first. `answers`: those in the period.
+ */
+export function improvement(
+  events: AnswerEvent[],
+  index: ReadonlyMap<string, PoolEntry>,
+  topicIds: readonly string[],
+  since: number,
+): Improvement {
+  const ids = new Set(topicIds);
+  const all = tally();
+  const per = new Map<string, Tally>();
+  const before: AnswerEvent[] = [];
+  for (const e of events) {
+    if (eventTime(e) < since) {
+      before.push(e);
+      continue;
+    }
+    const topic = index.get(e[1])?.topic;
+    if (!topic || !ids.has(topic)) continue;
+    const ok = e[2] === 1;
+    add(all, ok);
+    let t = per.get(topic);
+    if (!t) per.set(topic, (t = tally()));
+    add(t, ok);
+  }
+  const changed = topicIds.filter((id) => per.has(id));
+  // The day passed in only drives the stale flag, which isn't used here.
+  const day = isoDay(new Date(since * 1000));
+  const was = topicScores(before, index, changed, day);
+  const is = topicScores(events, index, changed, day);
+  const topics = changed
+    .map((id) => ({ id, before: was[id]?.pct ?? 0, now: is[id]?.pct ?? 0, answers: per.get(id)! }))
+    .sort((a, b) => b.now - b.before - (a.now - a.before));
+  return { answers: all, topics };
+}
+
+/**
+ * The period ¿Cuánto mejoré? opens on: "Hoy" when it has answers, else the first longer period that
+ * has some (shorter ones can't when Hoy has none), else "Hoy".
+ */
+export function defaultPeriod(
+  events: AnswerEvent[],
+  index: ReadonlyMap<string, PoolEntry>,
+  topicIds: readonly string[],
+  now: number,
+): Period {
+  const ids = PERIODS.map((p) => p[0]);
+  for (const p of ids.slice(ids.indexOf('hoy'))) {
+    if (improvement(events, index, topicIds, periodStart(p, now)).answers.total) return p;
+  }
+  return 'hoy';
 }
 
 // ---- "Lo que confundes"

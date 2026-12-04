@@ -1491,3 +1491,75 @@ input.date {
     margin-right: 64px;
   }
 }
+
+/* Mis resultados › ¿Cuánto mejoré?: period buttons, then each topic's score before → now. */
+.periods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.period {
+  min-height: 56px;
+  padding: 6px 14px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  font: inherit;
+  font-weight: bold;
+  color: inherit;
+  cursor: pointer;
+}
+.period[aria-pressed='true'] {
+  border-color: var(--main);
+  background: #e4eefb;
+  color: var(--main);
+}
+.gain-row {
+  flex-wrap: wrap;
+  padding-block: 8px;
+}
+.gain {
+  font-weight: bold;
+  white-space: nowrap;
+}
+.gain.up {
+  color: var(--ok);
+}
+.gain.down {
+  color: var(--bad);
+}
+.gain-line {
+  flex-basis: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.gain-bar {
+  position: relative;
+  flex: 1;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.gain-bar > span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.gain-bar .was {
+  left: 0;
+  background: var(--idle);
+}
+.gain-bar .up {
+  background: var(--ok);
+}
+.gain-bar .down {
+  background: repeating-linear-gradient(45deg, var(--bad-bg) 0 4px, var(--bad) 4px 6px);
+}
+.gain-pct {
+  white-space: nowrap;
+  font-size: 0.9em;
+}

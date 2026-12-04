@@ -30,7 +30,7 @@ import { Line } from '../ui/Line';
 import { StatusChip } from '../ui/StatusChip';
 import { SubjectTag } from '../ui/SubjectTag';
 import { Tile } from '../ui/Tile';
-import { TopicRows } from '../ui/TopicRows';
+import { Improvement } from '../ui/Improvement';
 import { ExamReport } from './ExamReport';
 import { RunList } from './Racha';
 import { Uso } from './Uso';
@@ -44,7 +44,8 @@ const pctText = (t: Tally | undefined) => {
 };
 const ratio = (t: Tally | undefined) => (t && t.total ? `${t.right} de ${t.total} (${pct(t)} %)` : '—');
 
-// Mis resultados, for the current subject only: the top is for the child (stars per topic, what to practice, what they know);
+// Mis resultados, for the current subject only: the top is for the child (how each topic's score changed over a period,
+// what to practice, what they know);
 // then exams (chart + list, each opens its report); then a collapsed detail for adults.
 export function Resultados() {
   const router = useRouter();
@@ -136,8 +137,8 @@ export function Resultados() {
       {header}
 
       {/* 1. For the child */}
-      <Line as="h2" text="¿Cómo voy?" />
-      <TopicRows topics={topics} scores={scores} label="Temas" />
+      <Line as="h2" text="¿Cuánto mejoré?" />
+      <Improvement topics={topics} events={events} index={idx} now={history.now()} />
 
       <Line as="h2" text="Practica esto" />
       {weak.length ? (

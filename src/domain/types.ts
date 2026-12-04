@@ -10,14 +10,16 @@ export type ProgressReader = { get(pid: string): ItemProgress };
 export type Source = 'p' | 'e';
 
 /**
- * Dated answer (localStorage `aprende.log.v1` entries): [date, pid, ok 0/1, src, given?, exam?].
- * `given` is the id of the wrong option picked ('' when absent but `exam` is set); `exam` is the id
- * of the exam the answer belongs to. Older 4-field entries stay valid.
+ * Dated answer (localStorage `aprende.log.v1` entries): [date, pid, ok 0/1, src, given?, exam?, at?].
+ * `given` is the id of the wrong option picked ('' when absent but a later field is set); `exam` is
+ * the id of the exam the answer belongs to ('' when none but `at` is set); `at`, when it was
+ * answered, in epoch seconds. New entries have all 7 fields; older 4-, 5- and 6-field ones stay valid.
  */
 export type AnswerEvent =
   | [date: string, pid: string, ok: 0 | 1, src: Source]
   | [date: string, pid: string, ok: 0 | 1, src: Source, given: string]
-  | [date: string, pid: string, ok: 0 | 1, src: Source, given: string, exam: string];
+  | [date: string, pid: string, ok: 0 | 1, src: Source, given: string, exam: string]
+  | [date: string, pid: string, ok: 0 | 1, src: Source, given: string, exam: string, at: number];
 
 /** "No entendí": [date, topic, sub, pid] (pid '' on lesson cards). */
 export type Doubt = [date: string, topic: string, sub: string, pid: string];

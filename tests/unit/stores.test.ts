@@ -22,9 +22,34 @@ describe('history: confusions data', () => {
     const h = createHistory(null);
     h.log('x', false, 'p', 'b');
     h.log('x', true, 'p', 'b');
-    expect(h.events()[0]).toHaveLength(5);
     expect(h.events()[0]![4]).toBe('b');
-    expect(h.events()[1]).toHaveLength(4);
+    expect(h.events()[1]![4]).toBe('');
+  });
+  it('dates every answer and stamps it with the time, in epoch seconds', () => {
+    let ms = new Date(2026, 11, 3, 23, 59, 30).getTime();
+    const h = createHistory(null, () => ms);
+    h.log('x', true, 'p');
+    ms += 60_000; // past midnight
+    h.log('x', false, 'e', 'b', 'ex1');
+    const [a, b] = h.events();
+    expect(a).toEqual(['2026-12-03', 'x', 1, 'p', '', '', Math.floor(ms / 1000) - 60]);
+    expect(b).toEqual(['2026-12-04', 'x', 0, 'e', 'b', 'ex1', Math.floor(ms / 1000)]);
+    expect(h.now()).toBe(Math.floor(ms / 1000));
+  });
+  it('7-field logs load; a bad time is dropped', () => {
+    const s = fakeStore({
+      [KEYS.log]: JSON.stringify({
+        v: 1,
+        e: [
+          ['2026-01-01', 'x', 0, 'p', '', '', 1767254400],
+          ['2026-01-01', 'x', 0, 'p', '', '', '1767254400'],
+          ['2026-01-01', 'x', 0, 'p', '', '', -1],
+          ['2026-01-01', 'x', 0, 'p', '', '', 1.5],
+          ['2026-01-01', 'x', 0, 'p', '', '', 1, 'extra'],
+        ],
+      }),
+    });
+    expect(createHistory(s).events()).toEqual([['2026-01-01', 'x', 0, 'p', '', '', 1767254400]]);
   });
   it('old 4-field logs stay valid; a non-string extra is dropped', () => {
     const s = fakeStore({
@@ -70,7 +95,7 @@ describe('history: deleting an exam', () => {
     };
     h.saveExam(exA as never);
     h.saveExam(exB as never);
-    expect(h.events()[1]).toHaveLength(6);
+    expect(h.events()[1]).toHaveLength(7);
     expect(h.events()[2]![4]).toBe('');
     expect(h.events()[2]![5]).toBe('ex1');
 

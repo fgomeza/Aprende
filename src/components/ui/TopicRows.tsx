@@ -7,7 +7,7 @@ export type TopicRow = { id: string; title: string; emoji: string };
 
 const starText = (n: number) => '★'.repeat(n) + '☆'.repeat(3 - n);
 
-// The topic list every screen uses (Home, Mis resultados › ¿Cómo voy?, Examen, …): one row per
+// The topic list every screen uses (Home, Examen, …): one row per
 // topic with emoji, title, stars and the expected exam grade (`scores[id]`, from `topicScores`; null
 // when there are no answers yet), the % colored by `grade`, and "🕒 Repasar" when part of it wasn't
 // practiced for a while. 🔊 beside each. Rows link to the topic; with `onToggle`

@@ -16,6 +16,8 @@ export interface ProgressStore extends ProgressReader {
 /** Dated answer log, saved exams and "No entendí", for Mis resultados and Hoy. */
 export interface HistoryStore {
   today(): string;
+  /** Epoch seconds, the clock of `log`'s `at` (and of the usage marks). */
+  now(): number;
   log(pid: string, ok: boolean, src?: Source, given?: string, exam?: string): void;
   events(): AnswerEvent[];
   /** Returns false (and saves nothing) when the exam is invalid. */
@@ -139,13 +141,14 @@ export function validEvent(e: unknown): e is AnswerEvent {
   return (
     Array.isArray(e) &&
     e.length >= 4 &&
-    e.length <= 6 &&
+    e.length <= 7 &&
     typeof e[0] === 'string' &&
     DAY_RE.test(e[0]) &&
     typeof e[1] === 'string' &&
     (e[2] === 0 || e[2] === 1) &&
     (e[3] === 'p' || e[3] === 'e') &&
-    e.slice(4).every((x) => typeof x === 'string')
+    e.slice(4, 6).every((x) => typeof x === 'string') &&
+    (e.length < 7 || (Number.isInteger(e[6]) && (e[6] as number) > 0))
   );
 }
 
@@ -179,7 +182,8 @@ export function validDoubt(d: unknown): d is Doubt {
   );
 }
 
-export function createHistory(store: KeyValue): HistoryStore {
+/** `now`: tests. */
+export function createHistory(store: KeyValue, now: () => number = Date.now): HistoryStore {
   let events: AnswerEvent[] = [];
   let exams: SavedExam[] = [];
   let doubts: Doubt[] = [];
@@ -197,12 +201,21 @@ export function createHistory(store: KeyValue): HistoryStore {
   }
   return {
     today: () => isoDay(),
+    now: () => Math.floor(now() / 1000),
     log(pid, ok, src, given, exam) {
-      const e: (string | number)[] = [isoDay(), pid, ok ? 1 : 0, src === 'e' ? 'e' : 'p'];
+      const ms = now();
       const g = !ok && typeof given === 'string' && given ? given : '';
-      if (typeof exam === 'string' && exam) e.push(g, exam);
-      else if (g) e.push(g);
-      events.push(e as AnswerEvent);
+      const x = typeof exam === 'string' ? exam : '';
+      const e: AnswerEvent = [
+        isoDay(new Date(ms)),
+        pid,
+        ok ? 1 : 0,
+        src === 'e' ? 'e' : 'p',
+        g,
+        x,
+        Math.floor(ms / 1000),
+      ];
+      events.push(e);
       if (events.length > LIMITS.events) events = events.slice(-LIMITS.events);
       write(store, KEYS.log, { v: 1, e: events });
     },
@@ -487,7 +500,7 @@ export const ANY_CATALOG: Catalog = { subjects: [LEGACY_MISSION_SUBJECT], topics
 
 /** All stores over one backing store (localStorage in the app, null in tests). */
 export function createStores(store: KeyValue, catalog: Catalog = ANY_CATALOG, now?: () => number): Stores {
-  const history = createHistory(store);
+  const history = createHistory(store, now);
   const review = createReview(store);
   const usage = createUsage(store, now);
   const missions = new Map<string, MissionStore>();
