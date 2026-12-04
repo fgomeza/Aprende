@@ -1,8 +1,8 @@
 # Educación para el Hogar: notas para padres, administradores y desarrolladores
 
-Este documento acompaña a [`public/contenido/hogar.html`](../public/contenido/hogar.html), el material de Educación para el Hogar (en la app, **Hogar**) escrito para el estudiante. Aquí va lo que **no** es para el niño: de dónde salió el material, qué se corrigió, qué errores conviene vigilar en casa y cómo podría entrar Hogar en la app, con actividades que se parecen a las de clase. Al final hay un banco de preguntas para el futuro.
+Este documento acompaña a [`public/contenido/hogar.html`](../public/contenido/hogar.html), el material de Educación para el Hogar (en la app, **Hogar**) escrito para el estudiante. Aquí va lo que **no** es para el niño: de dónde salió el material, qué se corrigió, qué errores conviene vigilar en casa y cómo entró Hogar en la app, con actividades que se parecen a las de clase. Al final está el banco de preguntas del que salieron las de la app.
 
-> Hogar todavía **no está en la app**. `hogar.html` está listo para ser su fuente de verdad, como `ciencias.html` y `espanol.html` (ver [spec.md](spec.md)). La sección 4 propone la materia, sus temas y las actividades nuevas.
+> Hogar **ya está en la app** (materia `hogar`, 4 temas en `src/content/topics/hogar/`). `hogar.html` es su fuente de verdad, como `ciencias.html` y `espanol.html` (ver [spec.md](spec.md)). La sección 4 explica la materia, sus temas y las actividades nuevas; "Cómo quedó" al final de esa sección dice en qué se apartó de esta propuesta.
 
 ---
 
@@ -47,7 +47,7 @@ Las profesiones **no están en el temario del I semestre**. Vienen de hojas post
 10. **Coherencia con Ciencias.** `ciencias.html › #alimentos-calidad` dice que los alimentos pierden calidad cuando "no se refrigeran alimentos como la carne, el pollo y la leche". Hogar dice lo mismo con otras palabras: carne al congelador, leche al refrigerador.
 11. **Profesiones con nombre doble.** Las hojas usan "Médico/a" y "doctor", "Docente", "maestra" y "profesora". El material los pone juntos ("Docente (maestra, profesor)"). En la app, aceptar el nombre de la hoja en las preguntas y no poner dos sinónimos como opciones.
 12. **"Agricultor" vs "jardinero".** Los rompecabezas tienen un jardinero (pala, regadera, carretillo, manguera) que el niño podría llamar agricultor. El material los separa: el agricultor **siembra y cosecha alimentos** y el jardinero **cuida plantas y jardines**.
-13. **Contenido añadido**, que no estaba en las fotos: los colores morado y café y sus ejemplos; la tabla "Me fijo en… buen estado / dañado"; la alacena con ejemplos (la prueba la pregunta, pero ninguna hoja la explica); la fecha de vencimiento; los alimentos que se comen solo cocinados (lo pide la respuesta corta, sin hoja de teoría); qué es cada problema de salud y sus síntomas; los servidores de la comunidad; la columna de herramientas, que combina los rompecabezas.
+13. **Contenido añadido**, que no estaba en las fotos: la fila del banano en el cuadro "Cómo describir un alimento" (amarillo, dulce, mediano: los tres datos ya estaban en el material; la usa la Ficha del alimento); los colores morado y café y sus ejemplos; la tabla "Me fijo en… buen estado / dañado"; la alacena con ejemplos (la prueba la pregunta, pero ninguna hoja la explica); la fecha de vencimiento; los alimentos que se comen solo cocinados (lo pide la respuesta corta, sin hoja de teoría); qué es cada problema de salud y sus síntomas; los servidores de la comunidad; la columna de herramientas, que combina los rompecabezas.
 
 ---
 
@@ -156,17 +156,32 @@ Un `SortSet` con dos grupos (en buen estado / dañado) y señales como ejemplos:
 - **Escribir con letras sueltas** ("L _ CH _ G A"): se puede hacer con `Q.spell` + `Q.cat` de letras, como en Español, pero aporta poco a Hogar. Mejor usar Ordenar sílabas.
 - **Fotos de alimentos:** la regla de la app es que las respuestas no llevan dibujo. El dibujo del refrigerador es de **lugares**, no de respuestas, y por eso sí puede usarse.
 
+### Cómo quedó (diciembre de 2026)
+
+Todo lo anterior está hecho. Las tarjetas siguen la regla nueva (backlog L11): un párrafo, lista o tabla del material por tarjeta, hasta 8 por lección. Diferencias con la propuesta:
+
+- **Respuesta corta** se pregunta sin opciones en **toda** la práctica (Recordar, Mezclado, Conocer, Aprende y practica, Repaso, Practicar mis errores), no solo en Repaso. En el Examen es opción múltiple. Son cuatro: las tres características, el otro nombre del ácido fólico, alimentos del congelador y alimentos que se comen solo cocinados.
+- **El refrigerador:** el 🔊 de cada zona lee **solo su nombre**. Leer lo que guarda daría la respuesta. La leche **no** está en esta actividad, porque el material la pone en dos lugares (lácteos, en el estante central, y bebidas, en la puerta). Igual que el yogur.
+- **¿Congelador, refrigerador o alacena?** no usa la carne: la lámina la pone en el congelador y la tabla de la alacena, en el refrigerador.
+- **Ordenar sílabas:** *profesora* se cambió por *docente* (do-cen-te), porque el material dice "Docente (maestra, profesor)". El título de cada secuencia es la pista ("Sílabas: cuida y protege a la comunidad"), nunca la palabra.
+- **Une con una línea:** tres juegos (qué hace, herramientas, dónde trabaja). Quedan fuera las parejas en que dos respuestas sirven: la enfermera en "qué hace", porque también cuida la salud de las personas, y el chef en "dónde trabaja", porque el mesero también trabaja en el restaurante. Las preguntas del banco "¿Qué hace el médico?", "¿Qué hace el bombero?" y "¿Dónde trabaja…?" salen de las parejas.
+- **Ficha del alimento:** limón, café, helado, sándwich, sandía, uva y banano. La piña no se usa, porque el material no dice su sabor (solo "piña verde: ácido"). Las preguntas del banco sobre sabor y tamaño de esos alimentos son las filas de la ficha.
+- **"0 °C y 4 °C"** se lee como lo diga la voz del dispositivo: las tarjetas y las opciones no tienen un texto aparte para la voz (`say` solo existe para la pregunta).
+- **Banco, ajustes:**
+  - "El oficial de ___ dirige el tránsito" daba la respuesta, así que quedó "El ___ dirige el tránsito de carros y personas".
+  - En "¿Cuál alimento tiene ácido fólico?", *galletas* pasó a *el agua*, porque la harina está fortificada (corrección 5).
+
 ### Lectura en voz alta (🔊)
 
 - En **Ordenar sílabas**, el 🔊 lee la instrucción, no la palabra (`Q.spell`), y las sílabas no llevan 🔊.
-- En el refrigerador, el 🔊 de cada zona lee su nombre y lo que guarda ("Puerta, abajo: bebidas").
+- En el refrigerador, el 🔊 de cada zona lee solo su nombre (ver "Cómo quedó").
 - "0 °C y 4 °C": escribir el texto para la voz como "cero y cuatro grados" (`say`).
 
 ---
 
-## 5. Banco de preguntas para el futuro
+## 5. Banco de preguntas
 
-Escritas para la app, a partir de los ejercicios y pruebas (sin copiar los ítems tal cual). Antes de pasarlas a la app, revisar el largo de las opciones (la más larga ≤ 1,5× la más corta o ≤ 2 palabras más; lo revisa `content.test.ts`). Tipo: **mc** (opción múltiple), **cat** (categorías cerradas), **vf** (verdadero/falso), **sort** (clasificar), **order** (ordenar), **refri** (el refrigerador), **par** (une con una línea), **ficha** (ficha del alimento), **recall** (respuesta corta). ✅ = respuesta.
+Escritas para la app, a partir de los ejercicios y pruebas (sin copiar los ítems tal cual). Ya están en la app, con los ajustes de "Cómo quedó" (sección 4). Para agregar más, revisar el largo de las opciones (la más larga ≤ 1,5× la más corta o ≤ 2 palabras más; lo revisa `content.test.ts`). Tipo: **mc** (opción múltiple), **cat** (categorías cerradas), **vf** (verdadero/falso), **sort** (clasificar), **order** (ordenar), **refri** (el refrigerador), **par** (une con una línea), **ficha** (ficha del alimento), **recall** (respuesta corta). ✅ = respuesta.
 
 ### Características de los alimentos
 1. **recall** Menciona las tres características de los alimentos. → color, tamaño y sabor

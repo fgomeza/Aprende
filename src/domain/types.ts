@@ -26,7 +26,7 @@ export type Doubt = [date: string, topic: string, sub: string, pid: string];
 
 export type ExamAnswer = {
   pid: string;
-  kind: 'quiz' | 'sort' | 'order';
+  kind: 'quiz' | 'sort' | 'order' | 'par';
   topic: string;
   pts: number;
   max: number;

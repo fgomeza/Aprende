@@ -24,7 +24,7 @@ export type Summary = {
   activities: Record<string, Tally>;
 };
 
-const ACTIVITY = { quiz: 'recordar', sort: 'clasificar', order: 'ordenar' } as const;
+const ACTIVITY = { quiz: 'recordar', sort: 'clasificar', order: 'ordenar', par: 'unir' } as const;
 const tally = (): Tally => ({ right: 0, total: 0 });
 function add(t: Tally, ok: boolean) {
   t.total++;
@@ -341,7 +341,7 @@ export type Confusion = {
 /**
  * Wrong answers that picked option B when the answer was A, grouped by topic and pair of names
  * across questions (e.g. Evaporación / Condensación). Needs the optional 5th log field; only
- * multiple choice and sorting (not V/F or Ordenar). At least `min` times, most frequent first.
+ * multiple choice, sorting and pairs (not V/F or Ordenar). At least `min` times, most frequent first.
  */
 export function confusions(
   events: AnswerEvent[],
@@ -364,6 +364,11 @@ export function confusions(
     } else if (x.kind === 'sort') {
       right = name(x.set.groups, x.item.group);
       picked = name(x.set.groups, given);
+    } else if (x.kind === 'par') {
+      // `given` is the id of the pair whose right side was picked.
+      const rights = x.set.pairs.map((p) => [p[0], p[2]] as const);
+      right = x.item.right;
+      picked = name(rights, given);
     }
     if (!right || !picked || right === picked) continue;
     const k = `${x.topic}|${right}|${picked}`;

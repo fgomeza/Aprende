@@ -3,8 +3,14 @@
 /** `[id, text]`. Text only: answers never carry a picture. */
 export type Choice = readonly [id: string, text: string];
 
-/** A lesson card. `sub` is its subtopic: a subtopic's cards form one micro-lesson in Conocer. */
-export type Lesson = { sub: string; emoji: string; title: string; lines: string[] };
+/** A table on a lesson card: a header row and rows with one cell per header. */
+export type CardTable = { head: string[]; rows: string[][] };
+
+/**
+ * A lesson card: one paragraph or one table of the material. `sub` is its subtopic: a subtopic's
+ * cards form one micro-lesson in Conocer. A card has lines, a table, or both (lines first).
+ */
+export type Lesson = { sub: string; emoji: string; title: string; lines: string[]; table?: CardTable };
 
 /** Set by `Q.read` and `Q.spell`, on any kind of question. */
 export type QuestionExtras = {
@@ -24,6 +30,13 @@ export type ChoiceQuestion = QuestionExtras & {
   choices: Choice[];
   cat?: boolean;
   why?: string;
+  /** Ficha del alimento: [food, row] ("Limón", "Sabor"). Elsewhere it is a plain question. */
+  ficha?: readonly [food: string, row: string];
+  /**
+   * Respuesta corta: in practice it is asked with no options ("Piensa y revela") and this text,
+   * every accepted answer, is revealed. In the exam it is a plain multiple choice.
+   */
+  recall?: string;
 };
 
 /** Verdadero / falso: one wording is picked each time; at least one true and one false. */
@@ -53,6 +66,14 @@ export type SortSet = {
   sub?: string;
   /** Spelling set: examples have a gap; 🔊 reads this instruction instead of the example. */
   spell?: string;
+  /**
+   * 'refri': the groups are the zones of a fridge, drawn in place and never shuffled (where a food
+   * goes is what is learned). Group ids: congelador, superior, central, inferior, puerta-arriba,
+   * puerta-medio, puerta-abajo.
+   */
+  layout?: 'refri';
+  /** Group id → what goes there, shown after a wrong tap on that group ("Ahí van las bebidas."). */
+  rules?: Record<string, string>;
 };
 
 /** `reading`: id of the topic's reading the sequence comes from; its text is shown with it. */
@@ -63,6 +84,24 @@ export type OrderSet = {
   steps: string[];
   sub?: string;
   reading?: string;
+  /** Syllables: 🔊 reads this instruction instead of the title, and the steps get no 🔊. */
+  spell?: string;
+};
+
+/**
+ * Une con una línea: pairs `[id, left, right]` (left "El bombero", right "Apaga incendios").
+ * `left` and `right` name the columns. `ask` is the question for one pair asked alone, with `{}`
+ * for the left text in lowercase ("¿Qué hace {}?"). Progress ids: `<topic>.par.<set>.<pair>`.
+ */
+export type MatchSet = {
+  id: string;
+  title: string;
+  emoji: string;
+  left: string;
+  right: string;
+  ask: string;
+  pairs: (readonly [id: string, left: string, right: string])[];
+  sub?: string;
 };
 
 /** `source` is the id of its section in the subject's material ("Ver esto en el material"). */
@@ -86,6 +125,7 @@ export type Topic = {
   quiz: Question[];
   sort?: SortSet[];
   order?: OrderSet[];
+  match?: MatchSet[];
   extras?: Extra[];
   subs?: Subtopic[];
   terms?: Term[];

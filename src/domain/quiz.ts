@@ -1,7 +1,7 @@
 // Round picking, question building and retry spacing shared by Recordar, Clasificar and
 // Ordenar, and the question pool used by Examen and Mis resultados. No DOM.
 import { allTopics } from '@/content';
-import type { Choice, OrderSet, Question, SortSet, Topic } from '@/content/types';
+import type { Choice, MatchSet, OrderSet, Question, SortSet, Topic } from '@/content/types';
 import { shuffle, type Rng } from './random';
 import type { ProgressReader } from './types';
 
@@ -19,7 +19,10 @@ export type Shown = {
   reading?: { title: string; text: string[] };
 };
 
-export type QuizItem = { pid: string; ask: () => Shown };
+/** `recall`: Respuesta corta, asked without options in practice (every accepted answer). */
+export type QuizItem = { pid: string; ask: () => Shown; recall?: string };
+/** One pair of a Une con una línea set. `id` is the pair id inside its set. */
+export type PairItem = { pid: string; id: string; left: string; right: string };
 /** `full`: the complete word (spelling sets write `text` with a gap), else the same as `text`. */
 export type SortItem = { pid: string; text: string; group: string; why: string; full: string };
 
@@ -28,7 +31,8 @@ type Base = { pid: string; topic: string; sub: string | undefined; label: string
 export type PoolEntry =
   | (Base & { kind: 'quiz'; max: 1; item: QuizItem; q: Question })
   | (Base & { kind: 'sort'; max: 1; set: SortSet; item: SortItem })
-  | (Base & { kind: 'order'; max: 2; set: OrderSet });
+  | (Base & { kind: 'order'; max: 2; set: OrderSet })
+  | (Base & { kind: 'par'; max: 1; set: MatchSet; item: PairItem });
 
 const VF: Choice[] = [
   ['v', 'Verdadero'],
@@ -96,7 +100,12 @@ export function quizItems(topic: Topic, rng: Rng = Math.random): QuizItem[] {
   return topic.quiz.map((q) => {
     const r = q.reading ? topic.readings?.find((x) => x.id === q.reading) : undefined;
     const reading = r && { title: r.title, text: r.text };
-    return { pid: `${topic.id}.${q.id}`, ask: () => (reading ? { ...ask(q, rng), reading } : ask(q, rng)) };
+    const recall = 'vf' in q ? undefined : q.recall;
+    return {
+      pid: `${topic.id}.${q.id}`,
+      ask: () => (reading ? { ...ask(q, rng), reading } : ask(q, rng)),
+      ...(recall ? { recall } : {}),
+    };
   });
 }
 
@@ -110,6 +119,15 @@ export function sortItems(topic: Topic, set: SortSet): SortItem[] {
     why: i[3] ?? '',
     full: i[4] ?? i[1],
   }));
+}
+
+export function matchItems(topic: Topic, set: MatchSet): PairItem[] {
+  return set.pairs.map(([id, left, right]) => ({ pid: `${topic.id}.par.${set.id}.${id}`, id, left, right }));
+}
+
+/** The question for one pair asked alone: "¿Qué hace el bombero?". */
+export function pairQuestion(set: MatchSet, item: PairItem): string {
+  return set.ask.replace('{}', item.left.charAt(0).toLowerCase() + item.left.slice(1));
 }
 
 export function orderId(topic: Topic, set: OrderSet): string {
@@ -148,6 +166,20 @@ export function pool(topic: Topic, rng: Rng = Math.random): PoolEntry[] {
       set,
       label: `Ordenar: ${set.title}`,
     });
+  }
+  for (const set of topic.match ?? []) {
+    for (const item of matchItems(topic, set)) {
+      out.push({
+        kind: 'par',
+        pid: item.pid,
+        topic: topic.id,
+        sub: set.sub,
+        max: 1,
+        set,
+        item,
+        label: `${item.left}: ${item.right}`,
+      });
+    }
   }
   return out;
 }

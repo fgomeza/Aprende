@@ -259,6 +259,7 @@ export function Resultados() {
                 ['recordar', 'Recordar'],
                 ['clasificar', 'Clasificar'],
                 ['ordenar', 'Ordenar'],
+                ['unir', 'Une con una línea'],
                 ['examen', 'Examen'],
               ] as const
             ).map(([id, name]) => (

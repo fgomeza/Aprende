@@ -10,11 +10,13 @@ import { Cambios } from './Cambios';
 import { Clasificar } from './Clasificar';
 import { Conocer } from './Conocer';
 import { Explorar } from './Explorar';
+import { Ficha } from './Ficha';
 import { Hoja } from './Hoja';
 import { Lectura } from './Lectura';
 import { Mezclado } from './Mezclado';
 import { Ordenar } from './Ordenar';
 import { Recordar } from './Recordar';
+import { Unir } from './Unir';
 
 // Renders one activity of one topic. The page has already checked that the topic has it.
 // Client only: activities shuffle and read saved progress as they start.
@@ -45,6 +47,10 @@ function Activity({ topicId, activity }: { topicId: string; activity: ActivityId
       return <Lectura key={`${lectura ?? ''}/${reopen}`} topic={topic} open={lectura} />;
     case 'clasificar':
       return <Clasificar topic={topic} />;
+    case 'unir':
+      return <Unir topic={topic} />;
+    case 'ficha':
+      return <Ficha topic={topic} />;
     case 'ordenar':
       return <Ordenar topic={topic} />;
     case 'recordar':

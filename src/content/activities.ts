@@ -7,6 +7,8 @@ export type ActivityId =
   | 'conocer'
   | 'lectura'
   | 'clasificar'
+  | 'unir'
+  | 'ficha'
   | 'ordenar'
   | 'recordar'
   | 'mezclado'
@@ -20,6 +22,8 @@ export const ACTIVITY_ORDER: ActivityId[] = [
   'conocer',
   'lectura',
   'clasificar',
+  'unir',
+  'ficha',
   'ordenar',
   'recordar',
   'mezclado',
@@ -32,6 +36,12 @@ export const ACTIVITIES: Record<ActivityId, ActivityMeta> = {
   conocer: { title: 'Conocer', emoji: '📖', has: (t) => t.lessons.length > 0 },
   lectura: { title: 'Lecturas', emoji: '📜', has: (t) => !!t.readings?.length },
   clasificar: { title: 'Clasificar', emoji: '🗂️', has: (t) => !!t.sort?.length },
+  unir: { title: 'Une con una línea', emoji: '🧩', has: (t) => !!t.match?.length },
+  ficha: {
+    title: 'Ficha del alimento',
+    emoji: '📋',
+    has: (t) => t.quiz.some((q) => !('vf' in q) && !!q.ficha),
+  },
   ordenar: { title: 'Ordenar', emoji: '🔢', has: (t) => !!t.order?.length },
   recordar: { title: 'Recordar', emoji: '🧠', has: (t) => t.quiz.length > 0 },
   // Only in topics with at least two kinds of question.

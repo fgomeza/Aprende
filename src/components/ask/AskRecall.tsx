@@ -12,10 +12,12 @@ import type { AskProps } from './types';
 
 // "Piensa y revela": recall without options, for a question the child answered right before.
 // Question → think or say it → "Ver respuesta" → right answer and why → the child says whether
-// they knew it. That answer is recorded like any other. Only in Repaso de hoy, never in the exam.
+// they knew it. That answer is recorded like any other. In Repaso de hoy (a known multiple choice,
+// sometimes) and for Respuesta corta questions (`item.recall`, every accepted answer, in all
+// practice). Never in the exam.
 export function AskRecall({ item, onAnswer, onNext, nextLabel, doubt }: AskProps & { item: QuizItem }) {
   const [shown] = useState(() => item.ask());
-  const right = shown.choices.find((c) => c.id === shown.answer)?.text ?? '';
+  const right = item.recall ?? shown.choices.find((c) => c.id === shown.answer)?.text ?? '';
   const [revealed, setRevealed] = useState(false);
   const [knew, setKnew] = useState<boolean | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
@@ -39,7 +41,7 @@ export function AskRecall({ item, onAnswer, onNext, nextLabel, doubt }: AskProps
 
   return (
     <>
-      <p className="recall-tag">Piensa y revela</p>
+      <p className="recall-tag">{item.recall ? 'Respuesta corta' : 'Piensa y revela'}</p>
       <Line as="h1" text={shown.q} focus speak={shown.say} />
       {shown.reading && <ReadingPanel reading={shown.reading} />}
       <Line text="Piénsalo o dilo en voz alta. Luego mira si acertaste." />

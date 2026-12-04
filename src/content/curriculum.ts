@@ -18,6 +18,10 @@ import { ortografia } from './topics/espanol/ortografia';
 import { silaba } from './topics/espanol/silaba';
 import { textos } from './topics/espanol/textos';
 import { trabadas } from './topics/espanol/trabadas';
+import { caracteristicas } from './topics/hogar/caracteristicas';
+import { conservar } from './topics/hogar/conservar';
+import { nutrientes } from './topics/hogar/nutrientes';
+import { profesiones } from './topics/hogar/profesiones';
 import type { Grade } from './types';
 
 export const CURRICULUM: Grade[] = [
@@ -48,6 +52,13 @@ export const CURRICULUM: Grade[] = [
           comunicacion,
           lectura,
         ],
+      },
+      {
+        id: 'hogar',
+        name: 'Hogar',
+        emoji: '🏠',
+        source: 'contenido/hogar.html',
+        topics: [caracteristicas, conservar, nutrientes, profesiones],
       },
     ],
   },

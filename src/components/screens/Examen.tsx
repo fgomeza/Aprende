@@ -244,6 +244,7 @@ function Take({ onFinish }: { onFinish: () => void }) {
         <div className="ask" key={x.i}>
           <EntryQuestion
             entry={e}
+            exam
             nextLabel={last ? 'Ver mi nota ➜' : 'Siguiente ➜'}
             doubt={{ topic: e.topic, sub: e.sub, pid: e.pid, lesson: false }}
             onAnswer={(r) => {

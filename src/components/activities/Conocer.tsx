@@ -144,7 +144,7 @@ export function Conocer({ topic, open }: { topic: Topic; open?: string | null })
           <Emoji>🎉</Emoji>
           <Line as="h1" text="¡Muy bien! Ahora, a practicar." focus />
           <nav className="menu">
-            {(['clasificar', 'ordenar', 'recordar'] as const)
+            {(['clasificar', 'unir', 'ficha', 'ordenar', 'recordar'] as const)
               .filter((id) => ACTIVITIES[id].has(topic))
               .map((id) => (
                 <Tile

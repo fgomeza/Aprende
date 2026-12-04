@@ -13,6 +13,7 @@ import type { AskProps } from './types';
 // An Ordenar sequence: the steps appear shuffled and the child taps them in order. A wrong
 // tap shows a hint and the child goes on. Points: 2 with no wrong taps, 1 with one, 0 with more.
 // `reading`: the text the sequence comes from (a story), shown above the steps, open.
+// `set.spell` (syllables): 🔊 reads that instruction, and the steps get no 🔊 (it would say the word).
 export function AskOrder({
   set,
   reading,
@@ -71,7 +72,7 @@ export function AskOrder({
 
   return (
     <>
-      <Line as="h1" text={set.title} focus />
+      <Line as="h1" text={set.title} focus speak={set.spell} />
       {reading && <ReadingPanel reading={reading} />}
       <ol className="steps">
         {set.steps.slice(0, next).map((t, i) => (
@@ -91,7 +92,7 @@ export function AskOrder({
               >
                 <span>{s.text}</span>
               </button>
-              <SpeakButton text={s.text} />
+              {!set.spell && <SpeakButton text={s.text} />}
             </div>
           ))}
       </div>

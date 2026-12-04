@@ -5,6 +5,15 @@ import { SCREENS } from '@/content/activities';
 
 const topics = allTopics();
 const RESERVED = [...Object.keys(SCREENS), 'perfiles', 'contenido'];
+const REFRI = [
+  'congelador',
+  'superior',
+  'central',
+  'inferior',
+  'puerta-arriba',
+  'puerta-medio',
+  'puerta-abajo',
+];
 const norm = (x: string) => x.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
 describe('curriculum', () => {
@@ -43,13 +52,57 @@ for (const s of subjects()) {
           for (const l of t.lessons) expect(t.subs?.map((s) => s.id)).toContain(l.sub);
         });
 
-        it('micro-lessons are short (1 to 5 cards) and link to a section of the material', () => {
+        it('micro-lessons have 1 to 8 cards and link to a section of the material', () => {
           for (const s of t.subs ?? []) {
             const n = t.lessons.filter((l) => l.sub === s.id).length;
-            if (n) expect(n, `${s.id}`).toBeLessThanOrEqual(5);
+            if (n) expect(n, `${s.id}`).toBeLessThanOrEqual(8);
             expect(s.source, s.id).toMatch(/^[a-z]+-[a-z-]+$/);
             expect(material, `#${s.source}`).toContain(`id="${s.source}"`);
           }
+        });
+
+        it('every card has lines or a table, and each table row has one cell per header', () => {
+          for (const l of t.lessons) {
+            expect(l.lines.length + (l.table?.rows.length ?? 0), l.title).toBeGreaterThan(0);
+            for (const r of l.table?.rows ?? [])
+              expect(r.length, `${l.title}: ${r[0]}`).toBe(l.table!.head.length);
+          }
+        });
+
+        it('every sort, order and match set names a subtopic; match sets have 4+ pairs with distinct sides', () => {
+          const subs = (t.subs ?? []).map((x) => x.id);
+          for (const set of [...(t.sort ?? []), ...(t.order ?? []), ...(t.match ?? [])])
+            expect(subs, `${t.id}.${set.id}`).toContain(set.sub);
+          for (const m of t.match ?? []) {
+            expect(m.pairs.length, m.id).toBeGreaterThanOrEqual(4);
+            expect(m.ask, m.id).toContain('{}');
+            for (const side of [0, 1, 2] as const)
+              expect(new Set(m.pairs.map((p) => p[side])).size, `${m.id} side ${side}`).toBe(m.pairs.length);
+          }
+        });
+
+        it('a fridge set has every zone, in place, each with its rule and an example', () => {
+          for (const set of t.sort ?? []) {
+            if (set.layout !== 'refri') continue;
+            expect(set.groups.map((g) => g[0])).toEqual(REFRI);
+            for (const z of REFRI) {
+              expect(set.rules?.[z], z).toBeTruthy();
+              expect(
+                set.items.some((i) => i[2] === z),
+                z,
+              ).toBe(true);
+            }
+          }
+        });
+
+        it('fichas have a color, sabor and tamaño row each; respuesta corta is a multiple choice', () => {
+          const rows = new Map<string, string[]>();
+          for (const q of t.quiz) {
+            if ('vf' in q) continue;
+            if (q.ficha) rows.set(q.ficha[0], [...(rows.get(q.ficha[0]) ?? []), q.ficha[1]]);
+            if (q.recall) expect(q.cat, q.id).toBeFalsy();
+          }
+          for (const [food, r] of rows) expect(r.sort(), food).toEqual(['Color', 'Sabor', 'Tamaño']);
         });
 
         it('spelling sort sets show a gap and keep the full word for after', () => {
