@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Educación para el Hogar — Todo lo que vamos a aprender</title>
+<style>
+  :root {
+    --ink: #1f2933;
+    --muted: #52606d;
+    --bg: #fffdf7;
+    --card: #ffffff;
+    --line: #e4e7eb;
+    --accent: #2f6f4f;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 1.15rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 46rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+  h1 { font-size: 2.1rem; line-height: 1.2; margin: 0.5rem 0; }
+  h2 {
+    font-size: 1.7rem; margin: 3rem 0 1rem; padding: 0.6rem 0.9rem;
+    border-radius: 0.6rem; background: var(--accent); color: #fff;
+  }
+  h3 { font-size: 1.35rem; margin: 2rem 0 0.5rem; color: var(--accent); }
+  h4 { font-size: 1.1rem; margin: 1.2rem 0 0.3rem; }
+  p { margin: 0.5rem 0; }
+  ul, ol { padding-left: 1.5rem; }
+  li { margin: 0.25rem 0; }
+  strong { color: #102a43; }
+  a { color: var(--accent); }
+  .intro { color: var(--muted); }
+  nav.toc {
+    background: var(--card); border: 2px solid var(--line);
+    border-radius: 0.8rem; padding: 1rem 1.25rem;
+  }
+  nav.toc ol { margin: 0.25rem 0; }
+  .recuerda, .piensa, .palabra, .nota {
+    border-radius: 0.7rem; padding: 0.7rem 1rem; margin: 1rem 0;
+  }
+  .recuerda { background: #fff6d6; border-left: 6px solid #e0a800; }
+  .piensa   { background: #e6f4ff; border-left: 6px solid #2d7fc1; }
+  .palabra  { background: #f1ecff; border-left: 6px solid #7a5cc7; }
+  .nota     { background: #fdecec; border-left: 6px solid #c0392b; font-size: 1rem; }
+  .recuerda > b, .piensa > b, .palabra > b { display: block; margin-bottom: 0.2rem; }
+  table {
+    width: 100%; border-collapse: collapse; margin: 0.8rem 0;
+    background: var(--card); font-size: 1.02rem;
+  }
+  th, td { border: 1px solid var(--line); padding: 0.45rem 0.6rem; text-align: left; vertical-align: top; }
+  th { background: #f0f4f8; }
+  .tabla-ancha { overflow-x: auto; }
+  .pasos { counter-reset: paso; list-style: none; padding-left: 0; }
+  .pasos > li {
+    counter-increment: paso; position: relative;
+    padding: 0.5rem 0.8rem 0.5rem 3rem; margin: 0.5rem 0;
+    background: var(--card); border: 1px solid var(--line); border-radius: 0.6rem;
+  }
+  .pasos > li::before {
+    content: counter(paso); position: absolute; left: 0.7rem; top: 0.5rem;
+    width: 1.7rem; height: 1.7rem; border-radius: 50%;
+    background: var(--accent); color: #fff; font-weight: 700;
+    display: grid; place-items: center; font-size: 1rem;
+  }
+  /* The fridge: labeled zones, readable without color. */
+  .refri {
+    display: grid; grid-template-columns: 3fr 2fr; gap: 0.5rem;
+    border: 4px solid var(--ink); border-radius: 1rem; padding: 0.5rem;
+    background: var(--card); margin: 1rem 0; font-size: 0.98rem; line-height: 1.35;
+  }
+  .refri-cuerpo, .refri-puerta { display: grid; gap: 0.5rem; align-content: start; }
+  .refri-puerta { border-left: 3px dashed var(--ink); padding-left: 0.5rem; }
+  .zona { border: 2px solid var(--ink); border-radius: 0.6rem; padding: 0.45rem 0.6rem; }
+  .zona b { display: block; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.03em; }
+  .zona.frio { background: #e3f2fd; }
+  .zona.cajon { background: #eaf6e4; }
+  .refri-titulo { grid-column: 1 / -1; text-align: center; font-weight: 700; }
+  section, h3 { scroll-margin-top: 1rem; }
+  #u1 { --accent: #b5562b; }
+  #u2 { --accent: #1f6fa8; }
+  #u3 { --accent: #3f7a28; }
+  #u4 { --accent: #7a3e8c; }
+  #glosario { --accent: #52606d; }
+  @media (max-width: 420px) {
+    .refri { grid-template-columns: 1fr; }
+    .refri-puerta { border-left: 0; border-top: 3px dashed var(--ink); padding: 0.5rem 0 0; }
+  }
+  @media print { h2 { break-before: page; } }
+</style>
+</head>
+<body>
+<main>
+
+<h1>🏠 Educación para el Hogar: todo lo que vamos a aprender</h1>
+<p class="intro">Este documento junta la materia de Educación para el Hogar, explicada con palabras sencillas. Las palabras importantes están en <strong>negrita</strong>. Los cuadros amarillos 📌 dicen lo más importante de cada tema.</p>
+
+<nav class="toc" aria-label="Contenido">
+  <b>Contenido</b>
+  <ol>
+    <li><a href="#u1">🍋 Las características de los alimentos</a></li>
+    <li><a href="#u2">🧊 Conservar y guardar los alimentos</a></li>
+    <li><a href="#u3">🥦 El ácido fólico y la fibra</a></li>
+    <li><a href="#u4">👩‍🚒 El trabajo y las profesiones</a></li>
+    <li><a href="#glosario">📖 Palabras clave</a></li>
+  </ol>
+</nav>
+
+<!-- ============================================================ -->
+<section id="u1">
+<h2>🍋 1. Las características de los alimentos</h2>
+
+<h3 id="carac-que-son">¿Qué son las características de un alimento?</h3>
+<p>Las <strong>características</strong> nos dicen <strong>cómo es</strong> un alimento.</p>
+<p>Con ellas podemos reconocerlo y saber si está bueno para comer.</p>
+<p>En clase aprendimos tres características:</p>
+<ul>
+  <li>🎨 El <strong>color</strong>: rojo, amarillo, verde, morado…</li>
+  <li>📏 El <strong>tamaño</strong>: grande, mediano o pequeño.</li>
+  <li>👅 El <strong>sabor</strong>: amargo, dulce, salado o ácido.</li>
+</ul>
+<p>También podemos fijarnos en la <strong>textura</strong> (cómo se siente al tocarlo) y en el <strong>olor</strong>.</p>
+<div class="recuerda"><b>📌 Recuerda</b>Las tres características de los alimentos: <strong>color, tamaño y sabor</strong>.</div>
+
+<h3 id="carac-color">El color</h3>
+<p>Los alimentos tienen muchos colores. Podemos agruparlos por su color.</p>
+<table>
+  <tr><th>Color</th><th>Alimentos</th></tr>
+  <tr><td>💛 Amarillos</td><td>banano, piña, mango, mantequilla</td></tr>
+  <tr><td>🧡 Anaranjados</td><td>zanahoria, naranja, papaya</td></tr>
+  <tr><td>❤️ Rojos</td><td>sandía (por dentro), manzana, fresa, tomate</td></tr>
+  <tr><td>💚 Verdes</td><td>aguacate, limón, brócoli, lechuga, pepino</td></tr>
+  <tr><td>💜 Morados</td><td>uva, remolacha</td></tr>
+  <tr><td>🤎 Café</td><td>café, chocolate, pan</td></tr>
+</table>
+<p>Algunos alimentos tienen <strong>varios colores</strong>. Un sándwich puede tener pan café, tomate rojo y lechuga verde.</p>
+<div class="piensa"><b>💬 Piensa</b>¿De qué color es la uva que más te gusta? ¿Y el banano maduro? (Morada o verde. Amarillo)</div>
+
+<h3 id="carac-tamano">El tamaño</h3>
+<p>El <strong>tamaño</strong> dice qué tan grande es un alimento. Hay tres tamaños:</p>
+<ol class="pasos">
+  <li><strong>Grande</strong>: la sandía, la piña, el melón.</li>
+  <li><strong>Mediano</strong>: el banano, la manzana, el mango.</li>
+  <li><strong>Pequeño</strong>: la uva, la cereza, la fresa, el maní.</li>
+</ol>
+<div class="recuerda"><b>📌 Recuerda</b>Del más grande al más pequeño: <strong>grande → mediano → pequeño</strong>.</div>
+<div class="piensa"><b>💬 Piensa</b>¿Qué es más grande, una sandía o una uva? (La sandía es grande; la uva es pequeña)</div>
+
+<h3 id="carac-sabor">El sabor</h3>
+<p>El <strong>sabor</strong> es lo que sentimos con la lengua 👅 al comer. Aprendimos cuatro sabores:</p>
+<table>
+  <tr><th>Sabor</th><th>Cómo es</th><th>Ejemplos</th></tr>
+  <tr><td>☕ <strong>Amargo</strong></td><td>Fuerte; a veces no nos gusta al principio.</td><td>café negro, chocolate amargo</td></tr>
+  <tr><td>🍦 <strong>Dulce</strong></td><td>Como el azúcar.</td><td>helado, banano, mango, sandía, uva, queque</td></tr>
+  <tr><td>🍟 <strong>Salado</strong></td><td>Como la sal.</td><td>papas fritas, palomitas, sándwich, pizza</td></tr>
+  <tr><td>🍋 <strong>Ácido</strong></td><td>Nos hace arrugar la cara.</td><td>limón, naranja agria, piña verde</td></tr>
+</table>
+<div class="recuerda"><b>📌 Recuerda</b>Los cuatro sabores: <strong>amargo, dulce, salado y ácido</strong>. El limón es ácido.</div>
+<div class="piensa"><b>💬 Piensa</b>Patricia pidió una fruta de sabor dulce. ¿Le damos un limón o un banano? (Un banano)</div>
+
+<h3 id="carac-tabla">Cómo describir un alimento</h3>
+<p>Para describir un alimento, decimos su <strong>color</strong>, su <strong>sabor</strong> y su <strong>tamaño</strong>. Así lo hicimos en clase:</p>
+<table>
+  <tr><th>Alimento</th><th>Color</th><th>Sabor</th><th>Tamaño</th></tr>
+  <tr><td>☕ Café</td><td>café</td><td>amargo</td><td>mediano</td></tr>
+  <tr><td>🍋 Limón</td><td>verde o amarillo</td><td>ácido</td><td>pequeño</td></tr>
+  <tr><td>🍨 Helado</td><td>rosado, café y amarillo</td><td>dulce</td><td>mediano</td></tr>
+  <tr><td>🥪 Sándwich</td><td>café, rojo y verde</td><td>salado</td><td>mediano</td></tr>
+  <tr><td>🍉 Sandía</td><td>verde por fuera, roja por dentro</td><td>dulce</td><td>grande</td></tr>
+  <tr><td>🍇 Uva</td><td>morada o verde</td><td>dulce</td><td>pequeño</td></tr>
+</table>
+<p>Fíjate: “<strong>uva morada</strong>” habla del color. “<strong>Sandía grande</strong>” habla del tamaño. “<strong>Limón ácido</strong>” habla del sabor.</p>
+<div class="piensa"><b>💬 Piensa</b>“Banano mediano”: ¿habla del color, del tamaño o del sabor? (Del tamaño)</div>
+
+<h3 id="carac-buen-estado">Un alimento en buen estado: la manzana</h3>
+<p>Un alimento en <strong>buen estado</strong> está fresco y se puede comer. Mira la manzana 🍎:</p>
+<ul>
+  <li>🎨 <strong>Color</strong>: roja, verde o amarilla, según la variedad. Brillante y parejo.</li>
+  <li>✋ <strong>Textura</strong>: la cáscara es <strong>lisa y firme</strong>. Por dentro es <strong>crujiente y jugosa</strong>, no blanda.</li>
+  <li>👅 <strong>Sabor</strong>: dulce y un poquito ácido. Es refrescante.</li>
+  <li>🌡️ <strong>Dónde guardarla</strong>: en un lugar fresco, mejor en el <strong>refrigerador</strong>, entre <strong>0 °C y 4 °C</strong>. Así dura fresca más tiempo.</li>
+</ul>
+
+<h3 id="carac-danado">Un alimento dañado: la pera</h3>
+<p>Un alimento <strong>dañado</strong> ya no se debe comer, porque nos puede enfermar. Mira la pera 🍐 dañada:</p>
+<ul>
+  <li>🎨 <strong>Color</strong>: cambia de verde o amarillo a <strong>café oscuro o negro</strong> en algunas partes.</li>
+  <li>✋ <strong>Textura</strong>: la cáscara se ve <strong>arrugada</strong>, <strong>blanda</strong> y con partes <strong>hundidas</strong>.</li>
+  <li>🦠 <strong>Moho</strong>: puede tener manchas de moho <strong>blanco, verde o gris</strong>, como algodoncito.</li>
+  <li>👃 <strong>Mal olor</strong>: huele <strong>feo</strong>, como a fermentado.</li>
+</ul>
+<table>
+  <tr><th>Me fijo en…</th><th>✅ En buen estado</th><th>❌ Dañado</th></tr>
+  <tr><td>Color</td><td>brillante y parejo</td><td>manchas café oscuro o negras</td></tr>
+  <tr><td>Textura</td><td>lisa y firme</td><td>arrugada, blanda, hundida</td></tr>
+  <tr><td>Moho</td><td>no tiene</td><td>manchas blancas, verdes o grises</td></tr>
+  <tr><td>Olor</td><td>huele rico o no huele</td><td>huele feo, a fermentado</td></tr>
+</table>
+<div class="recuerda"><b>📌 Recuerda</b>Si un alimento tiene <strong>moho</strong> o <strong>huele mal</strong>, no se come. Avísale a un adulto.</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="u2">
+<h2>🧊 2. Conservar y guardar los alimentos</h2>
+
+<h3 id="conservar-que-es">¿Qué es conservar los alimentos?</h3>
+<p><strong>Conservar</strong> los alimentos es cuidarlos y guardarlos bien para comerlos <strong>después</strong>.</p>
+<p>Si los guardamos bien:</p>
+<ul>
+  <li>⏳ Duran <strong>más tiempo</strong> frescos.</li>
+  <li>🦠 No se <strong>contaminan</strong> con microbios ni suciedad.</li>
+  <li>😊 No nos enferman.</li>
+</ul>
+<p>Cada alimento se guarda según sus <strong>características</strong> y su <strong>empaque</strong>. Hay tres lugares en la casa: el <strong>congelador</strong>, el <strong>refrigerador</strong> y la <strong>alacena</strong>.</p>
+
+<h3 id="conservar-refrigeracion">La refrigeración: el frío cuida los alimentos</h3>
+<p><strong>Refrigerar</strong> es guardar los alimentos a <strong>temperaturas bajas</strong> (con frío).</p>
+<p>Con frío, los alimentos <strong>tardan más en dañarse</strong>.</p>
+<ul>
+  <li>❄️ El <strong>refrigerador</strong> mantiene los alimentos fríos, entre <strong>0 °C y 4 °C</strong>.</li>
+  <li>🧊 El <strong>congelador</strong> es más frío todavía: ahí los alimentos se <strong>congelan</strong> y duran mucho más tiempo.</li>
+</ul>
+<div class="recuerda"><b>📌 Recuerda</b>El frío hace que los alimentos <strong>duren más</strong>. Cierra bien la puerta del refrigerador para que no se escape el frío.</div>
+
+<h3 id="conservar-refri">El refrigerador: cada alimento en su lugar</h3>
+<p>El refrigerador tiene partes. Cada alimento tiene <strong>su lugar</strong>:</p>
+
+<div class="refri" role="group" aria-label="Partes del refrigerador y qué se guarda en cada una">
+  <div class="refri-titulo">🧊 El refrigerador por dentro</div>
+  <div class="refri-cuerpo">
+    <div class="zona frio"><b>❄️ Congelador</b>Carnes, pollo y pescado, helados, hielo, verduras congeladas, pizza congelada.</div>
+    <div class="zona"><b>⬆️ Estante superior</b>Alimentos <strong>listos para comer</strong>: yogur, gelatina, postres.</div>
+    <div class="zona"><b>↔️ Estante central</b><strong>Lácteos</strong> (leche, queso), <strong>sobras</strong> y <strong>comida cocinada</strong> en recipientes tapados.</div>
+    <div class="zona cajon"><b>⬇️ Estante inferior y cajones</b><strong>Frutas y verduras frescas</strong>: lechuga, zanahoria, brócoli, tomate, uvas, fresas.</div>
+  </div>
+  <div class="refri-puerta">
+    <div class="zona"><b>🚪 Puerta, arriba</b>Mantequilla, mermeladas y alimentos pequeños.</div>
+    <div class="zona"><b>🚪 Puerta, en medio</b>Salsas, condimentos y aderezos: salsa de tomate, mostaza.</div>
+    <div class="zona"><b>🚪 Puerta, abajo</b><strong>Bebidas</strong>: leche, jugos y agua.</div>
+  </div>
+</div>
+
+<table>
+  <tr><th>Si es…</th><th>Va en…</th></tr>
+  <tr><td>🍦 helado, 🥩 carne, 🍗 pollo, 🐟 pescado</td><td>el <strong>congelador</strong></td></tr>
+  <tr><td>🍮 listo para comer (yogur, gelatina)</td><td>el <strong>estante superior</strong></td></tr>
+  <tr><td>🧀 lácteos, sobras, comida cocinada</td><td>el <strong>estante central</strong></td></tr>
+  <tr><td>🥕 frutas y verduras frescas</td><td>el <strong>estante inferior</strong> o los <strong>cajones</strong></td></tr>
+  <tr><td>🧈 mantequilla, mermelada</td><td>la <strong>puerta, arriba</strong></td></tr>
+  <tr><td>🥫 salsas y aderezos</td><td>la <strong>puerta, en medio</strong></td></tr>
+  <tr><td>🧃 bebidas: leche, jugos, agua</td><td>la <strong>puerta, abajo</strong></td></tr>
+</table>
+<div class="recuerda"><b>📌 Recuerda</b>Mantén tu refrigerador <strong>ordenado y limpio</strong>. ¡Así los alimentos se conservan frescos y seguros!</div>
+<div class="piensa"><b>💬 Piensa</b>¿Dónde va el helado? ¿Y las botellas de jugo? (En el congelador. En la puerta, abajo)</div>
+
+<h3 id="conservar-alacena">La alacena: alimentos secos</h3>
+<p>La <strong>alacena</strong> es un mueble o estante de la cocina. Ahí se guardan los alimentos que <strong>no necesitan frío</strong>.</p>
+<table>
+  <tr><th>🗄️ Alacena (sin frío)</th><th>❄️ Refrigerador (con frío)</th></tr>
+  <tr><td>harina, arroz crudo, frijoles secos, azúcar, galletas, pastas sin cocinar, latas cerradas</td><td>yogur, leche abierta, queso, carne, huevos, sobras de comida</td></tr>
+</table>
+<p>Para guardar bien en la alacena:</p>
+<ul>
+  <li>📦 Los alimentos van en su <strong>empaque cerrado</strong> o en recipientes con tapa.</li>
+  <li>🧽 La alacena debe estar <strong>limpia y seca</strong>, lejos de la humedad.</li>
+  <li>🏷️ Revisa la <strong>fecha de vencimiento</strong> del empaque.</li>
+</ul>
+<div class="recuerda"><b>📌 Recuerda</b>La <strong>leche abierta</strong> va en el refrigerador. La <strong>harina</strong> va en la alacena.</div>
+
+<h3 id="conservar-cocinar">Alimentos que se comen solo cocinados</h3>
+<p>Algunos alimentos <strong>no se comen crudos</strong>. Hay que <strong>cocinarlos</strong> bien antes de comerlos:</p>
+<ul>
+  <li>🥩 la carne, 🍗 el pollo y 🐟 el pescado</li>
+  <li>🥚 el huevo</li>
+  <li>🫘 los frijoles y 🍚 el arroz</li>
+  <li>🍝 las pastas</li>
+</ul>
+<p>Otros sí se pueden comer crudos, bien lavados: la manzana, el banano, la lechuga, la zanahoria.</p>
+<div class="recuerda"><b>📌 Recuerda</b>La carne y el pollo crudos pueden tener microbios. Al <strong>cocinarlos</strong>, el calor los elimina.</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="u3">
+<h2>🥦 3. El ácido fólico y la fibra</h2>
+
+<h3 id="folico-que-es">¿Qué es el ácido fólico?</h3>
+<p>El <strong>ácido fólico</strong> es una <strong>vitamina</strong>. También se llama <strong>vitamina B9</strong>.</p>
+<p>Nos ayuda a:</p>
+<ul>
+  <li>🩸 <strong>Evitar la anemia</strong>, porque ayuda a formar la sangre.</li>
+  <li>🖐️ Mantener la <strong>piel sana</strong>.</li>
+</ul>
+<p>Lo necesitan <strong>todas las personas</strong>: hombres y mujeres, niños y niñas.</p>
+<div class="recuerda"><b>📌 Recuerda</b>Ácido fólico = <strong>vitamina B9</strong>. Ayuda a evitar la <strong>anemia</strong>.</div>
+
+<h3 id="folico-alimentos">Alimentos con ácido fólico</h3>
+<table>
+  <tr><th>Grupo</th><th>Alimentos</th></tr>
+  <tr><td>🥬 Vegetales de hojas verdes</td><td>lechuga, brócoli, espinacas, perejil</td></tr>
+  <tr><td>🍊 Algunas frutas</td><td>naranja, melón, banano, pera</td></tr>
+  <tr><td>🥜 Otros</td><td>maní y otras semillas, hígado, leguminosas (frijoles, lentejas, garbanzos, arvejas)</td></tr>
+</table>
+<p>Las comidas como la <strong>pizza</strong> o el <strong>refresco gaseoso</strong> no son buenas fuentes de ácido fólico.</p>
+<div class="recuerda"><b>📌 Truco</b>Piensa en <strong>verde</strong>: las hojas verdes, como la espinaca y el brócoli, tienen mucho ácido fólico.</div>
+
+<h3 id="fibra-que-es">¿Qué es la fibra?</h3>
+<p>La <strong>fibra</strong> es un <strong>nutriente</strong> que está en las plantas: frutas, verduras, granos y semillas.</p>
+<ul>
+  <li>💩 Ayuda a hacer bien la <strong>digestión</strong> e ir al baño sin problema.</li>
+  <li>💪 Mantiene el cuerpo <strong>sano</strong>.</li>
+  <li>🛡️ Ayuda a prevenir enfermedades como la <strong>diabetes tipo 2</strong> y algunos tipos de cáncer.</li>
+</ul>
+<div class="recuerda"><b>📌 Recuerda</b>La fibra viene de las <strong>plantas</strong>. Ayuda a la <strong>digestión</strong>.</div>
+
+<h3 id="fibra-alimentos">Alimentos con fibra</h3>
+<table>
+  <tr><th>Alimento</th><th>Dato</th></tr>
+  <tr><td>🥜 Frutos secos</td><td>maní, almendras y nueces</td></tr>
+  <tr><td>🍌 Guineo</td><td>ayuda contra el estreñimiento</td></tr>
+  <tr><td>🍐 Pera</td><td>comida <strong>con cáscara</strong></td></tr>
+  <tr><td>🥣 Avena</td><td>ayuda a la digestión</td></tr>
+  <tr><td>🍞 Pan integral</td><td>tiene más fibra que el pan blanco</td></tr>
+  <tr><td>🍚 Arroz integral</td><td>tiene más fibra que el arroz blanco</td></tr>
+  <tr><td>🥦 Brócoli</td><td>verdura con fibra</td></tr>
+  <tr><td>🥑 Aguacate</td><td>fruta con fibra</td></tr>
+</table>
+<div class="palabra"><b>💧 El agua</b>El agua <strong>no tiene fibra</strong>, pero la necesitamos para que la fibra haga bien su trabajo. Toma agua todos los días: unos <strong>8 vasos</strong>.</div>
+<div class="piensa"><b>💬 Piensa</b>¿Qué tiene fibra: la pizza, el pan integral o el refresco gaseoso? (El pan integral)</div>
+
+<h3 id="salud-problemas">Problemas de salud y cómo prevenirlos</h3>
+<p>Cuando no comemos bien, nos pueden dar algunos <strong>problemas de salud</strong>. En clase vimos estos:</p>
+<table>
+  <tr><th>Problema</th><th>¿Qué es?</th><th>Señales (síntomas)</th><th>¿Qué ayuda?</th></tr>
+  <tr><td>🩸 <strong>Anemia</strong></td><td>La sangre no lleva bien el oxígeno al cuerpo.</td><td>cansancio, piel pálida</td><td>alimentos con <strong>ácido fólico</strong> y hierro</td></tr>
+  <tr><td>🚽 <strong>Estreñimiento</strong></td><td>Cuesta ir al baño a hacer pupú.</td><td>dolor de panza, pupú dura</td><td>alimentos con <strong>fibra</strong> y tomar <strong>agua</strong></td></tr>
+  <tr><td>⚖️ <strong>Obesidad</strong></td><td>El cuerpo tiene demasiada grasa.</td><td>cansancio al correr, peso muy alto</td><td>comer frutas, verduras y fibra; moverse y jugar</td></tr>
+  <tr><td>🌙 <strong>Insomnio</strong></td><td>Cuesta dormir de noche.</td><td>no poder dormirse, sueño de día</td><td>horario para dormir, cenar liviano</td></tr>
+  <tr><td>😔 <strong>Depresión</strong></td><td>Una tristeza que dura mucho tiempo.</td><td>tristeza, ganas de no hacer nada</td><td>hablar con un adulto de confianza, comer sano, hacer ejercicio</td></tr>
+</table>
+<div class="recuerda"><b>📌 Recuerda</b>Sin <strong>ácido fólico</strong> nos puede dar <strong>anemia</strong>. Sin <strong>fibra</strong> nos puede dar <strong>estreñimiento</strong>.</div>
+<div class="piensa"><b>💬 Piensa</b>¿Qué problema de salud viene por falta de ácido fólico: la tos, la gripe o la anemia? (La anemia)</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="u4">
+<h2>👩‍🚒 4. El trabajo y las profesiones</h2>
+
+<h3 id="trabajo-que-es">¿Qué es el trabajo?</h3>
+<p>El <strong>trabajo</strong> es lo que hacen las personas para <strong>mantenerse</strong> a sí mismas y a su familia, y para <strong>ayudar a la comunidad</strong>.</p>
+<p>Las <strong>profesiones</strong> son trabajos que hacen las personas para ayudar a la comunidad y darle lo que necesita.</p>
+<p>¿Para qué sirve trabajar? Los <strong>beneficios</strong> del trabajo:</p>
+<ul>
+  <li>💵 Ganar <strong>dinero</strong>.</li>
+  <li>🏠 Cubrir las <strong>necesidades básicas</strong> de la familia: comida, casa, ropa, salud.</li>
+  <li>🤝 <strong>Ayudar a otras personas</strong> con un servicio.</li>
+</ul>
+<div class="recuerda"><b>📌 Recuerda</b>El trabajo nos da dinero y también nos permite <strong>ayudar a otros</strong>.</div>
+
+<h3 id="profesiones-que-hacen">Las profesiones: qué hacen, dónde y con qué</h3>
+<p>Cada profesión tiene su <strong>trabajo</strong>, su <strong>lugar</strong> y sus <strong>herramientas</strong>:</p>
+<div class="tabla-ancha">
+<table>
+  <tr><th>Profesión</th><th>¿Qué hace?</th><th>¿Dónde trabaja?</th><th>Herramientas</th></tr>
+  <tr><td>🩺 Médico o médica (doctor)</td><td>Cuida la salud de las personas.</td><td>hospital, clínica</td><td>estetoscopio, jeringa, curitas</td></tr>
+  <tr><td>💉 Enfermero o enfermera</td><td>Cura y cuida a los enfermos.</td><td>hospital, clínica</td><td>jeringa, curitas, pastillas</td></tr>
+  <tr><td>🐶 Veterinario o veterinaria</td><td>Cuida la salud de los animales.</td><td>veterinaria</td><td>estetoscopio, vacunas</td></tr>
+  <tr><td>👩‍🏫 Docente (maestra, profesor)</td><td>Enseña y orienta a sus estudiantes.</td><td>escuela</td><td>cuaderno, lápiz, pizarra</td></tr>
+  <tr><td>🚒 Bombero o bombera</td><td>Apaga incendios y ayuda en emergencias.</td><td>estación de bomberos</td><td>manguera, casco</td></tr>
+  <tr><td>👮 Policía</td><td>Cuida y protege a la comunidad; detiene a los ladrones.</td><td>estación de policía</td><td>esposas, radio, placa</td></tr>
+  <tr><td>🚦 Oficial de tránsito</td><td>Dirige el tránsito de carros y personas.</td><td>la calle</td><td>silbato, chaleco</td></tr>
+  <tr><td>👨‍🍳 Chef o cocinero</td><td>Prepara alimentos deliciosos.</td><td>restaurante, cocina</td><td>cuchara, ollas, gorro</td></tr>
+  <tr><td>🥖 Panadero o panadera</td><td>Hace el pan.</td><td>panadería</td><td>harina, rodillo, horno</td></tr>
+  <tr><td>🍽️ Mesero o mesera</td><td>Lleva la comida a las mesas.</td><td>restaurante, soda, cafetería</td><td>bandeja, libreta</td></tr>
+  <tr><td>🧑‍🌾 Agricultor o agricultora</td><td>Siembra y cosecha alimentos.</td><td>finca, campo</td><td>pala, machete</td></tr>
+  <tr><td>🌷 Jardinero o jardinera</td><td>Cuida las plantas y los jardines.</td><td>jardín, parque</td><td>pala, regadera, carretillo, manguera</td></tr>
+  <tr><td>👷 Constructor o albañil</td><td>Construye y repara casas.</td><td>construcción</td><td>casco, martillo, taladro, cuchara de albañil</td></tr>
+  <tr><td>🪚 Carpintero o carpintera</td><td>Hace muebles de madera.</td><td>taller</td><td>serrucho, martillo, cinta métrica</td></tr>
+  <tr><td>💡 Electricista</td><td>Arregla las instalaciones eléctricas.</td><td>casas y edificios</td><td>alicate, cables</td></tr>
+  <tr><td>🔧 Mecánico o mecánica</td><td>Arregla los carros.</td><td>taller mecánico</td><td>llave, desatornillador</td></tr>
+  <tr><td>✉️ Cartero o cartera</td><td>Lleva las cartas a las casas.</td><td>correo (servicio postal)</td><td>bolso, cartas</td></tr>
+  <tr><td>💇 Estilista</td><td>Corta y peina el cabello.</td><td>salón de belleza</td><td>tijeras, peine, secadora</td></tr>
+  <tr><td>🎨 Pintor o pintora (artista)</td><td>Pinta cuadros.</td><td>taller de arte</td><td>pinceles, pinturas, caballete</td></tr>
+  <tr><td>🧵 Costurera o sastre</td><td>Hace y arregla ropa.</td><td>taller de costura</td><td>aguja, hilo, tijeras, botones</td></tr>
+  <tr><td>🥩 Carnicero o carnicera</td><td>Corta y vende la carne.</td><td>carnicería</td><td>cuchillo</td></tr>
+  <tr><td>🚌 Chofer</td><td>Maneja el bus o el carro.</td><td>la calle, la carretera</td><td>volante</td></tr>
+</table>
+</div>
+<div class="recuerda"><b>📌 Ojo</b>Quien cuida la salud de las <strong>personas</strong> es el <strong>médico</strong>. Quien cuida la salud de los <strong>animales</strong> es el <strong>veterinario</strong>.</div>
+<div class="piensa"><b>💬 Piensa</b>Ordena las sílabas: <strong>cía – li – po</strong>. ¿Qué profesión es? (po-li-cía: policía)</div>
+
+<h3 id="profesiones-comunidad">Servidores de la comunidad</h3>
+<p>Muchas personas de la comunidad trabajan para <strong>servir</strong> a los demás. Se llaman <strong>servidores de la comunidad</strong>: el policía, el bombero, la enfermera, la docente, el cartero…</p>
+<p>Todos los trabajos son importantes. Cuando cada persona hace bien su trabajo, <strong>toda la comunidad</strong> está mejor.</p>
+<div class="piensa"><b>💬 Piensa</b>¿Qué trabajo te gustaría hacer cuando seas grande? ¿Por qué? Dibújalo y cuéntaselo a tu familia.</div>
+</section>
+
+<!-- ============================================================ -->
+<section id="glosario">
+<h2>📖 5. Palabras clave</h2>
+
+<h3 id="glosario-caracteristicas">🍋 Características de los alimentos</h3>
+<table>
+  <tr><th>Palabra</th><th>Qué significa</th></tr>
+  <tr><td><strong>Características</strong></td><td>Lo que nos dice cómo es un alimento: color, tamaño y sabor.</td></tr>
+  <tr><td><strong>Color</strong></td><td>Cómo se ve un alimento: rojo, amarillo, verde, morado.</td></tr>
+  <tr><td><strong>Tamaño</strong></td><td>Qué tan grande es: grande, mediano o pequeño.</td></tr>
+  <tr><td><strong>Sabor</strong></td><td>Lo que sentimos con la lengua: amargo, dulce, salado o ácido.</td></tr>
+  <tr><td><strong>Ácido</strong></td><td>Sabor como el del limón.</td></tr>
+  <tr><td><strong>Amargo</strong></td><td>Sabor fuerte, como el del café negro.</td></tr>
+  <tr><td><strong>Textura</strong></td><td>Cómo se siente al tocarlo: lisa, firme, blanda, arrugada.</td></tr>
+  <tr><td><strong>Moho</strong></td><td>Manchas blancas, verdes o grises en un alimento dañado.</td></tr>
+</table>
+
+<h3 id="glosario-conservar">🧊 Conservar y guardar</h3>
+<table>
+  <tr><th>Palabra</th><th>Qué significa</th></tr>
+  <tr><td><strong>Conservar</strong></td><td>Guardar bien los alimentos para comerlos después.</td></tr>
+  <tr><td><strong>Refrigerar</strong></td><td>Guardar los alimentos con frío, entre 0 °C y 4 °C.</td></tr>
+  <tr><td><strong>Congelador</strong></td><td>La parte más fría: carnes, helados y hielo.</td></tr>
+  <tr><td><strong>Refrigerador</strong></td><td>Aparato que guarda los alimentos fríos para que duren más.</td></tr>
+  <tr><td><strong>Alacena</strong></td><td>Mueble de la cocina para alimentos secos, sin frío: harina, arroz.</td></tr>
+  <tr><td><strong>Empaque</strong></td><td>La bolsa, caja o lata que protege un alimento.</td></tr>
+  <tr><td><strong>Contaminación</strong></td><td>Cuando un alimento se ensucia con microbios y nos puede enfermar.</td></tr>
+</table>
+
+<h3 id="glosario-nutrientes">🥦 Ácido fólico y fibra</h3>
+<table>
+  <tr><th>Palabra</th><th>Qué significa</th></tr>
+  <tr><td><strong>Ácido fólico</strong></td><td>Vitamina B9. Ayuda a evitar la anemia.</td></tr>
+  <tr><td><strong>Vitamina</strong></td><td>Sustancia de los alimentos que el cuerpo necesita para estar sano.</td></tr>
+  <tr><td><strong>Fibra</strong></td><td>Nutriente de las plantas que ayuda a la digestión.</td></tr>
+  <tr><td><strong>Nutriente</strong></td><td>Lo que nos dan los alimentos para crecer y estar sanos.</td></tr>
+  <tr><td><strong>Integral</strong></td><td>Pan o arroz hecho con el grano entero; tiene más fibra.</td></tr>
+  <tr><td><strong>Anemia</strong></td><td>La sangre no lleva bien el oxígeno; da cansancio y palidez.</td></tr>
+  <tr><td><strong>Estreñimiento</strong></td><td>Cuando cuesta ir al baño a hacer pupú.</td></tr>
+  <tr><td><strong>Obesidad</strong></td><td>Cuando el cuerpo tiene demasiada grasa.</td></tr>
+  <tr><td><strong>Insomnio</strong></td><td>Cuando cuesta dormir de noche.</td></tr>
+  <tr><td><strong>Depresión</strong></td><td>Una tristeza que dura mucho tiempo.</td></tr>
+  <tr><td><strong>Síntoma</strong></td><td>Una señal de que algo anda mal en el cuerpo.</td></tr>
+</table>
+
+<h3 id="glosario-trabajo">👩‍🚒 El trabajo y las profesiones</h3>
+<table>
+  <tr><th>Palabra</th><th>Qué significa</th></tr>
+  <tr><td><strong>Trabajo</strong></td><td>Lo que hacen las personas para mantenerse y ayudar a la comunidad.</td></tr>
+  <tr><td><strong>Profesión</strong></td><td>Un trabajo que ayuda a la comunidad: médico, docente, bombero.</td></tr>
+  <tr><td><strong>Comunidad</strong></td><td>Las personas que viven cerca y se ayudan.</td></tr>
+  <tr><td><strong>Herramienta</strong></td><td>Objeto que se usa para hacer un trabajo: martillo, tijeras.</td></tr>
+  <tr><td><strong>Servidor de la comunidad</strong></td><td>Persona que trabaja para servir a los demás: policía, bombero.</td></tr>
+  <tr><td><strong>Beneficio</strong></td><td>Algo bueno que recibimos, como el dinero de un trabajo.</td></tr>
+  <tr><td><strong>Necesidades básicas</strong></td><td>Lo que toda familia necesita: comida, casa, ropa, salud.</td></tr>
+</table>
+</section>
+
+</main>
+</body>
+</html>

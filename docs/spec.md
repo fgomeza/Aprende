@@ -4,7 +4,7 @@ The learning rules, the behavior to preserve and the manual checklist. [README.m
 
 ## Content
 
-**Each subject's material is its source of truth:** `public/contenido/ciencias.html` and `public/contenido/espanol.html`. Each is the school material rewritten for a child. The app serves them at `/contenido/<subject>.html` only so lessons can link to their section. Everything the app teaches or asks must appear in its subject's material. If the app needs a new fact or example, add it to that page first, then to the topic file. The corrections made to the school notes are in `ciencias.html` › "Notas para adultos" and in `docs/espanol-notas.md`.
+**Each subject's material is its source of truth:** `public/contenido/ciencias.html` and `public/contenido/espanol.html`. Each is the school material rewritten for a child. The app serves them at `/contenido/<subject>.html` only so lessons can link to their section. Everything the app teaches or asks must appear in its subject's material. If the app needs a new fact or example, add it to that page first, then to the topic file. The corrections made to the school notes are in `ciencias.html` › "Notas para adultos" and in `docs/espanol-notas.md`. `public/contenido/hogar.html` and `docs/hogar-notas.md` are ready for a third subject, Hogar, not yet in the app.
 
 Content is organized as grade → subject → topic in `src/content/curriculum.ts`, the only place topics are registered. With one subject, the home screen shows no subject switch. With more, see *Subjects* below.
 

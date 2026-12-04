@@ -21,7 +21,7 @@ Every change must keep these true:
 - **Accessible.** Color is never the only signal, focus is visible, and animation respects `prefers-reduced-motion`.
 - **Private.** No accounts, analytics or third-party requests. Progress stays in the browser.
 
-The learning rules (content, anti-memorizing, round rules, exam scoring, facts tables) and the manual checklist are in [docs/spec.md](docs/spec.md). **Each subject's material, `public/contenido/<subject>.html`, is the source of truth for its content** (`ciencias.html`, `espanol.html`). It is served at `/contenido/<subject>.html`, so lessons can link to their section ("Ver esto en el material"). [docs/espanol-notas.md](docs/espanol-notas.md) has the adult notes for Español.
+The learning rules (content, anti-memorizing, round rules, exam scoring, facts tables) and the manual checklist are in [docs/spec.md](docs/spec.md). **Each subject's material, `public/contenido/<subject>.html`, is the source of truth for its content** (`ciencias.html`, `espanol.html`). It is served at `/contenido/<subject>.html`, so lessons can link to their section ("Ver esto en el material"). [docs/espanol-notas.md](docs/espanol-notas.md) has the adult notes for Español. *Educación para el Hogar* (Hogar) has its material, `hogar.html`, and its notes, [docs/hogar-notas.md](docs/hogar-notas.md), but is not in the app yet.
 
 ## Setup
 
