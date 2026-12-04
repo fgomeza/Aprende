@@ -5,11 +5,14 @@ import {
   type Catalog,
   createHistory,
   createMission,
+  createProgress,
   createRacha,
   createReview,
   createStores,
   createSubject,
+  createUsage,
   KEYS,
+  LIMITS,
   missionKey,
 } from '@/state/stores';
 import { blockedStore, fakeStore } from './helpers';
@@ -345,5 +348,50 @@ describe('racha (Aprende y practica)', () => {
     for (let i = 0; i < 510; i++) r.save('ciencias', `r${i}`, 1);
     expect(r.runs('ciencias')).toHaveLength(500);
     expect(r.runs('ciencias')[0]!.id).toBe('r10');
+  });
+});
+
+describe('usage', () => {
+  const T = 1_800_000_000; // epoch seconds
+  it('saves [seconds, subject, act] with the clock; answers reuse the open screen', () => {
+    const s = fakeStore();
+    let now = T * 1000 + 999;
+    const u = createUsage(s, () => now);
+    u.enter('ciencias', 'recordar');
+    now += 30_000;
+    createProgress(null, undefined, undefined, u).record('agua.x', true);
+    expect(u.marks()).toEqual([
+      [T, 'ciencias', 'recordar'],
+      [T + 30, 'ciencias', 'recordar'],
+    ]);
+    expect(JSON.parse(s.data[KEYS.usage]!)).toEqual({ v: 1, m: u.marks() });
+    expect(createUsage(s).marks()).toHaveLength(2);
+  });
+  it('an answer before any screen is entered saves nothing', () => {
+    const u = createUsage(null, () => T * 1000);
+    u.mark();
+    expect(u.marks()).toEqual([]);
+  });
+  it('the stores wire usage into progress.record', () => {
+    const st = createStores(null, undefined, () => T * 1000);
+    st.usage.enter('ciencias', 'examen');
+    st.progress.record('agua.x', false, 'e');
+    expect(st.usage.marks()).toHaveLength(2);
+  });
+  it('drops invalid marks, keeps the last LIMITS.marks, loads empty without the key', () => {
+    const many = Array.from({ length: LIMITS.marks + 5 }, (_, i) => [T + i, 'ciencias', 'lectura']);
+    const s = fakeStore({
+      [KEYS.usage]: JSON.stringify({ v: 1, m: [[1.5, 'a', 'b'], ['x', 'a', 'b'], [T, '', 'b'], ...many] }),
+    });
+    const marks = createUsage(s).marks();
+    expect(marks).toHaveLength(LIMITS.marks);
+    expect(marks[0]![0]).toBe(T + 5);
+    expect(createUsage(fakeStore()).marks()).toEqual([]);
+    expect(createUsage(fakeStore({ [KEYS.usage]: '{"v":2,"m":[]}' })).marks()).toEqual([]);
+  });
+  it('blocked storage keeps marks in memory', () => {
+    const u = createUsage(blockedStore, () => T * 1000);
+    u.enter('ciencias', 'conocer');
+    expect(u.marks()).toHaveLength(1);
   });
 });

@@ -33,6 +33,7 @@ import { Tile } from '../ui/Tile';
 import { TopicRows } from '../ui/TopicRows';
 import { ExamReport } from './ExamReport';
 import { RunList } from './Racha';
+import { Uso } from './Uso';
 
 function subName(topicId: string, subId: string | undefined) {
   return getTopic(topicId)?.subs?.find((x) => x.id === subId)?.name ?? 'Otros';
@@ -200,6 +201,9 @@ export function Resultados() {
           <RunList runs={runs} best={best} />
         </>
       )}
+
+      <Line as="h2" text="¿Cuándo uso Aprende?" />
+      <Uso subject={subject.id} />
 
       {/* 2. Exams */}
       <Line as="h2" text="Exámenes" />

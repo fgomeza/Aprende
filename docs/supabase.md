@@ -94,8 +94,9 @@ The app now stores more than the first migration covers. A new migration must ad
 - `review_items` (profile_id, pid, box 1-4, due date): the Leitner boxes. `record_answers` should update them in the same transaction, as `ProgressStore.record` does.
 - `missions` (profile_id, date nullable, topics text[]): "Mi examen", one row per profile.
 - An RPC or action for deleting an exam with its answers, in one transaction.
+- `usage_marks` (profile_id, at timestamptz, subject, act): "¿Cuándo uso Aprende?", one row per screen opened and per answer (`UsageStore`). `record_answers` can add the answers' marks in the same transaction.
 
-`localStorage` keys to import (step 4) then also include `aprende.dudas.v1`, `aprende.repaso.v1` and `aprende.mision.v1`.
+`localStorage` keys to import (step 4) then also include `aprende.dudas.v1`, `aprende.repaso.v1`, `aprende.mision.v1` and `aprende.uso.v1`.
 
 ### 4. Moving existing progress (S–M, optional)
 Data saved in `localStorage` (`aprende.v1`, `aprende.log.v1`, `aprende.examenes.v1`) can be offered for import on a profile's first visit: "¿Usar el progreso guardado en este dispositivo?". Validate with the same rules, send through `record_answers` and `saveExam`, then remove the keys.

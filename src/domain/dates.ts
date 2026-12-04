@@ -22,3 +22,13 @@ export function addDays(day: string, n: number): string {
 export function daysBetween(a: string, b: string): number {
   return Math.round((new Date(`${b}T12:00:00`).getTime() - new Date(`${a}T12:00:00`).getTime()) / 86400000);
 }
+
+/** Day of the week of `day` (YYYY-MM-DD): 0 Monday … 6 Sunday. */
+export function weekday(day: string): number {
+  return (new Date(`${day}T12:00:00`).getDay() + 6) % 7;
+}
+
+/** The Monday of `day`'s week. */
+export function weekStart(day: string): string {
+  return addDays(day, -weekday(day));
+}

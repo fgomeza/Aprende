@@ -849,6 +849,44 @@ button.how-row {
 .chart .bar-mark:hover {
   fill: #174a85;
 }
+/* Usage heat cells: one hue (--main), light to dark; empty days in the page's beige. */
+.heat-0 {
+  fill: #efe9da;
+  background: #efe9da;
+}
+.heat-1 {
+  fill: #a9c7ea;
+  background: #a9c7ea;
+}
+.heat-2 {
+  fill: #5f93d2;
+  background: #5f93d2;
+}
+.heat-3 {
+  fill: var(--main);
+  background: var(--main);
+}
+.chart.heat rect:hover {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.chart.heat {
+  max-width: 340px;
+}
+.chart.heat.bands {
+  max-width: 380px;
+}
+.heat-legend .swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  vertical-align: -1px;
+  margin-left: 6px;
+}
+.usage .chart-box {
+  margin-bottom: 14px;
+}
 .chart .pass-line {
   stroke: var(--ink);
   stroke-width: 1.5;

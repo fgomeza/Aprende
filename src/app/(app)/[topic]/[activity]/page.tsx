@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { ActivityView } from '@/components/activities/ActivityView';
 import { SubjectSync } from '@/components/SubjectSync';
+import { Track } from '@/components/Track';
 import { Back } from '@/components/ui/Back';
 import { Screen } from '@/components/ui/Screen';
 import { allTopics, getTopic } from '@/content';
@@ -33,6 +34,7 @@ export default async function ActivityPage({ params }: Props) {
     <>
       <Back href={`/${r.t.id}`} label={r.t.title} />
       <SubjectSync topic={r.t.id} />
+      <Track act={r.a} topic={r.t.id} />
       <Screen kind={r.a}>
         <ActivityView topicId={r.t.id} activity={r.a} />
       </Screen>

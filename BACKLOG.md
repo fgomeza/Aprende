@@ -37,6 +37,7 @@ Every item must still meet the **Requirements** in [README.md](README.md).
 | ID | Item | Pri | Size |
 |---|---|---|---|
 | P4 | **Let adults choose the notebook's terms.** Some schools say *Vaporización* or *Sublimación inversa*. The `aliases` exist; let an adult pick which name is shown, without changing ids. | P3 | M |
+| P5 | **Whole-app stats.** A stats screen across all subjects, starting with usage: "¿Cuándo uso Aprende?" for every subject (`<Uso subject={null} />`; the marks in `aprende.uso.v1` already hold every subject). | P3 | S |
 
 ## Profiles and accounts (U)
 

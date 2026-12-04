@@ -1,9 +1,10 @@
-// Progress, history, spaced review, the exam goals, the chosen subject and the streak runs. Today: the browser's localStorage (keys in
+// Progress, history, spaced review, the exam goals, the chosen subject, the streak runs and usage marks. Today: the browser's localStorage (keys in
 // KEYS; never rename them, they hold saved progress). Later: a Supabase-backed implementation of the same
 // interfaces (docs/supabase.md). Each store is independent: missing, invalid or blocked storage
 // means it behaves as if there were no history, in memory for the visit.
 import { addDays, DAY_RE, daysBetween, isoDay } from '@/domain/dates';
 import type { AnswerEvent, Doubt, ItemProgress, ProgressReader, SavedExam, Source } from '@/domain/types';
+import type { Mark } from '@/domain/usage';
 
 /** Per-item totals that decide what comes up in practice. Recording also logs and reschedules. */
 export interface ProgressStore extends ProgressReader {
@@ -72,6 +73,16 @@ export interface RachaStore {
   best(subject: string): RachaRun | null;
 }
 
+/** When the app is used: one mark per screen opened and per answer (for "¿Cuándo uso Aprende?"). */
+export interface UsageStore {
+  /** A screen was opened: remembers subject and activity for the next marks, and saves a mark. */
+  enter(subject: string, act: string): void;
+  /** An action on the current screen (an answer). Nothing before the first `enter`. */
+  mark(): void;
+  /** Every saved mark, oldest first. */
+  marks(): Mark[];
+}
+
 /** Subjects and their topic ids, passed in so the stores stay independent of the content. */
 export type Catalog = {
   /** In curriculum order; the first is the default. */
@@ -92,6 +103,7 @@ export const KEYS = {
   mission: 'aprende.mision.v1',
   subject: 'aprende.materia.v1',
   racha: 'aprende.racha.v1',
+  usage: 'aprende.uso.v1',
 } as const;
 
 /** Ciencias was the only subject before subjects could be chosen, so its exam goal keeps KEYS.mission. */
@@ -101,7 +113,7 @@ export const LEGACY_MISSION_SUBJECT = 'ciencias';
 export function missionKey(subject: string): string {
   return subject === LEGACY_MISSION_SUBJECT ? KEYS.mission : `aprende.mision.${subject}.v1`;
 }
-export const LIMITS = { events: 20000, exams: 50, doubts: 500, runs: 500 } as const;
+export const LIMITS = { events: 20000, exams: 50, doubts: 500, runs: 500, marks: 30000 } as const;
 export const REVIEW_DAYS = [1, 3, 7, 14] as const;
 
 function read(store: KeyValue, key: string): unknown {
@@ -320,7 +332,12 @@ export function createMission(
   };
 }
 
-export function createProgress(store: KeyValue, history?: HistoryStore, review?: ReviewStore): ProgressStore {
+export function createProgress(
+  store: KeyValue,
+  history?: HistoryStore,
+  review?: ReviewStore,
+  usage?: UsageStore,
+): ProgressStore {
   let data: Record<string, ItemProgress> = {};
   const raw = read(store, KEYS.progress);
   if (isObj(raw) && raw.v === 1 && isObj(raw.items)) {
@@ -337,6 +354,7 @@ export function createProgress(store: KeyValue, history?: HistoryStore, review?:
     record(id, ok, src, given, exam) {
       history?.log(id, ok, src, given, exam);
       review?.record(id, ok);
+      usage?.mark();
       const r = own(id) ?? empty;
       data[id] = { seen: r.seen + 1, missed: r.missed + (ok ? 0 : 1), last: isoDay() };
       write(store, KEYS.progress, { v: 1, items: data });
@@ -393,6 +411,43 @@ export function createRacha(store: KeyValue): RachaStore {
   };
 }
 
+export function validMark(m: unknown): m is Mark {
+  return (
+    Array.isArray(m) &&
+    m.length === 3 &&
+    Number.isInteger(m[0]) &&
+    (m[0] as number) > 0 &&
+    typeof m[1] === 'string' &&
+    m[1].length > 0 &&
+    typeof m[2] === 'string' &&
+    m[2].length > 0
+  );
+}
+
+/** Saved as `{ v: 1, m: [[epochSeconds, subject, act], …] }`, the last LIMITS.marks marks. `now`: tests. */
+export function createUsage(store: KeyValue, now: () => number = Date.now): UsageStore {
+  let marks: Mark[] = [];
+  let ctx: { subject: string; act: string } | null = null;
+  const raw = read(store, KEYS.usage);
+  if (isObj(raw) && raw.v === 1 && Array.isArray(raw.m)) marks = raw.m.filter(validMark).slice(-LIMITS.marks);
+  const add = () => {
+    if (!ctx) return;
+    const m: Mark = [Math.floor(now() / 1000), ctx.subject, ctx.act];
+    if (!validMark(m)) return;
+    marks.push(m);
+    if (marks.length > LIMITS.marks) marks = marks.slice(-LIMITS.marks);
+    write(store, KEYS.usage, { v: 1, m: marks });
+  };
+  return {
+    enter(subject, act) {
+      ctx = { subject, act };
+      add();
+    },
+    mark: add,
+    marks: () => marks.slice(),
+  };
+}
+
 /** Saved as `{ v: 1, id }`. Missing, invalid or unknown → the first subject. */
 export function createSubject(store: KeyValue, subjects: readonly string[]): SubjectStore {
   const first = subjects[0] ?? '';
@@ -422,6 +477,7 @@ export type Stores = {
   review: ReviewStore;
   subject: SubjectStore;
   racha: RachaStore;
+  usage: UsageStore;
   /** Each subject's own exam goal. */
   missions(subject: string): MissionStore;
 };
@@ -430,16 +486,18 @@ export type Stores = {
 export const ANY_CATALOG: Catalog = { subjects: [LEGACY_MISSION_SUBJECT], topicsOf: () => null };
 
 /** All stores over one backing store (localStorage in the app, null in tests). */
-export function createStores(store: KeyValue, catalog: Catalog = ANY_CATALOG): Stores {
+export function createStores(store: KeyValue, catalog: Catalog = ANY_CATALOG, now?: () => number): Stores {
   const history = createHistory(store);
   const review = createReview(store);
+  const usage = createUsage(store, now);
   const missions = new Map<string, MissionStore>();
   return {
-    progress: createProgress(store, history, review),
+    progress: createProgress(store, history, review, usage),
     history,
     review,
     subject: createSubject(store, catalog.subjects),
     racha: createRacha(store),
+    usage,
     missions(subject) {
       let m = missions.get(subject);
       if (!m) {
