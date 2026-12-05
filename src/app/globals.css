@@ -873,8 +873,11 @@ button.how-row {
 .chart.heat {
   max-width: 340px;
 }
+.chart.heat.wide {
+  max-width: none;
+}
 .chart.heat.bands {
-  max-width: 380px;
+  max-width: 402px;
 }
 .heat-legend .swatch {
   display: inline-block;
@@ -1733,4 +1736,71 @@ input.date {
   margin: 0;
   font-weight: bold;
   font-size: 1.15rem;
+}
+
+/* Usage "Últimas 24 horas": one row per hour, a block per activity run, colours in order of appearance. */
+.chart.day {
+  max-width: none;
+}
+.chart.day .axis {
+  font-size: 13px;
+}
+.chart.day .hour-row {
+  fill: #f6f1e4;
+}
+.chart.day .quarter {
+  stroke: #e2dac6;
+  stroke-dasharray: 3 3;
+}
+.chart.day .seg {
+  stroke: var(--card);
+  stroke-width: 1.5;
+}
+.chart.day .seg:hover {
+  stroke: var(--ink);
+}
+.chart.day .seg-label {
+  fill: var(--ink);
+  font-size: 13px;
+  font-weight: bold;
+  pointer-events: none;
+}
+.legend-item {
+  white-space: nowrap;
+  margin-right: 6px;
+}
+.chart.day .break-label {
+  font-style: italic;
+}
+.act-0 {
+  fill: #a9c7ea;
+  background: #a9c7ea;
+}
+.act-1 {
+  fill: #f4c08e;
+  background: #f4c08e;
+}
+.act-2 {
+  fill: #b5dcb0;
+  background: #b5dcb0;
+}
+.act-3 {
+  fill: #d8bfe8;
+  background: #d8bfe8;
+}
+.act-4 {
+  fill: #f2d479;
+  background: #f2d479;
+}
+.act-5 {
+  fill: #9fd8d6;
+  background: #9fd8d6;
+}
+.act-6 {
+  fill: #f2b3c4;
+  background: #f2b3c4;
+}
+.act-7 {
+  fill: #c9c1a8;
+  background: #c9c1a8;
 }

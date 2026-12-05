@@ -65,7 +65,7 @@ Netlify builds and deploys from GitHub (`fgomeza/Aprende`), configured by [netli
 | `src/content/topics/<subject>/*.ts` | One file per topic (not Prettier-formatted, to keep them compact) |
 | `src/content/curriculum.ts`, `index.ts` | Grade → subject → topics (the only place topics are registered); `getTopic`, `allTopics`, `subjects`, `getSubject`, `subjectOf`, `topicsOf` |
 | `src/content/activities.ts` | Activity metadata and `has(topic)`, in menu order; `SCREENS` |
-| `src/domain/` | No DOM, no storage: `quiz.ts` (round picking, `ask`, pool with quiz, sort, order and `par` entries, `requeue`), `exam.ts`, `stats.ts` (totals, mastery, topic score, ¿Cuánto mejoré? (periods, score before vs now), confusions), `plan.ts` (what Hoy suggests), `hoy.ts` (its facts), `racha.ts` (Aprende y practica: what to read and ask next), `usage.ts` (usage marks → sessions → minutes per day, week, weekday × time of day), `random.ts` (seedable), `dates.ts` |
+| `src/domain/` | No DOM, no storage: `quiz.ts` (round picking, `ask`, pool with quiz, sort, order and `par` entries, `requeue`), `exam.ts`, `stats.ts` (totals, mastery, topic score, ¿Cuánto mejoré? (periods, score before vs now), confusions), `plan.ts` (what Hoy suggests), `hoy.ts` (its facts), `racha.ts` (Aprende y practica: what to read and ask next), `usage.ts` (usage marks → sessions → minutes per day, week, weekday × time of day; the last 24 hours' sessions, activities and breaks), `random.ts` (seedable), `dates.ts` |
 | `src/state/stores.ts` | `ProgressStore`, `HistoryStore` (log, exams, doubts), `ReviewStore` (Leitner boxes), `MissionStore` (Mi examen, one per subject), `SubjectStore` (the chosen subject), `RachaStore` (streak runs), `UsageStore` (usage marks) over `localStorage`: the seam where Supabase will plug in |
 | `src/state/StoresContext.tsx` | `useStores()`, `useSubject()` (current subject, re-renders on change), `useMission()`; tests can provide in-memory stores |
 | `src/state/exam-session.ts` | Unfinished exam and Examen choices, kept while the page is open |
@@ -81,7 +81,7 @@ Netlify builds and deploys from GitHub (`fgomeza/Aprende`), configured by [netli
 | `src/lib/speech.ts` | Read-aloud; `SpeechRoot` finds a voice and stops speech on every route change |
 | `src/app/(app)/` | Routes: `/`, `/[topic]`, `/[topic]/[activity]`, `/examen`, `/resultados`, `/repaso`, `/racha`, `/mision`, `/palabras` |
 | `src/app/globals.css` | Base styles (including the print layout for Hoja de repaso); newer rules go at the end |
-| `src/config.ts` | Learning tuning knobs, no UI: `STALE_DAYS` (when a topic says "🕒 Repasar") |
+| `src/config.ts` | Tuning knobs, no UI: `STALE_DAYS` (when a topic says "🕒 Repasar"), `EXAM_SHOW_RESULTS_WHILE_TAKING`, `TIME_FORMAT` (12- or 24-hour times) |
 | `src/lib/features.ts` | `PROFILES_ENABLED` (off). Supabase code is parked under `src/server/`, `src/app/perfiles/`, `supabase/`. `HOY_ENABLED` (off): Hoy and Mi examen; off, `/mision` goes home, `useMission()` is empty and Repaso de hoy is a home tile |
 | `public/contenido/<subject>.html` | Each subject's source of truth for content; served for the lessons' material links |
 | `tests/unit/` | Domain and store rules, content rules, and `progress-ids.test.ts` |

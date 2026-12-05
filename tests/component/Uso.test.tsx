@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { Resultados } from '@/components/screens/Resultados';
 import { Uso } from '@/components/screens/Uso';
 import { index } from '@/domain/quiz';
@@ -42,9 +42,96 @@ describe('<Uso>', () => {
     expect(screen.getByRole('img', { name: /semana del 30\/11\/2026 11 min$/ })).toBeInTheDocument();
     expect(
       screen.getByRole('img', {
-        name: 'Minutos por día de la semana y hora: Martes tarde 10 min, Jueves mañana 1 min',
+        name: 'Minutos por día de la semana y hora: Martes 12 PM – 6 PM 10 min, Jueves 6 AM – 12 PM 1 min',
       }),
     ).toBeInTheDocument();
+  });
+
+  it('switches every chart to this year', () => {
+    render(
+      <StoresProvider stores={storesWithUse()}>
+        <Uso subject="ciencias" />
+      </StoresProvider>,
+    );
+    expect(screen.getByRole('button', { name: '✓ 12 semanas' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getAllByText(/\(últimas 12 semanas\)$/)).toHaveLength(3);
+    fireEvent.click(screen.getByRole('button', { name: 'Este año' }));
+    expect(screen.getByRole('button', { name: '✓ Este año' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getAllByText(/\(este año\)$/)).toHaveLength(3);
+    // 1 Jan to 3 Dec 2026.
+    expect(screen.getByRole('img', { name: /^Minutos cada día: 2 de 337 días con uso/ })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /^Minutos cada semana: semana del 29\/12\/2025 0 min,.*11 min$/ })).toBeInTheDocument();
+  });
+
+  it('draws the last 24 hours as a day schedule, with breaks', () => {
+    let now = new Date(2026, 11, 2, 20).getTime(); // Wednesday evening
+    const stores = createStores(null, { subjects: ['ciencias'], topicsOf: () => null }, () => now);
+    stores.usage.enter('ciencias', 'lectura');
+    now += 5 * 60_000;
+    stores.usage.enter('ciencias', 'recordar');
+    now += 3 * 60_000;
+    stores.usage.mark();
+    now = new Date(2026, 11, 3, 17, 30).getTime(); // Thursday, 21 h later
+    stores.usage.enter('ciencias', 'unir');
+    now = new Date(2026, 11, 3, 18).getTime();
+    render(
+      <StoresProvider stores={stores}>
+        <Uso subject="ciencias" />
+      </StoresProvider>,
+    );
+    expect(
+      screen.getByText('2 sesiones · 10 min · descanso más largo 21 h 21 min.'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('img', {
+        name:
+          'Últimas 24 horas: 8:00 PM – 8:09 PM: Lecturas 5 min, Recordar 4 min; descanso 21 h 21 min; ' +
+          '5:30 PM – 5:31 PM: Une con una línea 1 min',
+      }),
+    ).toBeInTheDocument();
+    // Rows from 8 PM Wednesday to 6 PM Thursday, to scale.
+    const hours = [...document.querySelectorAll('svg.day text.axis')].map((t) => t.textContent);
+    expect(hours.filter((h) => / [AP]M$/.test(h ?? ''))).toHaveLength(23);
+    expect(screen.getByText('Descanso 21 h 21 min')).toBeInTheDocument();
+    // 5 minutes is too narrow for more than the emoji.
+    expect(screen.getByText('📜')).toBeInTheDocument();
+    for (const name of ['Lecturas', 'Recordar', 'Une con una línea']) expect(screen.getByText(name)).toBeInTheDocument();
+    expect(screen.queryByText('Ver como lista')).not.toBeInTheDocument();
+  });
+
+  it('puts several activities of one hour side by side, each its own colour', () => {
+    let now = new Date(2026, 11, 3, 14).getTime();
+    const stores = createStores(null, { subjects: ['ciencias'], topicsOf: () => null }, () => now);
+    for (const act of ['examen', 'racha', 'conocer', 'recordar']) {
+      stores.usage.enter('ciencias', act);
+      for (let i = 0; i < 3; i++) {
+        now += 5 * 60_000;
+        stores.usage.mark();
+      }
+    }
+    now = new Date(2026, 11, 3, 18).getTime();
+    render(
+      <StoresProvider stores={stores}>
+        <Uso subject="ciencias" />
+      </StoresProvider>,
+    );
+    const segs = [...document.querySelectorAll('svg.day rect.seg')].map((r) => r.getAttribute('class'));
+    expect(new Set(segs).size).toBe(4);
+    const labels = [...document.querySelectorAll('svg.day text.seg-label')].map((t) => t.textContent);
+    expect(labels).toEqual(['📝 15 min', '🔥 15 min', '📖 15 min', '🧠 16 min']); // the last run gets the session's extra minute
+  });
+
+  it('says when the last 24 hours have no use', () => {
+    let now = new Date(2026, 11, 1, 17).getTime(); // Tuesday
+    const stores = createStores(null, { subjects: ['ciencias'], topicsOf: () => null }, () => now);
+    stores.usage.enter('ciencias', 'recordar');
+    now = new Date(2026, 11, 3, 18).getTime(); // Thursday
+    render(
+      <StoresProvider stores={stores}>
+        <Uso subject="ciencias" />
+      </StoresProvider>,
+    );
+    expect(screen.getByText('Sin uso en las últimas 24 horas.')).toBeInTheDocument();
   });
 
   it('says so when there is no use yet', () => {
